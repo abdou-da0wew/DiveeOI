@@ -97,6 +97,10 @@ const LABEL_KEY: Record<Locale, keyof Dictionary> = {
   tr: "language.tr",
 }
 
+// Locales read right-to-left; the document direction must follow the active
+// locale (finding F-I-3: `html.dir` was never set, so Arabic rendered LTR).
+const RTL_LOCALES: ReadonlySet<Locale> = new Set<Locale>(["ar"])
+
 const base = i18n.flatten({ ...en, ...uiEn })
 const dicts = new Map<Locale, Dictionary>([["en", base]])
 
@@ -225,6 +229,7 @@ export const { use: useLanguage, provider: LanguageProvider } = createSimpleCont
     createEffect(() => {
       if (typeof document !== "object") return
       document.documentElement.lang = locale()
+      document.documentElement.dir = RTL_LOCALES.has(locale()) ? "rtl" : "ltr"
       document.cookie = cookie(locale())
     })
 

@@ -1771,9 +1771,9 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
                       aria-label={language.t("prompt.action.attachFile")}
                     />
                   </TooltipKeybind>
-                  <TooltipKeybind
+                  <Tooltip
                     placement="top"
-                    title={language.t("prompt.action.voiceMode")}
+                    value={language.t("prompt.action.voiceMode")}
                   >
                     <IconButton
                       data-action="prompt-voice"
@@ -1791,7 +1791,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
                       tabIndex={store.mode === "normal" ? undefined : -1}
                       aria-label={language.t("prompt.action.voiceMode")}
                     />
-                  </TooltipKeybind>
+                  </Tooltip>
                   <Show when={showAgentControl()}>
                     <ComposerAgentControl state={agentControlState()} />
                   </Show>

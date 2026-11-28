@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url"
  */
 
 export class VoiceGatewayUnavailableError extends Error {
-  readonly name = "VoiceGatewayUnavailable"
+  override readonly name = "VoiceGatewayUnavailable"
 }
 
 const gatewayURL = (): URL => new URL(process.env.VOICE_GATEWAY_URL ?? "http://127.0.0.1:4747")

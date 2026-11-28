@@ -1,4 +1,4 @@
-import type { VideoComposition } from "../src/model/types"
+import type { Scene, VideoComposition } from "../src/model/types"
 
 /**
  * Physics-explainer scene: an ideal-gas chamber. Molecule circles fly around
@@ -8,7 +8,7 @@ import type { VideoComposition } from "../src/model/types"
  * molecules can be grabbed and flung with kinematic drags. This is the
  * "heating the molecules" showcase for live 2D physics + statement lists.
  */
-function moleculesScene() {
+function moleculesScene(): Scene {
   const molecules = Array.from({ length: 24 }, (_, index) => {
     const i = index + 1
     const column = index % 6

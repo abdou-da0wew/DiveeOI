@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { packCoenx, validateCoenx } from "../src/container/pack"
+import type { Scene } from "../src/model/types"
 import { arena } from "./world-showcase-composition"
 
 // Repo root derived from this file's location; argv[2] overrides the output
@@ -16,7 +17,7 @@ const moleculesFirst = {
   title: "Molecules chamber — heat test",
   scenes: arena.scenes
     .filter((s) => s.id !== "arena")
-    .map((s) => {
+    .map((s): Scene => {
       if (s.id !== "intro") return s
       // Fast path: short intro that jumps straight into the molecules chamber.
       return {

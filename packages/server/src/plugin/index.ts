@@ -218,7 +218,10 @@ export const layer = Layer.effect(
                   return
                 }
 
-                publishPluginError(`Failed to load plugin ${spec}: ${message}`, { plugin: spec, stage })
+                // The loader's "load" stage has no counterpart in PluginV2.Event.Failed's
+                // stage union; the message already names the load failure, so the optional
+                // stage label is omitted rather than widened.
+                publishPluginError(`Failed to load plugin ${spec}: ${message}`, { plugin: spec })
               },
             },
           }),
