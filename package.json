@@ -48,7 +48,7 @@
       "@shikijs/stream": "4.2.0",
       "drizzle-orm": "1.0.0-rc.2",
       "drizzle-kit": "1.0.0-rc.2",
-      "effect": "4.0.0-beta.83",
+      "effect": "4.0.0-beta.74",
       "ai": "6.0.168",
       "hono": "4.10.7",
       "solid-js": "1.9.10",
@@ -115,7 +115,8 @@
     "@opentui/keymap": "catalog:",
     "@opentui/solid": "catalog:",
     "@types/bun": "catalog:",
-    "@types/node": "catalog:"
+    "@types/node": "catalog:",
+    "effect": "4.0.0-beta.74"
   },
   "patchedDependencies": {
     "solid-js@1.9.10": "patches/solid-js@1.9.10.patch",
