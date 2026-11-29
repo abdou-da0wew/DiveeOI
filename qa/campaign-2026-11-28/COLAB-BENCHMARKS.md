@@ -168,3 +168,42 @@ Harness bugs fixed during session (script copies only): sections INSERT 7-vs-6 p
 credentials. All non-LLM-dependent layers were verified above (composer, retrieval gate,
 TTS streaming, session lifecycle). When a key is available: connect provider in Settings →
 Providers → Models, send a session turn, verify `student-accepted` → TTS bridge E2E (G5).
+
+## Session 3 (2026-11-29) — completion pass: bun 1.4 + typecheck + finding fixes
+
+### bun 1.4 compatibility (patch root cause + fix)
+
+| Check | Result |
+|-------|--------|
+| Root cause | committed photon patch hunk #10 carried one extra leading space on its three context lines (hand-edit artifact); bun 1.3's fuzzy applier tolerated it, bun 1.4's strict applier rejected it (`hunk #10 does not apply to photon_rs.js (expected at line 4509)`) |
+| Fix | patch regenerated from pristine-tarball vs patched-file diff (`git diff --no-index`), canonical hunks |
+| Matrix | `bun install --frozen-lockfile` **PASS under 1.4.4 / 1.4.5 / 1.3.14**, patched `photon_rs.js` byte-identical to the 1.3-produced reference each time (`scripts/test-patch-matrix.sh`) |
+| VM arbiter | fresh clone on CPU VM `divee-qa3`, bun 1.4.5 install → clean, OPENCODE wasm-path marker present |
+| Pins | `packageManager` → `bun@1.4.5`; self-hosted-ci examples → `oven/bun:1.4.5` |
+
+### effect version alignment
+
+| Experiment | Census (`turbo typecheck --continue=always`) |
+|------------|---------------------------------------------|
+| catalog = beta.83 (workspace) + plugin's transitive beta.83 | **137 errors**: server 71, db 25, api 15, coenx 13, llm 7, memory 6 (API drift: `Exit.value`, `Headers`, `Defect`/`Top`; `@effect/platform-node` is pinned beta.74) |
+| catalog = beta.74 + root `overrides.effect = beta.74` (one copy everywhere) | **14/15 packages clean** (app + coenx verified 0 errors locally; db/llm/memory/api back to green); server retains its pre-existing Effect-beta typing debt (~19 errors, B4) |
+| Decision | reverted to beta.74; override verified: `@opencode-ai/plugin` store link → `effect@4.0.0-beta.74` |
+
+### Fix verification (local unless noted)
+
+| Item | Verification |
+|------|--------------|
+| B1 app tooltip | `tsgo` exit 0, 0 errors |
+| B5 coenx scripts | `tsgo` exit 0, 0 errors (13 → 0: map-callback return annotations `PhysicsBody/VisualNode/SceneInteraction`, hud typed `Expression`, `Scene`-annotated mappers) |
+| M1 voice diagnostics | bridge.ts `override`, bridge.test.ts `server.port ?? 0`, plugin load-stage label — targeted fixes |
+| F-CAL-1 gate | teacher fallbacks 0.45/0.5 → 0.7; learning suite on VM: EXIT 0 (330 pass) |
+| F-I-2 register panel | old binary repro: POST 200 + form stuck (Solid non-reactive `if`); fixed with `<Show>`; fresh-DB instance: register → "Account created" panel → login → app shell ✓ |
+| F-I-3 RTL | Settings → Arabic: `documentElement.dir = "rtl"`, lang `ar`; English round-trip → `ltr` ✓ |
+| C3 migration `--check` | `bun run migration --check` → "No schema changes", exit 0 |
+| Tests on VM (bun 1.4.5, unified beta.74) | learning EXIT 0 · voice EXIT 0 · memory EXIT 0 · server `src/voice` EXIT 0 |
+| H4 audio artifacts | TTS WAV (294,956 B RIFF, session 2) + `build-sounds.ts` importable headless (`BuildSoundSystem`) |
+
+**Still open (honest):** server Effect-beta typing debt (~19 errors, pre-M1, no runtime impact —
+needs a dedicated effect-alignment pass on a ≥12 GB machine); Phase F live LLM + G5 live
+E2E (no provider key); Phase J ops corners on a live VM (colab OAuth needs interactive
+re-consent after the sandbox recycle).

@@ -109,3 +109,35 @@ repo restorable instantly from `toolchain/DiveeOI.bundle` (57 MB, no network), a
 2. F-CAL-1 fix (recalibrate teacher-path gate threshold or ship student model) — code change, owner: repo.
 3. F-I-2/F-I-3 UX fixes (register success panel, RTL direction) — code changes.
 4. Memory UI + Remote Sessions screens need a live agent turn to exercise.
+
+## Session 3 — 2026-11-29 (sandbox + CPU VM `divee-qa3`, branch `qa-completion`)
+
+- **bun 1.4 unblock (the owed patch work)**: regenerated the photon-node patch — the
+  committed hunk #10 had one extra leading space on its context lines (hand-edit
+  artifact); bun 1.4's strict applier rejected what 1.3 fuzz-matched. New patch
+  verified byte-identical under 1.4.4 / 1.4.5 / 1.3.14; `packageManager` →
+  `bun@1.4.5`; CI images → `oven/bun:1.4.5`. Repo is no longer locked to 1.3.14.
+- **effect single-version**: catalog beta.83 probe regressed the map 24→137 errors
+  (llm/db/memory drift; `@effect/platform-node` pinned beta.74) → reverted; root
+  `overrides.effect = 4.0.0-beta.74` unifies `@opencode-ai/plugin`'s transitive
+  effect with the workspace copy (brand/Headers splits gone by construction).
+- **Typecheck fixes**: app voice-pill tooltip (TooltipKeybind→Tooltip), server
+  bridge `override` + `server.port ?? 0`, plugin load-stage label, coenx-video
+  composition literal typing (map annotations + `Expression` hud). app and
+  coenx-video verified 0 errors locally; server keeps ~19 pre-M1 Effect-beta
+  typing errors (B4 [!]) — needs a ≥12 GB machine for tsgo (2 GB sandbox OOMs).
+- **F-CAL-1**: teacher-path gate fallbacks 0.45/0.5 → 0.7 in `session/turn.ts`;
+  learning suite re-run on VM (330 pass, EXIT 0).
+- **F-I-2**: register success panel was unreachable (Solid `if` instead of
+  reactive `<Show>`) — reproduced on the old binary, fixed, verified live on a
+  fresh-DB instance (claim → register 200 → panel → login → app shell).
+- **F-I-3**: `html.dir` now follows the locale (ar → rtl); verified live via the
+  settings language picker, round-trip to English → ltr.
+- **Quick rows**: C3 `migration --check` exit 0; C4 `git diff --check` (patch
+  blank-context convention noted); D4 binary downloaded (169 MB) and used for a
+  full isolated browser QA instance; H4 audio artifacts (TTS RIFF + build-sounds
+  module); J6 adaptive GC observed live ("constrained" profile, gc 12 s).
+- **Blockers**: Phase F live LLM + G5 live E2E (no provider key); Phase J ops
+  corners + server full-map re-run (colab OAuth token lost with the second
+  sandbox recycle — interactive re-consent required; VM `divee-qa3` verify.log
+  had confirmed bun 1.4.5 install + all four test suites green before that).
