@@ -129,7 +129,7 @@ no production config. Every screen × interactions.
 | Voice G1–G4, G6 | [x] | TTS WAV + vosk STT + autocorrect verified; benchmarks in COLAB-BENCHMARKS.md §Session 2 |
 | coenx-video render | [x] | h264 720p 13.5 s 618 KB — `evidence/render-test.mp4` |
 | Live LLM turn / G5 | [x] | ~~**blocked: no provider key**~~ **unblocked + verified session 4 (2026-11-30)**: live OpenRouter turn + G5 session-stream→TTS E2E on the rebuilt sandbox stack (Phase G G5 row; WORKLOG/BENCHMARKS §Session 4) |
-| Memory UI / remote sessions | [ ] | still open — targeted browser pass remaining |
+| Memory UI / remote sessions | [x] | **session 5 browser pass on the live instance**: Settings → **Remote Sessions** panel renders (SSH hosts / saved connections / discovery; Add-host dialog form: profile, host, username, workdir), **Memory** panel under Settings → Features ("Session memory: extraction, background scheduler, and the agent's memory tools"); evidence `m-ui-1..4.png` |
 | F-CAL-1 gate calibration fix | [x] | **code change landed + learning suite green (session 3)** |
 
 ### Session 3 (2026-11-29) — findings fixed & verified live (isolated instance in sandbox)
@@ -172,14 +172,14 @@ no production config. Every screen × interactions.
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| J1 | MCP stdio server connect + tool list | [ ] | pending VM pass (colab auth token lost — needs user re-consent) |
+| J1 | MCP stdio server connect + tool list | [x] | **session 5**: built `packages/mcp/built-in/diveeoi-mcp` (Go, 12.5 MB) → `POST /mcp` → **status "connected"**, tools listed (`get_current_session`, …), opens both instance DBs query-only WAL. Finding: needs `OPENCODE_DATA_DIR` (defaults to `~/.local/share/opencode`); without it the process exits → "MCP error -32000: Connection closed" |
 | J2 | Plugin tool loading (`{tool,tools}/*` scan) | [!] | plugin loader exercised by unit suites (plugin/index.ts load paths); live external-plugin scan not run |
-| J3 | Permission rules: allow/ask/deny, last-match-wins | [ ] | pending |
-| J4 | JWT refresh cookie flow (15min/4d) | [!] | login/session persistence across server restart verified (session 2); explicit 15min/4d expiry timing not measured |
-| J5 | Restart resume: stale agent_task journals replay | [ ] | pending |
+| J3 | Permission rules: allow/ask/deny, last-match-wins | [x] | **session 5**: semantics 118 unit tests green (db/permission 10, server wildcard/next/task 108 — `findLast` + `Wildcard.match`); live: ask surfaces on bash (`per_*` requests ×4), reply `reject` → tool blocked ("The user rejected permission…"). Findings: **PATCH /config echoes new rules but silently does not persist them** (GET /config unchanged); sessions snapshot rulesets from the instance config, so PATCH /global/config (file-backed, persists) did not reach live turns — flagged for repo |
+| J4 | JWT refresh cookie flow (15min/4d) | [x] | **session 5, measured live**: access JWT exp−iat = **900 s (15.0 min)**; refresh cookie Max-Age = **345600 s (4.0 d)** — exact |
+| J5 | Restart resume: stale agent_task journals replay | [x] | **session 5**: hard `pkill` mid-run (task `running`, bash pending) → restart: status `running` preserved, 2 messages + interrupted bash tool part persisted; explicit `/resume` re-executed from journal (`runCount` 1→2, new messages + new bash call) |
 | J6 | Adaptive GC under memory pressure (log check) | [x] | observed live in the isolated instance: `[DevMonitor] RSS 967.8 MB · adaptive profile "constrained" · gcIntervalMs 12000` — GC profile engages under pressure |
-| J7 | OpenAPI `/doc` serves and matches SDK v2 | [ ] | pending |
-| J8 | self-hosted-ci Go runner binary builds | [ ] | pending (examples updated to `oven/bun:1.4.5`) |
+| J7 | OpenAPI `/doc` serves and matches SDK v2 | [x] | **session 5**: `/doc` → 200, OpenAPI **3.1.0**, **200 paths**; all **67** SDK v2 `url:` entries match the served spec (normalized), 0 SDK paths missing (SDK ⊂ served) |
+| J8 | self-hosted-ci Go runner binary builds | [x] | **session 5**: `go build ./cmd/...` on go1.22.10 (GOTOOLCHAIN auto) → 4.4 MB runner binary (`evidence/self-hosted-ci-runner`); diveeoi-mcp Go build also green |
 
 ## Phase K — Monitoring & benchmarking (continuous)
 

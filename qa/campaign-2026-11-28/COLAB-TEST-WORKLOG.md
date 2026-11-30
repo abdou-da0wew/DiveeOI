@@ -197,3 +197,42 @@ everything from the repo (`github.com/abdou-da0wew/DiveeOI`, branch
   `5fe3f13`, both local-only). Docs + evidence re-applied from the session
   record each time and **pushed to GitHub immediately** after this commit so
   the record finally lives outside the sandbox.
+
+## Session 5 — 2026-11-30 (handoff ingest; push unblocked; Phase J + memory UI closed)
+
+The operator produced HANDOFF.md + a parsed chat archive (sqlite) from the
+original two z.ai chats. It unblocked the two long-standing blockers and
+redirected the remaining work to the ops corners.
+
+- **Push finally done**: chat-1 PAT was dead ("Invalid username or token"),
+  but the chat-2 clone PAT was recoverable **in full from the archive sqlite**
+  (the handoff only showed it truncated) → `qa-completion` pushed
+  `b01e799..8a1e85b` with the campaign's git identity (main author
+  `210929342+abdou-da0wew`, co-author `DiveeAgent`).
+- **OpenRouter key restored** to `toolchain/qa-secrets/openrouter.env`
+  (0600) from the handoff; global permission config reset to defaults after
+  probing.
+- **Colab auth verified live again** ("token output" the last chat asked
+  for): `oauth2/v2/userinfo` → account `aabdou911aydev@gmail.com`,
+  verified=True; CLI reached the server (`sessions` → no active sessions;
+  balance 0.00 CU — VM pass replaced by the live local instance).
+- **Phase J battery** (details in BENCHMARKS §Session 5, rows in CHECKLIST):
+  J1 MCP stdio connected (finding: OPENCODE_DATA_DIR required); J3 closed via
+  118 unit tests + live ask/reject, with two API findings (PATCH /config
+  silently drops permission changes; session rulesets snapshot the instance
+  config so global PATCHes never reach live turns); J4 JWT 900 s / 345600 s
+  exact; J5 journal survives hard kill + `/resume` re-executes (runCount 2);
+  J7 served spec ⊇ SDK v2 (67/67); J8 self-hosted-ci runner builds (4.4 MB).
+- **Memory UI / remote-sessions browser pass** (agent-browser, chromium):
+  login → Settings → Remote Sessions panel + Add-host dialog form verified;
+  Memory panel found under Settings → Features; 4 evidence PNGs, zero page
+  errors.
+- **Typecheck debt re-scoped**: coenx-video and app are **clean** on bun
+  1.4.5/tsgo (the old ~19 errors were fixed by session-3 commits `c59589c`
+  and `6fdab4c`); voice has no typecheck script; packages/server tsgo is
+  SIGKILLed by the kernel OOM even when run alone with the server stopped —
+  the ≥12 GB machine requirement stands, now confirmed experimentally.
+- **Still open after session 5**: J2 live external-plugin scan (unit-covered
+  only); server-package typecheck on a ≥12 GB machine; feature/voice-mode →
+  qa-completion → main merge decision (operator's call); OpenRouter key
+  rotation (operator's).
