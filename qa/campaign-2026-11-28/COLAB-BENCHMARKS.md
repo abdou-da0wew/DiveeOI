@@ -203,7 +203,31 @@ Providers → Models, send a session turn, verify `student-accepted` → TTS bri
 | Tests on VM (bun 1.4.5, unified beta.74) | learning EXIT 0 · voice EXIT 0 · memory EXIT 0 · server `src/voice` EXIT 0 |
 | H4 audio artifacts | TTS WAV (294,956 B RIFF, session 2) + `build-sounds.ts` importable headless (`BuildSoundSystem`) |
 
-**Still open (honest):** server Effect-beta typing debt (~19 errors, pre-M1, no runtime impact —
-needs a dedicated effect-alignment pass on a ≥12 GB machine); Phase F live LLM + G5 live
+**Still open (honest, session 3):** server Effect-beta typing debt (~19 errors, pre-M1, no runtime
+impact — needs a dedicated effect-alignment pass on a ≥12 GB machine); Phase F live LLM + G5 live
 E2E (no provider key); Phase J ops corners on a live VM (colab OAuth needs interactive
-re-consent after the sandbox recycle).
+re-consent after the sandbox recycle). — *All but the typing debt and Phase J were closed in
+session 4 (below).*
+
+## Session 4 (2026-11-30) — G5 live voice E2E on the rebuilt sandbox stack
+
+Environment: branch `qa-completion` @ `b01e799`; server binary rebuilt in-sandbox for the first
+time (bun 1.4.5, 190 MB, `DiveeOI 1.19.7`, channel `qa-completion`); voice gateway
+`bun src/server.ts` with python backend; supertonic-3 warm (EN rtf 2.34 / AR rtf 2.00,
+44.1 kHz); vosk en+ar loaded; qa-f instance running the session-2/3 DB (copied onto the
+channel-derived filename).
+
+| Measurement | Result |
+|-------------|--------|
+| LLM turn (attached session) | **42.1 s** wall, `nvidia/nemotron-3.5-lightning:free`, on-topic streamed reply |
+| Bridge chunking | 3 speakable sentences → `POST /voice/say` |
+| TTS chunk 1 | audio 8.21 s, wall 7.58 s → **RTF 0.92** |
+| TTS chunk 2 | audio 3.69 s, wall 6.23 s → **RTF 1.69** |
+| TTS chunk 3 | audio ≈ 4.05 s (total **15.95 s** PCM @ 44.1 kHz 16-bit mono) |
+| WS frames | tts-meta ×3, tts-audio ×≈172 (8192-byte slices), tts-done received |
+| Artifact | `evidence/g5-live-turn.wav` — 8.22 s, 362,496 frames, RIFF verified via `wave` |
+| Negative case | client attached to a different session → **0 audio bytes** (gateway 409 session filter) |
+| Not captured | send→first-audio delta (G5 script consumes non-`tts-done` frames during the wait loop; per-chunk `wall_s` above is the synth latency) |
+
+Compare session 2 (G2/G6, scripted teacher path): 44.1 kHz PCM frames + 294,956-byte
+`/cache/*.wav` RIFF — session 4 exercised the same pipeline from a real streaming LLM turn.

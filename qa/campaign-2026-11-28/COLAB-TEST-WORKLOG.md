@@ -141,3 +141,59 @@ repo restorable instantly from `toolchain/DiveeOI.bundle` (57 MB, no network), a
   corners + server full-map re-run (colab OAuth token lost with the second
   sandbox recycle — interactive re-consent required; VM `divee-qa3` verify.log
   had confirmed bun 1.4.5 install + all four test suites green before that).
+
+## Session 4 — 2026-11-30 (sandbox rebuilt from scratch; G5 live E2E closed)
+
+Third full sandbox recycle had wiped the source tree, the built binary, the
+voice `.venv` + supertonic assets and the colab token. Session 4 rebuilt
+everything from the repo (`github.com/abdou-da0wew/DiveeOI`, branch
+`qa-completion` @ `b01e799`) and closed the last voice-stack gap.
+
+- **Colab OAuth re-consent**: fresh authorization code exchanged via
+  `colab_auth_finish.py` (PKCE verifier restored from
+  `toolchain/colab-auth/state.json`); `toolchain/colab-auth/token.json` +
+  legacy `~/.config/colab-cli/token.json` rewritten; verified with a real
+  `oauth2/v2/userinfo` call — account live again.
+- **Binary rebuilt in-sandbox for the first time** (session 3 used a
+  downloaded artifact): local bun 1.3.14 is rejected by the repo's `^1.4.5`
+  gate → bun 1.4.5 installed to `toolchain/bun-dl`;
+  `bun scripts/build.ts --current` → 190 MB
+  `@diveeoi/server-linux-x64/bin/diveeoi`, smoke test prints `DiveeOI 1.19.7`,
+  channel `qa-completion`; installed to `download/voice-mode/binaries/diveeoi`
+  (+x). 5/5 turbo tasks green (app Web UI rebuilt and embedded).
+- **Voice stack rebuilt**: `packages/voice/.venv` on python3.13 (numpy, vosk,
+  supertonic, websockets — venv created `--without-pip` then
+  `pip --python` install: this image has no `python3.13-venv`/ensurepip);
+  vosk EN small (68 MB) + AR linto small (267 MB) re-fetched/extracted via
+  `scripts/fetch-models.sh` (resumed a truncated AR zip); supertonic-3 ONNX
+  assets re-warmed through `python/warmup_tts.py`: MODEL-READY 44.1 kHz,
+  EN rtf 2.34, AR rtf 2.00, TTS-WARMUP-OK.
+- **Instance state**: the rebuilt binary derives its DB filename from the
+  channel, so it opened a fresh `opencode-qa-completion.db` and the claimed
+  `qa-f` login 401'd → stopped the server, copied the session-2/3 instance DB
+  (`opencode-feature-voice-mode.db` + wal/shm) into place, restarted:
+  login 200, provider config intact.
+- **G5 — live session stream → TTS bridge E2E, exit 0**:
+  - bridge `/voice/listen` → one-time WS ticket; gateway `/voice/ws` attach +
+    `session-listen`; scripted teacher disabled ("session mode ON" in the
+    gateway log); STT workers (vosk en+ar) and M1 warm-cache WAVs came up
+    clean during the same run.
+  - real LLM turn on the attached session: **42.1 s** wall
+    (`nvidia/nemotron-3.5-lightning:free`) → streamed text reply → bridge
+    chunked **3 speakable sentences** → `POST /voice/say` → supertonic:
+    **15.95 s** of 44.1 kHz PCM16 mono total (chunk 1: 8.21 s audio / 7.58 s
+    wall, RTF 0.92; chunk 2: 3.69 s / 6.23 s, RTF 1.69; chunk 3 ≈ 4.05 s);
+    tts-meta / tts-audio (≈172 slices) / tts-done all received over WS.
+  - artifact `evidence/g5-live-turn.wav` (8.22 s, 362,496 frames) verified
+    with `wave`; negative case (client attached to a DIFFERENT session while
+    the first one speaks): **0 audio bytes** — the gateway 409 session filter
+    holds live, matching the 18/18 bridge unit tests.
+- **Blockers after session 4**: G5 + live LLM closed; colab OAuth live again.
+  Still open: Phase J ops corners on the ≥12 GB VM, memory UI / remote-
+  sessions browser pass, and `git push` from this sandbox (no `gh`, no
+  credential helper — needs a token from the operator).
+- **Post-session 4 recycle (5th wipe, 2026-11-30 ~18:10)**: wiped the clone
+  with the unpushed session-4 commit twice in a row (commits `42757b6` then
+  `5fe3f13`, both local-only). Docs + evidence re-applied from the session
+  record each time and **pushed to GitHub immediately** after this commit so
+  the record finally lives outside the sandbox.

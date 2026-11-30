@@ -96,7 +96,7 @@ MiniLM query-vs-passage cosine floor put the off-topic probe "capital of France"
 | G2 | TTS bridge: text → audio bytes (audible, correct format) | [x] | 44.1 kHz PCM frames over WS (12 frames + done) + `/cache/*.wav` (294,956-byte RIFF verified) |
 | G3 | STT (vosk sidecar): audio → transcript | [x] | partials + `stt-inject` → final with autocorrect (`importnt`→`important`); model load 0.74 s |
 | G4 | Voice pill in prompt input renders + records | [x] | graceful 503 w/o gateway → 200 + ticket with gateway (session `ses_ddd2d22deffe2wyInkdfRAK118`) |
-| G5 | Session stream → TTS bridge end-to-end | [!] | bridge implemented + unit-tested (18/18: listening-session filtering, sentence chunking, part-end flush); live end-to-end with a real LLM turn blocked (no provider key) |
+| G5 | Session stream → TTS bridge end-to-end | [x] | **live E2E session 4 (2026-11-30), exit 0**: real OpenRouter turn (42.1 s) → bridge chunked **3 sentences** → `POST /voice/say` → supertonic 44.1 kHz PCM (15.95 s total, ids 1–3) over `/voice/ws`; artifact `evidence/g5-live-turn.wav` (8.22 s RIFF verified); negative: **0 audio bytes** while the client listened to a different session (gateway 409 filter) |
 | G6 | Benchmark: TTS latency, STT WER-proxy (round-trip word match) | [x] | benchmarks in COLAB-BENCHMARKS.md §Session 2 |
 
 ## Phase H — coenx-video + audio/video artifacts
@@ -128,7 +128,8 @@ no production config. Every screen × interactions.
 | Targeted Learning settings (V2) | [x] | Setup UI, 8 steps, bge-m3 ~568 MB note |
 | Voice G1–G4, G6 | [x] | TTS WAV + vosk STT + autocorrect verified; benchmarks in COLAB-BENCHMARKS.md §Session 2 |
 | coenx-video render | [x] | h264 720p 13.5 s 618 KB — `evidence/render-test.mp4` |
-| Live LLM turn / G5 / memory UI / remote sessions | [ ] | **blocked: no provider key** — supply one to continue |
+| Live LLM turn / G5 | [x] | ~~**blocked: no provider key**~~ **unblocked + verified session 4 (2026-11-30)**: live OpenRouter turn + G5 session-stream→TTS E2E on the rebuilt sandbox stack (Phase G G5 row; WORKLOG/BENCHMARKS §Session 4) |
+| Memory UI / remote sessions | [ ] | still open — targeted browser pass remaining |
 | F-CAL-1 gate calibration fix | [x] | **code change landed + learning suite green (session 3)** |
 
 ### Session 3 (2026-11-29) — findings fixed & verified live (isolated instance in sandbox)
