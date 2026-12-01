@@ -33,11 +33,24 @@ function isSafeAssetPath(pathname: string) {
   }
 }
 
+// API prefixes (mirrors the vite dev proxy list in packages/app/vite.config.ts):
+// anything under these stays behind authorization. Everything else that reaches
+// the UI catch-all is the SPA shell or a static asset, which the browser must
+// be able to load without app-managed credentials — hard navigation to a deep
+// link cannot carry an Authorization header.
+const API_PATH_PREFIXES = [
+  "api", "global", "session", "project", "provider", "agent", "model", "command", "file", "path", "vcs",
+  "pty", "mcp", "lsp", "formatter", "instance", "permission", "question", "event", "workspace", "sync", "tui",
+  "experimental", "config", "targeted-learning", "memory", "remote", "_opencode", "doc", "control", "skill",
+  "task", "voice", "openapi.json",
+]
+
+function isApiPath(pathname: string) {
+  return API_PATH_PREFIXES.some((prefix) => pathname === `/${prefix}` || pathname.startsWith(`/${prefix}/`))
+}
+
 export function isPublicUIPath(method: string, pathname: string) {
   if (method !== "GET" && method !== "HEAD") return false
-  return (
-    PUBLIC_UI_ROUTES.has(pathname) ||
-    PUBLIC_UI_PATHS.has(pathname) ||
-    isSafeAssetPath(pathname)
-  )
+  if (PUBLIC_UI_ROUTES.has(pathname) || PUBLIC_UI_PATHS.has(pathname) || isSafeAssetPath(pathname)) return true
+  return !isApiPath(pathname)
 }

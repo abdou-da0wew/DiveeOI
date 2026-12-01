@@ -375,7 +375,8 @@ export const Terminal = (props: TerminalProps) => {
       )
 
       t.attachCustomKeyEventHandler((event) => {
-        const key = event.key.toLowerCase()
+        // Some synthetic events arrive without a `key`; never crash the terminal.
+        const key = typeof event.key === "string" ? event.key.toLowerCase() : ""
 
         if (event.ctrlKey && event.shiftKey && !event.metaKey && key === "c") {
           document.execCommand("copy")

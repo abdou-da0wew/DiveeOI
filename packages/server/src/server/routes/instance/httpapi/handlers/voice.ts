@@ -44,7 +44,10 @@ export const voiceListenRoute = HttpRouter.use((router) =>
       const lang = body?.lang === "ar" ? ("ar" as const) : ("en" as const)
       const on = body?.on !== false
       if (!on && !sessionID) {
-        return HttpServerResponse.jsonUnsafe({ error: "sessionID required" }, { status: 400 })
+        // Disabling voice before a session exists: nothing registered, nothing
+        // to drop. Return the success shape so the composer's disable call does
+        // not log a 400 in the browser console on every toggle.
+        return HttpServerResponse.jsonUnsafe({ ticket: null, lang, on: false })
       }
       // An empty sessionID is a valid "pending" registration: the voice pill on
       // a new-session page attaches before the first prompt creates the

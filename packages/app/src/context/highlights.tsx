@@ -10,8 +10,9 @@ import { DialogReleaseNotes, type Highlight } from "@/components/dialog-release-
 // DiveeOI publishes its own release notes; the upstream changelog is not ours to show.
 // Until a DiveeOI changelog exists at this path the fetch fails silently and no release
 // notes are shown.
+// The repo default branch is `dev` (there is no `main`); changelog.json lives there.
 const CHANGELOG_URL =
-  "https://raw.githubusercontent.com/abdou-da0wew/DiveeOI/main/changelog.json"
+  "https://raw.githubusercontent.com/abdou-da0wew/DiveeOI/dev/changelog.json"
 
 type Store = {
   version?: string

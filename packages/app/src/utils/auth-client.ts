@@ -126,6 +126,40 @@ export function isSameOriginRequest(input: RequestInfo | URL, origin?: string): 
   return target === home
 }
 
+const isAuthEndpoint = (input: RequestInfo | URL): boolean => {
+  const target = input instanceof Request ? input.url : input instanceof URL ? input.href : String(input)
+  return /\/api\/auth\/(?:login|refresh|logout|register)(?:[?#/]|$)/.test(target)
+}
+
+let refreshInFlight: Promise<boolean> | null = null
+
+/**
+ * Single-flight cookie-backed token refresh for 401 recovery. Returns true
+ * when a fresh access token was stored; parallel callers share one round-trip.
+ */
+export function refreshAccessTokenOnce(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = fetch(`${getBaseUrl()}/api/auth/refresh`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+      credentials: "include",
+    })
+      .then(async (response) => {
+        if (!response.ok) return false
+        const data = (await response.json().catch(() => null)) as AuthResponse | null
+        if (!data?.accessToken) return false
+        setAccessToken(data.accessToken)
+        return true
+      })
+      .catch(() => false)
+      .finally(() => {
+        refreshInFlight = null
+      })
+  }
+  return refreshInFlight
+}
+
 export const authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> = async (input, init = {}) => {
   const headers = new Headers(input instanceof Request ? input.headers : undefined)
   new Headers(init.headers).forEach((value, key) => headers.set(key, value))
@@ -139,7 +173,24 @@ export const authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promis
     if (basic) headers.set("Authorization", basic)
     else if (token && isSameOriginRequest(input)) headers.set("Authorization", `Bearer ${token}`)
   }
-  return fetch(input, { ...init, credentials: init.credentials ?? "same-origin", headers })
+  let response = await fetch(input, { ...init, credentials: init.credentials ?? "same-origin", headers })
+  // A 401 on an app-origin request usually means the in-memory access token
+  // went stale (sleep/resume, or a missed proactive refresh). Refresh via the
+  // HttpOnly cookie once and retry so long-lived flows (voice pill, SSE)
+  // survive the 15-minute token TTL without surfacing errors.
+  if (
+    response.status === 401 &&
+    headers.get("Authorization")?.startsWith("Bearer ") &&
+    !isAuthEndpoint(input)
+  ) {
+    if (await refreshAccessTokenOnce()) {
+      const retryHeaders = new Headers(headers)
+      const token = getAccessToken()
+      if (token) retryHeaders.set("Authorization", `Bearer ${token}`)
+      response = await fetch(input, { ...init, credentials: init.credentials ?? "same-origin", headers: retryHeaders })
+    }
+  }
+  return response
 }
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {

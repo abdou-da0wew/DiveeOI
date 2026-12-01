@@ -80,6 +80,7 @@ function isModifier(key: string) {
 }
 
 function normalizeKey(key: string) {
+  if (!key) return ""
   if (key === ",") return "comma"
   if (key === "+") return "plus"
   if (key === " ") return "space"

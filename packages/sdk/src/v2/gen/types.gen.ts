@@ -6,6 +6,7 @@ export type ClientOptions = {
 
 export type Event =
   | EventPluginAdded
+  | EventPluginFailed
   | EventIntegrationUpdated
   | EventCatalogUpdated
   | EventSessionCreated
@@ -736,6 +737,15 @@ export type GlobalEvent = {
         type: "plugin.added"
         properties: {
           id: string
+        }
+      }
+    | {
+        id: string
+        type: "plugin.failed"
+        properties: {
+          plugin: string
+          stage?: "install" | "compatibility" | "entry" | "register"
+          message: string
         }
       }
     | {
@@ -3422,6 +3432,13 @@ export type Session9 = {
   }
 }
 
+export type BadRequest = {
+  name: "BadRequest"
+  data: {
+    message?: string
+  }
+}
+
 /**
  * Targeted Learning
  */
@@ -5408,6 +5425,16 @@ export type EventPluginAdded = {
   type: "plugin.added"
   properties: {
     id: string
+  }
+}
+
+export type EventPluginFailed = {
+  id: string
+  type: "plugin.failed"
+  properties: {
+    plugin: string
+    stage?: "install" | "compatibility" | "entry" | "register"
+    message: string
   }
 }
 
@@ -10254,7 +10281,7 @@ export type TargetedLearningSetupStartErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningSetupStartError = TargetedLearningSetupStartErrors[keyof TargetedLearningSetupStartErrors]
@@ -10375,7 +10402,7 @@ export type TargetedLearningSetupImportLocalErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningSetupImportLocalError =
@@ -10448,7 +10475,7 @@ export type TargetedLearningSettingsUpdateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningSettingsUpdateError =
@@ -10555,6 +10582,7 @@ export type TargetedLearningHealthResponses = {
     booksDbReason?: string
     modelReady: boolean
     manifestLoaded: boolean
+    booksNeedingReingest?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
   }
 }
 
@@ -10678,7 +10706,7 @@ export type TargetedLearningBooksUploadErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningBooksUploadError =
@@ -10755,7 +10783,7 @@ export type TargetedLearningJobsPauseErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningJobsPauseError = TargetedLearningJobsPauseErrors[keyof TargetedLearningJobsPauseErrors]
@@ -10786,7 +10814,7 @@ export type TargetedLearningJobsResumeErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningJobsResumeError = TargetedLearningJobsResumeErrors[keyof TargetedLearningJobsResumeErrors]
@@ -10817,7 +10845,7 @@ export type TargetedLearningJobsCancelErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningJobsCancelError = TargetedLearningJobsCancelErrors[keyof TargetedLearningJobsCancelErrors]
@@ -10848,7 +10876,7 @@ export type TargetedLearningJobsRetryErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningJobsRetryError = TargetedLearningJobsRetryErrors[keyof TargetedLearningJobsRetryErrors]
@@ -10880,7 +10908,7 @@ export type TargetedLearningBooksImportErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningBooksImportError =
@@ -10916,7 +10944,7 @@ export type TargetedLearningBooksDeleteErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: BadRequest | InvalidRequestError
 }
 
 export type TargetedLearningBooksDeleteError =
@@ -13941,7 +13969,7 @@ export type V2AuthLogoutResponses = {
    * Success
    */
   200: {
-    ok: true
+    ok: boolean
   }
 }
 
@@ -14012,7 +14040,7 @@ export type V2AuthVerifyEmailResponses = {
    * Success
    */
   200: {
-    ok: true
+    ok: boolean
   }
 }
 
@@ -14045,7 +14073,7 @@ export type V2AuthResendVerificationResponses = {
    * Success
    */
   200: {
-    ok: true
+    ok: boolean
   }
 }
 
