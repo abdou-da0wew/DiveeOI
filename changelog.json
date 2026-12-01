@@ -1,0 +1,17 @@
+{
+  "releases": [
+    {
+      "tag": "v1.19.7",
+      "highlights": [
+        {
+          "title": "Voice mode in the composer",
+          "description": "Talk to sessions from the prompt input: mic capture, live transcript, and spoken replies (PR #9)."
+        },
+        {
+          "title": "QA completion campaign",
+          "description": "Phase J ops corners and the memory UI closed; live voice E2E evidence recorded (PR #11)."
+        }
+      ]
+    }
+  ]
+}

@@ -8292,9 +8292,9 @@ export class Auth3 extends HeyApiClient {
   }
 
   /**
-   * Verify email
+   * Verify email (disabled)
    *
-   * Verify email address using a verification token.
+   * DISABLED: the email-verification system is not enabled in this deployment. Always answers { ok: false } without consuming tokens or touching the user record.
    */
   public verifyEmail<ThrowOnError extends boolean = false>(
     parameters: {
@@ -8311,9 +8311,9 @@ export class Auth3 extends HeyApiClient {
   }
 
   /**
-   * Resend verification email
+   * Resend verification email (disabled)
    *
-   * Resend the email verification link.
+   * DISABLED: the email-verification system is not enabled in this deployment. Always answers { ok: false } and sends nothing.
    */
   public resendVerification<ThrowOnError extends boolean = false>(
     parameters?: {

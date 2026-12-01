@@ -42,6 +42,7 @@ function actionId(id: string) {
 }
 
 function normalizeKey(key: string) {
+  if (!key) return ""
   if (key === ",") return "comma"
   if (key === "+") return "plus"
   if (key === " ") return "space"
@@ -202,7 +203,7 @@ function displayKeybindParts(kb: Keybind, t?: (key: KeyLabel) => string) {
     space: "common.key.space",
     tab: "common.key.tab",
   }
-  const key = kb.key.toLowerCase()
+  const key = typeof kb.key === "string" ? kb.key.toLowerCase() : ""
   const displayKey =
     keys[key] ??
     (named[key]

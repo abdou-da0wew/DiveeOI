@@ -19,8 +19,17 @@ const isStreamClosed = (error: unknown, signal?: AbortSignal) => isAbortError(er
 /** Best-effort 401 detection across the SDK error shapes (hey-api ErrorWrapper, Response, cause chain). */
 const isUnauthorizedError = (error: unknown): boolean => {
   if (!error || typeof error !== "object") return false
-  const probe = error as { status?: unknown; response?: { status?: unknown }; cause?: { status?: unknown } }
-  return probe.status === 401 || probe.response?.status === 401 || probe.cause?.status === 401
+  const probe = error as {
+    status?: unknown
+    response?: { status?: unknown }
+    cause?: { status?: unknown }
+    message?: unknown
+  }
+  if (probe.status === 401 || probe.response?.status === 401 || probe.cause?.status === 401) return true
+  // The generated SSE client throws a plain `Error("SSE failed: 401 Unauthorized")`
+  // with no `.status` field, so fall back to the message text.
+  const message = typeof probe.message === "string" ? probe.message : ""
+  return /\b401\b/.test(message) && /unauthorized/i.test(message)
 }
 type QueuedServerEvent = { directory: string; payload: Event }
 
@@ -164,6 +173,10 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
 
   const start = () => {
     if (started) return run
+    if (parkTimer) {
+      clearTimeout(parkTimer)
+      parkTimer = undefined
+    }
     setStreamUnauthorized(false)
     started = true
     const active = ++generation
@@ -184,8 +197,7 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
             onSseError: (error) => {
               if (isStreamClosed(error, attempt?.signal)) return
               if (isUnauthorizedError(error)) {
-                setStreamUnauthorized(true)
-                stop()
+                parkStream()
                 return
               }
               if (streamErrorLogged) return
@@ -232,8 +244,7 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
         } catch (error) {
           if (isUnauthorizedError(error)) {
             // Park the loop on a stale credential instead of reconnect-spamming.
-            setStreamUnauthorized(true)
-            stop()
+            parkStream()
           } else if (!isStreamClosed(error, attempt?.signal) && !streamErrorLogged) {
             streamErrorLogged = true
             console.error("[global-sdk] event stream failed", {
@@ -267,6 +278,21 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
     clearHeartbeat()
   }
 
+  // Parked streams retry quietly every STREAM_REPARK_DELAY_MS so a re-login
+  // (or the authFetch refresh-on-401) recovers the stream without a page
+  // reload; the banner stays up until the reconnect actually succeeds.
+  const STREAM_REPARK_DELAY_MS = 30_000
+  let parkTimer: ReturnType<typeof setTimeout> | undefined
+  const parkStream = () => {
+    setStreamUnauthorized(true)
+    stop()
+    if (parkTimer) clearTimeout(parkTimer)
+    parkTimer = setTimeout(() => {
+      parkTimer = undefined
+      void start()
+    }, STREAM_REPARK_DELAY_MS)
+  }
+
   onMount(() => {
     makeEventListener(window, "pagehide", stop)
     makeEventListener(window, "pageshow", (event) => resumeStreamAfterPageShow(event, start))
@@ -279,6 +305,7 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
   })
 
   onCleanup(() => {
+    if (parkTimer) clearTimeout(parkTimer)
     stop()
     abort.abort()
     flush()

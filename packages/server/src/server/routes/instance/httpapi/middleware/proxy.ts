@@ -19,9 +19,13 @@ export function websocket(
   return Effect.scoped(
     Effect.gen(function* () {
       const inbound = yield* Effect.orDie(request.upgrade)
+      // `makeWebSocket` requires the `WebSocketConstructor` service, but route-level
+      // `Layer.provide` does not reach the platform's upgrade-fiber context, so a
+      // proxied WS upgrade died with "Service not found" before the 101 went out.
+      // Provide the service at the call site so the proxy is self-contained.
       const outbound = yield* Socket.makeWebSocket(ProxyUtil.websocketTargetURL(target), {
         protocols: ProxyUtil.websocketProtocols(request.headers),
-      })
+      }).pipe(Effect.provide(Socket.layerWebSocketConstructorGlobal))
       const writeInbound = yield* inbound.writer
       const writeOutbound = yield* outbound.writer
       const closeSocket = (socket: Socket.Socket, write: (event: Socket.CloseEvent) => Effect.Effect<void, unknown>) =>

@@ -7,13 +7,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121212" />
-    <!-- The wordmark is set in Bebas Neue; Impact/Arial Narrow are the fallback stack. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
-      rel="stylesheet"
-    />
+    <!-- The wordmark is set in Bebas Neue; self-hosted because the CSP
+         (style-src 'self' 'unsafe-inline') blocks fonts.googleapis.com. -->
+    <style>
+      @font-face {
+        font-family: "Bebas Neue";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("/fonts/BebasNeue-Regular.woff2") format("woff2");
+      }
+    </style>
   </head>
   <body class="antialiased overscroll-none text-12-regular overflow-hidden">
     <noscript>You need to enable JavaScript to run this app.</noscript>
