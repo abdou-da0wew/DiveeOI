@@ -262,11 +262,14 @@ const prepareTargetedTurnImpl = async (input: {
         recentUserTurns: input.recentUserTurns,
         gate: {
           enabled: gate.enabled !== false,
-          // A student ships thresholds calibrated on its own score distribution. The 0.45
-          // fallback suits the teacher's score scale; the v3b student manifest ships 0.35
-          // (its distilled scores compress lower, and the grounding prompt — not the gate —
-          // is the precise off-topic filter, so the gate is biased to recall).
-          minDenseScore: Number(encoderGate?.minDenseScore ?? gate.minDenseScore ?? 0.45),
+          // A student ships thresholds calibrated on its own score distribution. The
+          // teacher fallback is recalibrated to 0.7 (finding F-CAL-1, 2026-11-28): MiniLM
+          // query-vs-passage cosine has a high floor — the off-topic probe "capital of
+          // France" measured dense=0.688, which sailed through the old 0.45 default. The
+          // v3b student manifest still ships its own 0.35 (its distilled scores compress
+          // lower, and the grounding prompt — not the gate — is the precise off-topic
+          // filter, so the student gate stays biased to recall).
+          minDenseScore: Number(encoderGate?.minDenseScore ?? gate.minDenseScore ?? 0.7),
           // 0.030 = both legs agreeing near the top (dense rank-1 0.0164 + lexical rank-1..3):
           // reachable by genuinely relevant queries, refused by off-topic ones whose only
           // overlap is a stray word. Vectorless (BM25-only fallback) turns are held to the
@@ -373,7 +376,9 @@ const inspectRetrievalImpl = async (input: {
   const gate = (settings.gate ?? {}) as Tree
   const ret = (settings.retrieval ?? {}) as Tree
   const lang: "ar" | "en" = isArabic(input.query) ? "ar" : "en"
-  let thresholds = { minDenseScore: Number(gate.minDenseScore ?? 0.5), minFusedScore: Number(gate.minFusedScore ?? 0.1) }
+  // 0.7 teacher default per finding F-CAL-1: MiniLM's cosine floor puts off-topic
+  // probes (measured ~0.688) above the old 0.5 bar, so the inspect gate sits above them.
+  let thresholds = { minDenseScore: Number(gate.minDenseScore ?? 0.7), minFusedScore: Number(gate.minFusedScore ?? 0.1) }
   const empty = (decision: string, note: string): InspectResult => ({
     decision,
     lang,

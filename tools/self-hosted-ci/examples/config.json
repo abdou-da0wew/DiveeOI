@@ -7,7 +7,7 @@
   "artifactRetentionDays": 14,
   "docker": {
     "binary": "docker",
-    "defaultImage": "oven/bun:1.3.14",
+    "defaultImage": "oven/bun:1.4.5",
     "rootless": false,
     "cpus": 2,
     "memory": "4g",

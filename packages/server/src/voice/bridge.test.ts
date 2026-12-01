@@ -35,7 +35,7 @@ function startFakeGateway(): number {
       return new Response("not found", { status: 404 })
     },
   })
-  return server.port
+  return server.port ?? 0
 }
 
 function emit(type: string, properties: Record<string, unknown>) {

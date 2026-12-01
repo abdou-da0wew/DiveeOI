@@ -645,3 +645,27 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Bridge speaks only assistant **text** parts (part-type tracking filters reasoning/tool deltas), sentence-chunks via the shared chunker, TTS language detected per sentence.
 - Verified: bridge unit test over real HTTP (silent reasoning/foreign sessions, flush semantics, single-use tickets); server boot with the new layers; live authed flow (listen → ticket → gateway spawn; demo UI at `/voice/`; say-token guard). Voice tests 18/18.
 - Owed: full tsgo typecheck (OOMs on the 4 GB sandbox — run on the Colab session), agent-browser QA screenshots of the pill (needs an LLM-configured app session), sidecar binary rebuild, vosk grammar boost (M2, needs a sidecar grammar API).
+
+## QA campaign 2026-11-27…29 — full-system test + bun 1.4 + finding fixes (branch `qa-completion`)
+
+- Full checklist in `qa/campaign-2026-11-28/COLAB-TEST-CHECKLIST.md`; benchmarks in
+  `qa/campaign-2026-11-28/COLAB-BENCHMARKS.md` (sessions 1–3).
+- **bun 1.4**: regenerated the photon-node patch (hunk #10 context lines carried an
+  extra leading space — 1.3 fuzz-matched it, 1.4 rejected it). Install verified clean
+  and byte-identical under 1.4.4 / 1.4.5 / 1.3.14; `packageManager` and self-hosted-ci
+  images bumped to 1.4.5.
+- **effect**: unified at 4.0.0-beta.74 via root `overrides` (the beta.83 catalog probe
+  regressed the typecheck map 24→137; `@opencode-ai/plugin` now resolves the workspace
+  copy, killing the brand/Headers type splits).
+- **Typechecks**: app voice-pill tooltip fixed (TooltipKeybind→Tooltip); server voice
+  bridge `override`/`server.port ?? 0`; plugin load-stage label; coenx-video composition
+  literal typing. app + coenx-video typecheck 0 errors; server retains ~19 pre-M1
+  Effect-beta typing errors (documented, no runtime impact).
+- **Findings fixed**: F-CAL-1 teacher gate 0.45/0.5→0.7 (off-topic probe measured
+  dense=0.688 sailed the old bars; learning suite 330 green on VM); F-I-2 register
+  success panel unreachable (Solid `if` → reactive `<Show>`, reproduced + verified
+  live); F-I-3 `html.dir` now follows locale (ar→rtl, verified live).
+- **Verified on VM (bun 1.4.5)**: install clean; learning/voice/memory/server-voice
+  test suites all EXIT 0; `migration --check` exit 0.
+- **Still open**: Phase F live-LLM rows (no provider key), G5 live E2E, Phase J ops
+  corners on a live VM, server Effect-beta typing alignment pass.

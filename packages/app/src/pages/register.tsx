@@ -49,22 +49,23 @@ export default function RegisterPage() {
     }
   }
 
-  if (registered()) {
-    return (
-      <AuthPanel title="Account created" description="Your account is ready to use.">
-        <div class="flex flex-col gap-5">
-          <p class="text-13-regular leading-5 text-text-base">
-            You can now sign in as <strong class="font-medium text-text-strong">{email()}</strong>.
-          </p>
-          <Button type="button" variant="primary" size="large" class="w-full" onClick={() => navigate("/login", { replace: true })}>
-            Continue to sign in
-          </Button>
-        </div>
-      </AuthPanel>
-    )
-  }
+  // Solid component bodies run once — a plain `if (registered())` branch never
+  // re-evaluates, which made the success panel unreachable after a 200 (finding
+  // F-I-2). The swap must be reactive: <Show> flips the panels on the signal.
+  const successPanel = (
+    <AuthPanel title="Account created" description="Your account is ready to use.">
+      <div class="flex flex-col gap-5">
+        <p class="text-13-regular leading-5 text-text-base">
+          You can now sign in as <strong class="font-medium text-text-strong">{email()}</strong>.
+        </p>
+        <Button type="button" variant="primary" size="large" class="w-full" onClick={() => navigate("/login", { replace: true })}>
+          Continue to sign in
+        </Button>
+      </div>
+    </AuthPanel>
+  )
 
-  return (
+  const formPanel = (
     <AuthPanel
       title="Create your account"
       description="Set up an account for this DiveeOI instance."
@@ -129,5 +130,11 @@ export default function RegisterPage() {
         </AuthSubmitButton>
       </form>
     </AuthPanel>
+  )
+
+  return (
+    <Show when={registered()} fallback={formPanel}>
+      {successPanel}
+    </Show>
   )
 }

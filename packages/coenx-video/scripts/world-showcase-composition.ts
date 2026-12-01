@@ -1,4 +1,4 @@
-import type { VideoComposition } from "../src/model/types"
+import type { Expression, PhysicsBody, Scene, SceneInteraction, VideoComposition, VisualNode } from "../src/model/types"
 
 /**
  * Physics-explainer scene: an ideal-gas chamber. Molecule circles fly around
@@ -8,7 +8,7 @@ import type { VideoComposition } from "../src/model/types"
  * molecules can be grabbed and flung with kinematic drags. This is the
  * "heating the molecules" showcase for live 2D physics + statement lists.
  */
-function moleculesScene() {
+function moleculesScene(): Scene {
   const molecules = Array.from({ length: 24 }, (_, index) => {
     const i = index + 1
     const column = index % 6
@@ -29,7 +29,7 @@ function moleculesScene() {
   })
   const hot = "#ff8a5c"
   const cold = "#6f9bff"
-  const hud = {
+  const hud: Expression = {
     op: "concat",
     items: [
       { op: "literal", value: "temperature " },
@@ -37,7 +37,7 @@ function moleculesScene() {
       { op: "literal", value: " K  ·  bumps " },
       { op: "state", key: "bumps" },
     ],
-  } as const
+  }
 
   return {
     id: "molecules",
@@ -46,7 +46,7 @@ function moleculesScene() {
     physics: {
       gravity: [0, 0],
       bodies: [
-        ...molecules.map((m) => ({
+        ...molecules.map((m): PhysicsBody => ({
           nodeId: m.id,
           mass: 0.4,
           velocity: [m.vx, m.vy] as [number, number],
@@ -68,7 +68,7 @@ function moleculesScene() {
       { id: "ch-right", kind: "rect", x: 936, y: 270, width: 48, height: 540, fill: "#243050" },
       { id: "ch-top", kind: "rect", x: 480, y: 24, width: 960, height: 48, fill: "#243050" },
       { id: "ch-bottom", kind: "rect", x: 480, y: 516, width: 960, height: 48, fill: "#243050" },
-      ...molecules.map((m) => ({
+      ...molecules.map((m): VisualNode => ({
         id: m.id,
         kind: "ellipse",
         x: m.x,
@@ -92,7 +92,7 @@ function moleculesScene() {
           },
         ],
       },
-      ...molecules.map((m) => ({
+      ...molecules.map((m): SceneInteraction => ({
         id: `mol-heat-${m.id}`,
         trigger: { type: "click", targetId: "heat-btn" },
         actions: [
@@ -113,7 +113,7 @@ function moleculesScene() {
           },
         ],
       },
-      ...molecules.map((m) => ({
+      ...molecules.map((m): SceneInteraction => ({
         id: `mol-cool-${m.id}`,
         trigger: { type: "click", targetId: "cool-btn" },
         actions: [
@@ -131,7 +131,7 @@ function moleculesScene() {
         trigger: { type: "drag", targetId: "mol-3", phase: "end" },
         actions: [{ type: "feedback", text: "flung!", tone: "success" }],
       },
-      ...molecules.slice(0, 8).map((m, index) => ({
+      ...molecules.slice(0, 8).map((m, index): SceneInteraction => ({
         id: `mol-bump-${index + 1}`,
         trigger: { type: "collide", targetId: m.id },
         actions: [{ type: "increment", key: "bumps", amount: 1 }],
