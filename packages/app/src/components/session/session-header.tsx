@@ -9,7 +9,7 @@ import { Spinner } from "@diveeoi/ui/spinner"
 import { showToast } from "@/utils/toast"
 import { Tooltip, TooltipKeybind } from "@diveeoi/ui/tooltip"
 import { getFilename } from "@diveeoi/db/util/path"
-import { createEffect, createMemo, createResource, createSignal, For, onMount, Show } from "solid-js"
+import { createEffect, createMemo, createResource, createSignal, For, onCleanup, onMount, Show } from "solid-js"
 import { createStore } from "solid-js/store"
 import { Portal } from "solid-js/web"
 import { useCommand } from "@/context/command"
@@ -333,8 +333,16 @@ export function SessionHeader() {
   const [centerMount, setCenterMount] = createSignal<HTMLElement | null>(null)
   const [rightMount, setRightMount] = createSignal<HTMLElement | null>(null)
   onMount(() => {
-    setCenterMount(document.getElementById("opencode-titlebar-center"))
-    setRightMount(document.getElementById("opencode-titlebar-right"))
+    // The titlebar can render after this component (data-dependent mount),
+    // so poll briefly for the portal targets instead of a single lookup —
+    // otherwise the header actions never render on a cold load.
+    let tries = 0
+    const id = setInterval(() => {
+      setCenterMount(document.getElementById("opencode-titlebar-center"))
+      setRightMount(document.getElementById("opencode-titlebar-right"))
+      if ((centerMount() && rightMount()) || ++tries > 50) clearInterval(id)
+    }, 100)
+    onCleanup(() => clearInterval(id))
   })
 
   return (

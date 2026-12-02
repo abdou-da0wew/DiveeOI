@@ -27,12 +27,29 @@ export function createServerFetch(serverUrl: string, baseFetch: typeof fetch = g
       // The selected server's current Basic credentials take precedence over any
       // credentials captured by a previously-created SDK client.
       headers.set("Authorization", basic)
-    } else if (!headers.has("Authorization") && isSameOriginRequest(input)) {
+    } else if (!headers.has("Authorization") && (isSameOriginRequest(input) || isServerOriginRequest(input, serverUrl))) {
       const token = getAccessToken()
       if (token) headers.set("Authorization", `Bearer ${token}`)
     }
 
     return baseFetch(input, { ...init, headers })
+  }
+}
+
+
+/**
+ * The configured server origin is cross-origin from the web app origin in dev
+ * (vite :3000 proxying to the server :4097), and the event stream subscribes
+ * with an absolute URL. This server-scoped fetcher exists to talk to that
+ * server, so its origin is explicitly allowed for the account Bearer token.
+ */
+function isServerOriginRequest(input: RequestInfo | URL, serverUrl: string): boolean {
+  try {
+    const base = new URL(serverUrl)
+    const target = input instanceof Request ? input.url : input instanceof URL ? input.href : String(input)
+    return new URL(target, base).origin === base.origin
+  } catch {
+    return false
   }
 }
 
