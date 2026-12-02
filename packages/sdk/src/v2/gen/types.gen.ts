@@ -1951,7 +1951,7 @@ export type ConfigTargetedLearning = {
   }
   embedding?: {
     dtype?: "int8" | "q4f16" | "fp16" | "fp32"
-    device?: "auto" | "cpu" | "wasm"
+    device?: "auto" | "cpu" | "wasm" | "cuda"
     maxLength?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
     batchSize?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
     intraOpThreads?: "auto" | string
@@ -3474,7 +3474,7 @@ export type ConfigTargetedLearning1 = {
    */
   embedding?: {
     dtype?: "int8" | "q4f16" | "fp16" | "fp32"
-    device?: "auto" | "cpu" | "wasm"
+    device?: "auto" | "cpu" | "wasm" | "cuda"
     /**
      * bge-m3 max tokens per chunk. Higher = more context, more memory.
      */

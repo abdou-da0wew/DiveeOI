@@ -33,6 +33,8 @@ import { StreamingChunker } from "./chunker";
 import { correctTranscript } from "./autocorrect";
 import { speakableForm } from "./glossary";
 import { TEACHER_TEXTS } from "./teacher-texts";
+import { Buffer } from "node:buffer";
+import process from "node:process";
 
 const PORT = Number(process.env.VOICE_PORT ?? 4747);
 const PKG = import.meta.dir.replace(/\/src$/, "");
