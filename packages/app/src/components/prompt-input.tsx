@@ -1309,13 +1309,27 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
     }
   }
 
+  const [voiceDraft, setVoiceDraft] = createSignal<string | null>(null)
+  const clearVoiceDraft = () => {
+    const draft = voiceDraft()
+    if (!draft) return
+    if ((editorRef.textContent ?? "").replace(/\u200B/g, "").trimEnd() === draft.trimEnd()) {
+      clearEditor()
+      handleInput()
+    }
+    setVoiceDraft(null)
+  }
   const voice = createVoiceClient({
     sessionID: () => props.controls.session.id,
     sttEngine: () => settings.voice.sttEngine(),
     sttLang: () => settings.voice.sttLang(),
+    draftMode: () => !settings.voice.autoSend(),
     onFinal: (text) => {
       insertVoiceTranscript(text)
-      if (!settings.voice.autoSend()) return
+      if (!settings.voice.autoSend()) {
+        setVoiceDraft(text)
+        return
+      }
       // Let the input event (prompt state sync) settle before submitting.
       requestAnimationFrame(() => void handleSubmit(new Event("submit")))
     },
@@ -1747,6 +1761,58 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
                     >
                       {voice.store.partial}
                     </span>
+                  </Show>
+                  <Show when={voiceDraft()}>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        data-action="voice-draft-send"
+                        title="Send draft"
+                        aria-label="Send draft"
+                        class="flex size-5 items-center justify-center rounded-md text-v2-icon-icon-accent hover:opacity-80"
+                        onClick={() => {
+                          setVoiceDraft(null)
+                          void handleSubmit(new Event("submit"))
+                        }}
+                      >
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-linecap="square" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        data-action="voice-draft-rerecord"
+                        title="Re-record"
+                        aria-label="Re-record"
+                        class="flex size-5 items-center justify-center rounded-md text-v2-icon-icon-muted hover:opacity-80"
+                        onClick={() => {
+                          if (voice.store.status === "speaking") {
+                            voice.bargeIn()
+                          }
+                          clearVoiceDraft()
+                        }}
+                      >
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path
+                            d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M4 2v3h3"
+                            stroke="currentColor"
+                            stroke-linecap="square"
+                          />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        data-action="voice-draft-discard"
+                        title="Discard"
+                        aria-label="Discard"
+                        class="flex size-5 items-center justify-center rounded-md text-v2-icon-icon-muted hover:opacity-80"
+                        onClick={() => clearVoiceDraft()}
+                      >
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-linecap="square" />
+                        </svg>
+                      </button>
+                    </div>
                   </Show>
                 </div>
               </Show>

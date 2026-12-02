@@ -24,6 +24,7 @@
  * Run: bun src/server.ts
  * Env: VOICE_PORT, VOICE_BACKEND (native|python|auto, default auto),
  *      VOICE_PYTHON, VOICE_STT_MODELS,
+ *      VOICE_STT_WHISPER_MODEL (faster-whisper size, default "small"),
  *      VOICE_CLOUD_STT_PROVIDER, VOICE_CLOUD_STT_BASE_URL, VOICE_CLOUD_STT_MODEL,
  *      VOICE_CLOUD_STT_API_KEY_ENV (key value itself never handled here),
  *      VOICE_BRIDGE_TOKEN (shared secret for /voice/say; unset = localhost open)
@@ -40,6 +41,7 @@ const PORT = Number(process.env.VOICE_PORT ?? 4747);
 const PKG = import.meta.dir.replace(/\/src$/, "");
 const PYTHON = process.env.VOICE_PYTHON ?? `${PKG}/.venv/bin/python`;
 const MODELS_DIR = `${PKG}/models`;
+const WHISPER_MODEL = process.env.VOICE_STT_WHISPER_MODEL ?? "small";
 const CACHE_DIR = `${PKG}/assets/cache`;
 
 // Backend selection: the Rust sidecar (packages/learning/native/voice) is the
@@ -120,14 +122,16 @@ function spawnJsonLineWorker(
 // ------------------------------------------------------------------ state ---
 const sockets = new Set<ServerWebSocket<unknown>>();
 const config = {
-  sttEngine: "local" as "local" | "cloud",
+  sttEngine: "local" as "local" | "cloud" | "whisper",
   sttLang: "en" as "en" | "ar" | "auto",
   voice: "M1",
   steps: 5,
   speed: 1.05,
   autoCorrect: true,
+  draftMode: false,
 };
 let stt: JsonLineWorker | null = null;
+let wh: JsonLineWorker | null = null;
 let cloud: JsonLineWorker | null = null;
 let cloudInfo: { provider: string | null; model: string | null; hasKey: boolean } = {
   provider: null,
@@ -203,6 +207,28 @@ function ensureStt() {
   }
   stt.send({ type: "config", models });
   log(`stt local worker ready (${useNative ? "native" : "python"}), models:`, Object.keys(models).join(",") || "none");
+}
+
+// ------------------------------------------------- whisper engine (accuracy) ---
+function ensureWhisperStt() {
+  if (wh) return;
+  wh = spawnJsonLineWorker(`${PKG}/python/stt_whisper_worker.py`, onWhisperMessage);
+  wh.send({ type: "config", model: WHISPER_MODEL });
+  log(`stt whisper worker ready (faster-whisper ${WHISPER_MODEL} int8)`);
+}
+
+function onWhisperMessage(m: Record<string, any>) {
+  if (m.type === "partial") {
+    if (config.sttEngine === "whisper") sendToAll({ type: "stt-partial", text: m.text, lang: m.lang });
+    return;
+  }
+  if (m.type === "final") {
+    if (config.sttEngine !== "whisper") return; // stale final after engine switch
+    acceptTranscript(String(m.text ?? ""), (m.lang ?? "en") as "en" | "ar", m.confidence, "whisper");
+    return;
+  }
+  if (m.type === "loaded") log("whisper model loaded:", m.model ?? m.lang, `in ${m.load_s}s`);
+  if (m.type === "error") log("STT-ERROR(whisper)", m.message);
 }
 
 // -------------------------------------------------------- native backend ----
@@ -283,7 +309,7 @@ function acceptTranscript(
   raw: string,
   lang: "en" | "ar",
   confidence: unknown,
-  engine: "local" | "cloud",
+  engine: "local" | "cloud" | "whisper",
 ) {
   const corrected = config.autoCorrect ? correctTranscript(raw, lang) : { corrected: raw, corrections: [] };
   sendToAll({
@@ -296,10 +322,11 @@ function acceptTranscript(
     engine,
   });
   if (sessionMode) {
-    // Attached to a real app session: hand the transcript to the voice pill
-    // (which submits it into the prompt input); no scripted teacher here.
+    // Attached to a real app session: hand the transcript to the voice pill.
+    // Draft mode leaves the submit decision to the user (send / re-record /
+    // discard), so the HUD stays "listening" instead of flipping to thinking.
     turn = { t0: Date.now(), firstAudioMs: null };
-    setState("thinking");
+    if (!config.draftMode) setState("thinking");
     sendToAll({
       type: "session-student",
       sessionId: sessionMode.sessionId,
@@ -561,10 +588,11 @@ Bun.serve({
       ensureStt();
       ensureTts();
       if (config.sttEngine === "cloud") ensureCloudStt();
+      if (config.sttEngine === "whisper") ensureWhisperStt();
       if (msg instanceof ArrayBuffer || ArrayBuffer.isView(msg)) {
         const bytes = msg instanceof ArrayBuffer ? new Uint8Array(msg) : new Uint8Array((msg as DataView).buffer);
         const b64 = Buffer.from(bytes).toString("base64");
-        const worker = config.sttEngine === "cloud" ? cloud : stt;
+        const worker = config.sttEngine === "cloud" ? cloud : config.sttEngine === "whisper" ? wh : stt;
         worker?.send({ type: "audio", b64, lang: config.sttLang });
         return;
       }
@@ -577,15 +605,22 @@ Bun.serve({
       switch (m.type) {
         case "voice-config": {
           const engineChanged = m.sttEngine && m.sttEngine !== config.sttEngine;
-          if (m.sttEngine === "local" || m.sttEngine === "cloud") config.sttEngine = m.sttEngine;
+          if (m.sttEngine === "local" || m.sttEngine === "cloud" || m.sttEngine === "whisper")
+            config.sttEngine = m.sttEngine;
           if (m.sttLang) config.sttLang = m.sttLang;
           if (m.steps) config.steps = Number(m.steps);
           if (m.speed) config.speed = Number(m.speed);
           if (typeof m.autoCorrect === "boolean") config.autoCorrect = m.autoCorrect;
+          if (typeof m.draftMode === "boolean") config.draftMode = m.draftMode;
           stt?.send({ type: "reset" });
+          wh?.send({ type: "reset" });
           if (engineChanged && config.sttEngine === "cloud") {
             ensureCloudStt();
             cloud?.send({ type: "reset" });
+          }
+          if (engineChanged && config.sttEngine === "whisper") {
+            ensureWhisperStt();
+            wh?.send({ type: "reset" });
           }
           sendToAll({ type: "config", config, cloud: cloudInfo });
           log("config:", JSON.stringify(config));
@@ -596,7 +631,7 @@ Bun.serve({
           break;
         }
         case "stt-flush":
-          (config.sttEngine === "cloud" ? cloud : stt)?.send({ type: "flush" });
+          (config.sttEngine === "cloud" ? cloud : config.sttEngine === "whisper" ? wh : stt)?.send({ type: "flush" });
           break;
         case "stt-inject": {
           // Perfect-STT simulation (no mic): text enters as if recognized.

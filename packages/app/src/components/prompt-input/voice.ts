@@ -21,8 +21,10 @@ export type VoiceStatus = "off" | "connecting" | "idle" | "listening" | "thinkin
 export interface VoiceClientOptions {
   /** Session to attach spoken replies to; `undefined` = new session (listen with empty id). */
   sessionID: () => string | undefined
-  sttEngine: () => "local" | "cloud"
+  sttEngine: () => "local" | "cloud" | "whisper"
   sttLang: () => "auto" | "en" | "ar"
+  /** Draft mode: gateway keeps the HUD listening; the pill holds the draft for review. */
+  draftMode?: () => boolean
   /** Recognized transcript ready for the prompt input (already auto-corrected). */
   onFinal: (text: string, lang: "en" | "ar") => void
 }
@@ -218,6 +220,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
         sttEngine: options.sttEngine(),
         sttLang: options.sttLang(),
         autoCorrect: true,
+        draftMode: options.draftMode?.(),
       })
       send({
         type: "session-listen",
@@ -315,6 +318,12 @@ export function createVoiceClient(options: VoiceClientOptions) {
     else void disable()
   }
 
+  /** Stop teacher audio now and cancel the gateway's TTS queue (barge-in). */
+  function bargeIn() {
+    stopAllPlayback()
+    send({ type: "barge-in" })
+  }
+
   /**
    * Test/injection path: feed a transcript as if it had been recognized
    * (same route a real STT final takes). Used by QA and by demos without a mic.
@@ -350,6 +359,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
   return {
     store,
     toggle,
+    bargeIn,
     injectTranscript,
     /** Raw WS access is intentionally narrow: everything goes through send(). */
   }

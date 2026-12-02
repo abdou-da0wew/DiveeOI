@@ -20,7 +20,7 @@ export interface SoundSettings {
 
 export interface VoiceSettings {
   /** STT engine: on-device vosk or a cloud transcription API. */
-  sttEngine: "local" | "cloud"
+  sttEngine: "local" | "cloud" | "whisper"
   /** Recognizer language ("auto" lets the gateway worker decide). */
   sttLang: "auto" | "en" | "ar"
   /** Submit the recognized transcript automatically on endpointing. */
@@ -155,9 +155,9 @@ const defaultSettings: Settings = {
     errors: "nope-03",
   },
   voice: {
-    sttEngine: "local",
+    sttEngine: "whisper",
     sttLang: "auto",
-    autoSend: true,
+    autoSend: false,
     autoCorrect: true,
   },
 }

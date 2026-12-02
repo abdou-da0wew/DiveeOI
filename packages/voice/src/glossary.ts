@@ -76,8 +76,26 @@ export const SPEAKABLE: { pattern: RegExp; en: string; ar: string }[] = [
 /** Expand speakable symbols in teacher text for a target language. */
 export function speakableForm(text: string, lang: "en" | "ar"): string {
   let out = text;
+  // Strip everything a voice must never read out: code, markup, urls,
+  // emoji, citations and literal special tokens. Glossary rules run after
+  // so their patterns always see clean prose.
+  out = out.replace(/```[\s\S]*?```/g, " ");
+  out = out.replace(/`([^`]*)`/g, "$1");
+  out = out.replace(/<\|[^|>]*\|>/g, " ");
+  out = out.replace(/\[(?:INST|\/INST|SYS|\/SYS)\]/gi, " ");
+  out = out.replace(/<\/?[a-zA-Z][^>]*>/g, " ");
+  out = out.replace(/\[\d+\]/g, " ");
+  out = out.replace(/https?:\/\/\S+/g, " link ");
+  out = out.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ");
+  out = out.replace(/^#{1,6}\s+/gm, " ");
+  out = out.replace(/(\*\*|__)(.*?)\1/g, "$2");
+  out = out.replace(/(\*|_)(?=\S)(.+?)(?<=\S)\1/g, "$2");
+  out = out.replace(/^\s*[-*+]\s+/gm, " ");
+  out = out.replace(/^>\s?/gm, " ");
+  out = out.replace(/\|/g, " ");
   for (const rule of SPEAKABLE) {
     out = out.replace(rule.pattern, lang === "ar" ? rule.ar : rule.en);
   }
+  out = out.replace(/\s{2,}/g, " ").trim();
   return out;
 }
