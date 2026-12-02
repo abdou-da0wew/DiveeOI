@@ -100,7 +100,7 @@ export function createRemoteSessionApi(input: { base: () => string; headers: () 
         { method: "POST", body: JSON.stringify({ name }) },
       ),
     updateSession: (sessionId: string, remote: { profileId: string; workingDirectory: string } | null) =>
-      request<Record<string, unknown>>(`/api/session/${encodeURIComponent(sessionId)}`, {
+      request<Record<string, unknown>>(`/session/${encodeURIComponent(sessionId)}`, {
         method: "PATCH",
         body: JSON.stringify({ metadata: { remote } }),
       }),
