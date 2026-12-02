@@ -213,8 +213,11 @@ function ensureStt() {
 function ensureWhisperStt() {
   if (wh) return;
   wh = spawnJsonLineWorker(`${PKG}/python/stt_whisper_worker.py`, onWhisperMessage);
-  wh.send({ type: "config", model: WHISPER_MODEL });
-  log(`stt whisper worker ready (faster-whisper ${WHISPER_MODEL} int8)`);
+  wh.send({ type: "config", model: WHISPER_MODEL, partials: false });
+  // Hybrid: vosk streams cheap live partials while whisper owns accurate
+  // finals - whisper partial decodes are too slow on this CPU to keep up.
+  ensureStt();
+  log(`stt whisper worker ready (faster-whisper ${WHISPER_MODEL} int8; vosk partials)`);
 }
 
 function onWhisperMessage(m: Record<string, any>) {
@@ -253,7 +256,8 @@ function ensureNative() {
 
 function onSttMessage(m: Record<string, any>) {
   if (m.type === "partial") {
-    if (config.sttEngine === "local") sendToAll({ type: "stt-partial", text: m.text, lang: m.lang });
+    if (config.sttEngine === "local" || config.sttEngine === "whisper")
+      sendToAll({ type: "stt-partial", text: m.text, lang: m.lang });
     return;
   }
   if (m.type === "final") {
@@ -592,8 +596,14 @@ Bun.serve({
       if (msg instanceof ArrayBuffer || ArrayBuffer.isView(msg)) {
         const bytes = msg instanceof ArrayBuffer ? new Uint8Array(msg) : new Uint8Array((msg as DataView).buffer);
         const b64 = Buffer.from(bytes).toString("base64");
-        const worker = config.sttEngine === "cloud" ? cloud : config.sttEngine === "whisper" ? wh : stt;
-        worker?.send({ type: "audio", b64, lang: config.sttLang });
+        if (config.sttEngine === "whisper") {
+          // Hybrid: feed both vosk (live partials) and whisper (accurate finals).
+          stt?.send({ type: "audio", b64, lang: config.sttLang });
+          wh?.send({ type: "audio", b64, lang: config.sttLang });
+        } else {
+          const worker = config.sttEngine === "cloud" ? cloud : stt;
+          worker?.send({ type: "audio", b64, lang: config.sttLang });
+        }
         return;
       }
       let m: Record<string, any>;
@@ -631,7 +641,12 @@ Bun.serve({
           break;
         }
         case "stt-flush":
-          (config.sttEngine === "cloud" ? cloud : config.sttEngine === "whisper" ? wh : stt)?.send({ type: "flush" });
+          if (config.sttEngine === "whisper") {
+            stt?.send({ type: "flush" });
+            wh?.send({ type: "flush" });
+          } else {
+            (config.sttEngine === "cloud" ? cloud : stt)?.send({ type: "flush" });
+          }
           break;
         case "stt-inject": {
           // Perfect-STT simulation (no mic): text enters as if recognized.
