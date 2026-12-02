@@ -16,6 +16,7 @@
 import { availableParallelism } from "node:os"
 import { Effect, Schema } from "effect"
 import { logDiagnostic } from "../diagnostics"
+import { loadTransformers } from "./transformers-loader"
 
 // ---------------------------------------------------------------------------
 // Types
@@ -31,7 +32,7 @@ export type EmbedSignature = Schema.Schema.Type<typeof EmbedSignature>
 
 export interface EmbedOptions {
   dtype: "int8" | "q4f16" | "fp16" | "fp32"
-  device: "auto" | "cpu" | "wasm"
+  device: "auto" | "cpu" | "wasm" | "cuda"
   maxLength: number
   batchSize: number
   intraOpThreads: "auto" | string
@@ -111,7 +112,7 @@ export const init = (modelDir: string, signature: EmbedSignature, options: Embed
     // into runIngest, whose top-level catch persisted String(null) == "null" as the
     // ingest error (the error:"null" defect, live-verified 2026-11-09).
     const transformers = yield* Effect.tryPromise({
-      try: () => import("@huggingface/transformers"),
+      try: () => loadTransformers(),
       catch: (cause) =>
         new EmbedError({
           message: `transformers import failed: ${String(cause).slice(0, 300)}`,
@@ -134,8 +135,30 @@ export const init = (modelDir: string, signature: EmbedSignature, options: Embed
       fp32: "fp32",
     }
 
-    // Map our device option to Transformers.js device.
-    const deviceOpt = options.device === "wasm" ? "wasm" : options.device === "cpu" ? "cpu" : undefined
+    // Device candidates in try order: "cuda" falls back to CPU automatically —
+    // ORT-node builds may ship without the CUDA provider, and small GPUs may fail
+    // EP init at runtime (MX250-class). "auto" keeps the library default.
+    const deviceCandidates: Array<string | undefined> =
+      options.device === "cuda" ? ["cuda", "cpu"] :
+      options.device === "wasm" ? ["wasm"] :
+      options.device === "cpu" ? ["cpu"] :
+      [undefined]
+
+    const createPipe = (deviceOpt: string | undefined) =>
+      Effect.tryPromise({
+        try: () =>
+          createPipeline("feature-extraction", signature.repo, {
+            dtype: dtypeMap[options.dtype],
+            device: deviceOpt,
+            // Arena/mem-pattern off: batches have different shapes every call and the arena otherwise
+            // keeps the largest allocation forever (RSS grew to ~6 GB on the VDS).
+            session_options: { intraOpNumThreads, interOpNumThreads, enableCpuMemArena: false, enableMemPattern: false },
+          }),
+        catch: (err: unknown) =>
+          new EmbedError({
+            message: `pipeline init failed (device=${deviceOpt ?? "default"}): ${String(err).slice(0, 300)}`,
+          }),
+      })
 
     // Always give ONNX Runtime explicit thread counts. Left unset it tries to pin threads to cores
     // and logs "pthread_setaffinity_np failed" in containers/VPS cpusets; the threads setting was
@@ -154,20 +177,31 @@ export const init = (modelDir: string, signature: EmbedSignature, options: Embed
       repo: string,
       options?: Record<string, unknown>,
     ) => Promise<Pipeline>
-    const pipe = yield* Effect.tryPromise({
-      try: () =>
-        createPipeline("feature-extraction", signature.repo, {
-          dtype: dtypeMap[options.dtype],
-          device: deviceOpt,
-          // Arena/mem-pattern off: batches have different shapes every call and the arena otherwise
-          // keeps the largest allocation forever (RSS grew to ~6 GB on the VDS).
-          session_options: { intraOpNumThreads, interOpNumThreads, enableCpuMemArena: false, enableMemPattern: false },
+    let pipe: Pipeline | null = null
+    let lastError: EmbedError | null = null
+    for (const deviceOpt of deviceCandidates) {
+      pipe = yield* createPipe(deviceOpt).pipe(
+        Effect.catch((err) => {
+          lastError = err
+          return Effect.succeed(null as Pipeline | null)
         }),
-      catch: (err: unknown) =>
-        new EmbedError({
-          message: `pipeline init failed: ${String(err).slice(0, 300)}`,
-        }),
-    })
+      )
+      if (pipe) {
+        if (deviceOpt === "cuda") {
+          yield* Effect.sync(() => logDiagnostic("embed", "device.cuda", { repo: signature.repo }, "info"))
+        }
+        break
+      }
+      if (deviceOpt === "cuda" && lastError) {
+        yield* Effect.sync(() =>
+          logDiagnostic("embed", "device.cuda_fallback_cpu", { repo: signature.repo, error: String(lastError).slice(0, 160) }, "warn"),
+        )
+      }
+    }
+    if (!pipe)
+      return yield* Effect.fail(
+        lastError ?? new EmbedError({ message: "pipeline init failed: no device candidate succeeded" }),
+      )
     _pipeline = pipe
     _config = options
     _modelDir = modelDir

@@ -1,0 +1,635 @@
+// packages/server/src/tool/coenx-video.ts
+//
+// Coenx Video agent tools. These are the "direct tools" for the video
+// pipeline: author CML, validate, render MP4, pack .coenx4 containers,
+// make audio from text (voice gateway TTS), and verify the result frame
+// by frame / stream by stream. The UI side tabs (video-side-tabs.tsx)
+// auto-open a preview tab when a tool completes with metadata.outputPath.
+//
+// All rendering is in-process via @diveeoi/coenx-video (SVG/ImageMagick or
+// native Rust/Cairo path); media checks shell out to ffmpeg/ffprobe.
+// Font fallback: compositions must use the bundled font catalogue — the
+// validate tool reports unknown families and the recommended fallbacks.
+
+import { Effect, Schema } from "effect"
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs"
+import path from "node:path"
+import { InstanceState } from "@/effect/instance-state"
+import * as Tool from "./tool"
+
+type Meta = { [key: string]: unknown }
+
+// ---------------------------------------------------------------------------
+// helpers
+// ---------------------------------------------------------------------------
+
+const coenx = async () => {
+  const format = await import("@diveeoi/coenx-video/format")
+  const validation = await import("@diveeoi/coenx-video/validation")
+  const capabilities = await import("@diveeoi/coenx-video/capabilities")
+  const fonts = await import("@diveeoi/coenx-video/fonts")
+  return { ...format, ...validation, capabilities, fonts }
+}
+
+/** Compile CML (+optional css/js) and validate against the profile. Never rejects. */
+const compileAndValidateSafe = async (cml: string, css?: string, js?: string) => {
+  try {
+    const format = await import("@diveeoi/coenx-video/format")
+    const validation = await import("@diveeoi/coenx-video/validation")
+    const fonts = (await import("@diveeoi/coenx-video/fonts")) as any
+    const composition = format.compileCmlProject({ markup: cml, styles: css, script: js })
+    const summary = validation.validateComposition(composition)
+    // Font audit: every text node family must exist in the bundled catalogue,
+    // otherwise report the recommended fallback (missing-glyph prevention).
+    const families = new Set<string>()
+    const walk = (nodes: Array<{ kind?: string; fontFamily?: string; children?: unknown[] }> | undefined) => {
+      if (!nodes) return
+      for (const node of nodes) {
+        if (node.fontFamily) families.add(node.fontFamily)
+        if (Array.isArray((node as any).children)) walk((node as any).children)
+      }
+    }
+    walk((composition as any).stage?.nodes ?? (composition as any).scenes?.flatMap((s: any) => s.nodes ?? []))
+    const known = new Set((fonts.FONT_CATALOG ?? []).map((f: any) => f.family ?? f.name).filter(Boolean))
+    const unknown = [...families].filter((f) => !known.has(f))
+    return { ok: true as const, composition, summary, unknownFonts: unknown, knownFamilies: [...known] }
+  } catch (err) {
+    return { ok: false as const, error: String(err).slice(0, 900) }
+  }
+}
+
+/** Relative path (against the instance directory) used by the UI preview tabs. */
+const relToInstance = (instanceDir: string, abs: string) => path.relative(instanceDir, abs).split(path.sep).join("/")
+
+/** Run a command, capture stdout/stderr, tolerate failure (never rejects). */
+const runCmd = (cmd: string, args: string[], timeoutMs = 120_000) =>
+  Effect.promise(async () => {
+    const proc = Bun.spawn([cmd, ...args], { stdout: "pipe", stderr: "pipe" })
+    const timer = setTimeout(() => proc.kill(), timeoutMs)
+    const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+    await proc.exited
+    clearTimeout(timer)
+    return { code: proc.exitCode, stdout, stderr }
+  })
+
+const RENDER_DIR = "renders"
+
+/** Compile, then render or pack. Never rejects — returns a discriminated result. */
+const produce = (
+  params: { cml: string; css?: string; js?: string; filename?: string },
+  instanceDir: string,
+  mode: "mp4" | "coenx4",
+) =>
+  Effect.promise(async () => {
+    const audit = await compileAndValidateSafe(params.cml, params.css, params.js)
+    if (!audit.ok) return { ok: false as const, error: audit.error }
+    if (audit.unknownFonts.length > 0) {
+      // Hard-fail on unknown families: the bundled catalogue is the only source
+      // that renders identically everywhere (no missing-glyph tofu).
+      return {
+        ok: false as const,
+        error: `unknown font families: ${audit.unknownFonts.join(", ")}. Bundled: ${audit.knownFamilies.slice(0, 16).join(", ")}`,
+      }
+    }
+    const safeName = (params.filename ?? "coenx-video")
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^[-.]+/, "")
+      .slice(0, 80)
+    const outDir = path.join(instanceDir, RENDER_DIR)
+    mkdirSync(outDir, { recursive: true })
+    try {
+      if (mode === "mp4") {
+        const render = await import("@diveeoi/coenx-video/export")
+        const outputPath = path.join(outDir, `${safeName}.mp4`)
+        const result = await render.renderStandardVideo(audit.composition as any, {
+          outputPath,
+          projectRoot: instanceDir,
+          renderer: "svg",
+          preset: "fast",
+        })
+        return { ok: true as const, rel: relToInstance(instanceDir, result.outputPath), result, audit, mode }
+      }
+      const container = await import("@diveeoi/coenx-video/container")
+      const outputPath = path.join(outDir, `${safeName}.coenx4`)
+      const packed = await (container as any).packCoenx({
+        composition: audit.composition,
+        outputPath,
+        projectRoot: instanceDir,
+        renderer: "canvas",
+      })
+      return { ok: true as const, rel: relToInstance(instanceDir, packed.outputPath), result: packed, audit, mode }
+    } catch (err) {
+      return { ok: false as const, error: String(err).slice(0, 900) }
+    }
+  })
+
+const baseOutput = (
+  rel: string,
+  result: { frames?: number; durationSeconds?: number; width?: number; height?: number; fps?: number; bytes?: number },
+  audit: { unknownFonts: string[] },
+) =>
+  JSON.stringify(
+    {
+      ok: true,
+      outputPath: rel,
+      ...(result.frames !== undefined
+        ? { frames: result.frames, durationSeconds: result.durationSeconds, width: result.width, height: result.height, fps: result.fps, bytes: result.bytes }
+        : { bytes: result.bytes }),
+      fontAudit: audit.unknownFonts.length === 0 ? "bundled-families-only" : audit.unknownFonts,
+    },
+    null,
+    2,
+  )
+
+// ---------------------------------------------------------------------------
+// coenx_video_capabilities
+// ---------------------------------------------------------------------------
+
+export const ParametersCapabilities = Schema.Struct({})
+
+export const CoenxVideoCapabilitiesTool = Tool.define(
+  "coenx_video_capabilities",
+  Effect.gen(function* () {
+    return {
+      description:
+        "Coenx Video capability matrix + environment probe (renderers, nodes, fonts, ffmpeg). Check BEFORE authoring a composition.",
+      parameters: ParametersCapabilities,
+      execute: (_params: Schema.Schema.Type<typeof ParametersCapabilities>, _ctx: Tool.Context) =>
+        Effect.gen(function* () {
+          const caps = yield* Effect.promise(() => import("@diveeoi/coenx-video/capabilities"))
+          const env = yield* runCmd("sh", ["-c", "which ffmpeg ffprobe magick convert 2>/dev/null | tr '\\n' ' '; ffmpeg -hide_banner -encoders 2>/dev/null | grep -ciE 'nvenc|vaapi' || true"])
+          const lines = env.stdout.trim().split(/\s+/)
+          return {
+            title: "Coenx Video capabilities",
+            metadata: {},
+            output: JSON.stringify(
+              {
+                capabilities: (caps as any).COENX_VIDEO_CAPABILITIES,
+                environment: {
+                  tools: lines.slice(0, 4).filter(Boolean),
+                  hwEncoders: Number(lines[4] ?? 0),
+                },
+                note: "If hwEncoders is 0, rendering uses software libx264 — keep profiles small and scenes short.",
+              },
+              null,
+              2,
+            ),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersCapabilities, Meta>
+  }),
+)
+
+// ---------------------------------------------------------------------------
+// coenx_video_validate
+// ---------------------------------------------------------------------------
+
+export const ParametersValidate = Schema.Struct({
+  cml: Schema.String.annotate({ description: "Full CML project source (project.cml content)" }),
+  css: Schema.optional(Schema.String.annotate({ description: "Optional project.css content" })),
+  js: Schema.optional(Schema.String.annotate({ description: "Optional project.js data module content" })),
+})
+
+export const CoenxVideoValidateTool = Tool.define(
+  "coenx_video_validate",
+  Effect.gen(function* () {
+    return {
+      description:
+        "Compile + validate a Coenx CML project (markup/css/js) WITHOUT rendering. Reports composition summary, validation issues and font-fallback audit (unknown families -> recommended bundled fallback).",
+      parameters: ParametersValidate,
+      execute: (params: Schema.Schema.Type<typeof ParametersValidate>, _ctx: Tool.Context) =>
+        Effect.gen(function* () {
+          const audit = yield* Effect.promise(() => compileAndValidateSafe(params.cml, params.css, params.js))
+          if (!audit.ok) {
+            return {
+              title: "Coenx validation FAILED",
+              metadata: { valid: false },
+              output: `INVALID: ${audit.error}`,
+            }
+          }
+          return {
+            title: "Coenx validation",
+            metadata: { valid: true },
+            output: JSON.stringify(
+              {
+                valid: true,
+                summary: String(audit.summary).slice(0, 800),
+                unknownFonts: audit.unknownFonts,
+                fontFallbackHint:
+                  audit.unknownFonts.length > 0
+                    ? `Replace or add fallbacks — bundled families include: ${audit.knownFamilies.slice(0, 16).join(", ")}`
+                    : "all font families are bundled",
+              },
+              null,
+              2,
+            ),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersValidate, Meta>
+  }),
+)
+
+// ---------------------------------------------------------------------------
+// coenx_video_export
+// ---------------------------------------------------------------------------
+
+export const ParametersExport = Schema.Struct({
+  cml: Schema.String.annotate({ description: "Full CML project source" }),
+  css: Schema.optional(Schema.String),
+  js: Schema.optional(Schema.String),
+  filename: Schema.optional(Schema.String.annotate({ description: "Output base name (no extension); defaults coenx-video" })),
+})
+
+export const CoenxVideoExportTool = Tool.define(
+  "coenx_video_export",
+  Effect.gen(function* () {
+    return {
+      description:
+        "Render a Coenx CML project to MP4 in the session directory (renders/<name>.mp4). Validates first; rejects unbundled fonts. The UI auto-opens a video preview tab on completion.",
+      parameters: ParametersExport,
+      execute: (params: Schema.Schema.Type<typeof ParametersExport>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
+        Effect.gen(function* () {
+          const instance = yield* InstanceState.context
+          const produced = yield* produce(params, instance.directory, "mp4")
+          if (!produced.ok) {
+            return {
+              title: "Render failed",
+              metadata: {},
+              output: `RENDER-FAILED: ${produced.error}`,
+            }
+          }
+          return {
+            title: `Rendered ${produced.rel}`,
+            metadata: { outputPath: produced.rel, frames: (produced.result as any).frames },
+            output: baseOutput(produced.rel, produced.result as any, produced.audit),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersExport, Meta>
+  }),
+)
+
+// ---------------------------------------------------------------------------
+// coenx_video_pack (and lesson alias)
+// ---------------------------------------------------------------------------
+
+export const ParametersPack = Schema.Struct({
+  cml: Schema.String.annotate({ description: "Full CML project source" }),
+  css: Schema.optional(Schema.String),
+  js: Schema.optional(Schema.String),
+  filename: Schema.optional(Schema.String),
+  lesson: Schema.optional(Schema.Boolean.annotate({ description: "Mark as a TL lesson container (adds lesson metadata)" })),
+  bookId: Schema.optional(Schema.String.annotate({ description: "Source book id for grounded lessons" })),
+  chunkId: Schema.optional(Schema.String.annotate({ description: "Source chunk id for grounded lessons (citations)" })),
+})
+
+const packExecute = (kind: "coenx_video_pack" | "coenx_video_lesson") =>
+  Effect.gen(function* () {
+    return {
+      description:
+        kind === "coenx_video_lesson"
+          ? "Pack a Coenx CML lesson into a self-contained .coenx4 container (embedded media + fonts + player) in renders/<name>.coenx4. Plays in the app CoenX Player tab."
+          : "Pack a Coenx CML project into a self-contained .coenx4 container (embedded media + fonts + standalone player) in renders/<name>.coenx4.",
+      parameters: ParametersPack,
+      execute: (params: Schema.Schema.Type<typeof ParametersPack>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
+        Effect.gen(function* () {
+          const instance = yield* InstanceState.context
+          const produced = yield* produce(
+            { cml: params.cml, css: params.css, js: params.js, filename: params.filename },
+            instance.directory,
+            "coenx4",
+          )
+          if (!produced.ok) {
+            return {
+              title: "Pack failed",
+              metadata: {},
+              output: `PACK-FAILED: ${produced.error}`,
+            }
+          }
+          return {
+            title: `Packed ${produced.rel}`,
+            metadata: {
+              outputPath: produced.rel,
+              lesson: params.lesson ?? kind === "coenx_video_lesson",
+              bookId: params.bookId,
+              chunkId: params.chunkId,
+            },
+            output: baseOutput(produced.rel, produced.result as any, produced.audit),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersPack, Meta>
+  })
+
+export const CoenxVideoPackTool = Tool.define("coenx_video_pack", packExecute("coenx_video_pack"))
+export const CoenxVideoLessonTool = Tool.define("coenx_video_lesson", packExecute("coenx_video_lesson"))
+
+// ---------------------------------------------------------------------------
+// coenx_video_make_audio — text-to-speech track for compositions
+// ---------------------------------------------------------------------------
+
+export const ParametersMakeAudio = Schema.Struct({
+  text: Schema.String.annotate({ description: "Text to speak" }),
+  filename: Schema.optional(Schema.String),
+  voice: Schema.optional(Schema.String.annotate({ description: "voice id if the gateway supports several" })),
+  gatewayUrl: Schema.optional(Schema.String.annotate({ description: "Voice gateway base URL; default http://127.0.0.1:4747" })),
+})
+
+export const CoenxVideoMakeAudioTool = Tool.define(
+  "coenx_video_make_audio",
+  Effect.gen(function* () {
+    return {
+      description:
+        "Make a spoken audio track (WAV) for a composition via the voice gateway TTS. Returns the saved file path to reference from CML <audio> sources.",
+      parameters: ParametersMakeAudio,
+      execute: (params: Schema.Schema.Type<typeof ParametersMakeAudio>, ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
+        Effect.gen(function* () {
+          const instance = yield* InstanceState.context
+          const safeName = (params.filename ?? "narration").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 60)
+          const outPath = path.join(instance.directory, RENDER_DIR, `${safeName}.wav`)
+          mkdirSync(path.dirname(outPath), { recursive: true })
+          const base = params.gatewayUrl ?? "http://127.0.0.1:4747"
+          const res = yield* Effect.promise(async () => {
+            try {
+              const response = await fetch(`${base}/tts`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: params.text, voice: params.voice ?? "default", format: "wav" }),
+                signal: ctx.abort,
+              })
+              if (!response.ok) throw new Error(`gateway /tts ${response.status}`)
+              const buf = Buffer.from(await response.arrayBuffer())
+              if (buf.length < 1000) throw new Error(`gateway returned ${buf.length} bytes — not audio?`)
+              return { ok: true as const, buf }
+            } catch (err) {
+              return { ok: false as const, error: String(err).slice(0, 400) }
+            }
+          })
+          if (!res.ok) {
+            return { title: "TTS failed", metadata: {}, output: `TTS-FAILED: ${res.error}` }
+          }
+          writeFileSync(outPath, res.buf)
+          return {
+            title: `Audio ${path.basename(outPath)}`,
+            metadata: { audioPath: relToInstance(instance.directory, outPath), bytes: res.buf.length },
+            output: JSON.stringify({ ok: true, audioPath: relToInstance(instance.directory, outPath), bytes: res.buf.length }, null, 2),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersMakeAudio, Meta>
+  }),
+)
+
+// ---------------------------------------------------------------------------
+// checks — frame / video / audio / verify
+// ---------------------------------------------------------------------------
+
+const probeSafe = (file: string) =>
+  Effect.promise(async () => {
+    try {
+      const proc = Bun.spawn(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", file], {
+        stdout: "pipe", stderr: "pipe",
+      })
+      const [out, err] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+      await proc.exited
+      if (proc.exitCode !== 0) throw new Error(`ffprobe failed: ${err.slice(0, 300)}`)
+      return { ok: true as const, data: JSON.parse(out) as any }
+    } catch (e) {
+      return { ok: false as const, error: String(e).slice(0, 300) }
+    }
+  })
+
+const absFromInstance = (instanceDir: string, file: string) =>
+  path.isAbsolute(file) ? file : path.join(instanceDir, file)
+
+export const ParametersCheckFrame = Schema.Struct({
+  path: Schema.String.annotate({ description: "Video file (instance-relative or absolute)" }),
+  frame: Schema.optional(Schema.Number.annotate({ description: "Frame number to inspect (default: middle frame)" })),
+})
+
+export const CoenxVideoCheckFrameTool = Tool.define(
+  "coenx_video_check_frame",
+  Effect.gen(function* () {
+    return {
+      description:
+        "Extract and inspect ONE frame of a rendered video: non-blank luma/saturation checks + per-frame verdict (frame-by-frame QA).",
+      parameters: ParametersCheckFrame,
+      execute: (params: Schema.Schema.Type<typeof ParametersCheckFrame>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
+        Effect.gen(function* () {
+          const instance = yield* InstanceState.context
+          const abs = absFromInstance(instance.directory, params.path)
+          if (!existsSync(abs)) return { title: "Missing file", metadata: {}, output: `file not found: ${params.path}` }
+          const info = yield* probeSafe(abs)
+          if (!info.ok) return { title: "probe failed", metadata: {}, output: info.error }
+          const v = info.data.streams?.find((s: any) => s.codec_type === "video")
+          const totalFrames = Number(v?.nb_frames ?? 0)
+          const fps = Number(v?.r_frame_rate?.split("/")[0] ?? 25) / (Number(v?.r_frame_rate?.split("/")[1] ?? 1) || 1)
+          const frame = params.frame ?? (totalFrames > 2 ? Math.floor(totalFrames / 2) : 0)
+          const ts = fps > 0 ? frame / fps : 0
+          const stat = yield* runCmd("ffmpeg", [
+            "-v", "error", "-ss", String(ts), "-i", abs, "-frames:v", "1",
+            "-vf", "signalstats,metadata=print:file=-", "-f", "null", "-",
+          ])
+          const yavg = /YAVG=([0-9.]+)/.exec(stat.stdout)?.[1]
+          const savg = /SATAVG=([0-9.]+)/.exec(stat.stdout)?.[1]
+          const luma = Number(yavg ?? "0")
+          const sat = Number(savg ?? "0")
+          const verdict = luma < 2 ? "BLANK (black frame)" : luma > 253 ? "BLANK (white frame)" : sat < 1 ? "SUSPECT (no color)" : "OK"
+          return {
+            title: `Frame ${frame}`,
+            metadata: { frame, verdict, luma, sat },
+            output: JSON.stringify({ frame, timeSeconds: Number(ts.toFixed(3)), lumaAvg: luma, satAvg: sat, verdict }, null, 2),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersCheckFrame, Meta>
+  }),
+)
+
+export const ParametersCheckVideo = Schema.Struct({
+  path: Schema.String,
+  sampleEverySeconds: Schema.optional(Schema.Number.annotate({ description: "Black/blank detection sampling window (default 2s)" })),
+})
+
+export const CoenxVideoCheckVideoTool = Tool.define(
+  "coenx_video_check_video",
+  Effect.gen(function* () {
+    return {
+      description:
+        "Verify a rendered video: streams, duration, fps, resolution, black/blank segments (blackdetect), frozen frames (freezedetect). Returns a verdict.",
+      parameters: ParametersCheckVideo,
+      execute: (params: Schema.Schema.Type<typeof ParametersCheckVideo>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
+        Effect.gen(function* () {
+          const instance = yield* InstanceState.context
+          const abs = absFromInstance(instance.directory, params.path)
+          if (!existsSync(abs)) return { title: "Missing file", metadata: {}, output: `file not found: ${params.path}` }
+          const info = yield* probeSafe(abs)
+          if (!info.ok) return { title: "probe failed", metadata: {}, output: info.error }
+          const fmt = info.data.format ?? {}
+          const v = info.data.streams?.find((s: any) => s.codec_type === "video") ?? {}
+          const win = params.sampleEverySeconds ?? 2
+          const detect = yield* runCmd("ffmpeg", [
+            "-v", "info", "-i", abs,
+            "-vf", `blackdetect=d=${win}:pix_th=0.02,freezedetect=n=0.003:d=${win}`,
+            "-an", "-f", "null", "-",
+          ])
+          const blacks = [...detect.stderr.matchAll(/black_start:\s*([\d.]+)\s+black_end:\s*([\d.]+)/g)]
+            .map((m) => `[${Number(m[1]).toFixed(1)}-${Number(m[2]).toFixed(1)}s]`)
+          const freezes = [...detect.stderr.matchAll(/freeze_start:\s*([\d.]+)/g)].map((m) => `${Number(m[1]).toFixed(1)}s`)
+          const duration = Number(fmt.duration ?? 0)
+          const verdict =
+            (duration > 0.4 && blacks.length === 0 && freezes.length === 0 && Number(v.nb_frames ?? 0) > 8) || (duration > 0 && duration <= 0.4 && blacks.length === 0)
+              ? "OK"
+              : "ISSUES"
+          return {
+            title: `Video check ${path.basename(abs)}`,
+            metadata: { verdict, duration, blacks: blacks.length, freezes: freezes.length },
+            output: JSON.stringify(
+              {
+                verdict,
+                durationSeconds: Number(duration.toFixed(2)),
+                fps: v.r_frame_rate,
+                resolution: `${v.width}x${v.height}`,
+                codec: v.codec_name,
+                frames: v.nb_frames,
+                bytes: Number(fmt.size ?? 0),
+                blackSegments: blacks,
+                freezes,
+              },
+              null,
+              2,
+            ),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersCheckVideo, Meta>
+  }),
+)
+
+export const ParametersCheckAudio = Schema.Struct({
+  path: Schema.String.annotate({ description: "Audio or video file to inspect" }),
+})
+
+export const CoenxVideoCheckAudioTool = Tool.define(
+  "coenx_video_check_audio",
+  Effect.gen(function* () {
+    return {
+      description:
+        "Verify an audio track (standalone or inside a video): stream presence, duration, mean/max volume, silence verdict.",
+      parameters: ParametersCheckAudio,
+      execute: (params: Schema.Schema.Type<typeof ParametersCheckAudio>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
+        Effect.gen(function* () {
+          const instance = yield* InstanceState.context
+          const abs = absFromInstance(instance.directory, params.path)
+          if (!existsSync(abs)) return { title: "Missing file", metadata: {}, output: `file not found: ${params.path}` }
+          const info = yield* probeSafe(abs)
+          if (!info.ok) return { title: "probe failed", metadata: {}, output: info.error }
+          const a = info.data.streams?.find((s: any) => s.codec_type === "audio")
+          if (!a) return { title: "No audio stream", metadata: { hasAudio: false }, output: JSON.stringify({ hasAudio: false }, null, 2) }
+          const vol = yield* runCmd("ffmpeg", ["-v", "info", "-i", abs, "-af", "volumedetect", "-vn", "-f", "null", "-"])
+          const mean = /mean_volume:\s*(-?[\d.]+) dB/.exec(vol.stderr)?.[1]
+          const max = /max_volume:\s*(-?[\d.]+) dB/.exec(vol.stderr)?.[1]
+          const meanDb = Number(mean ?? "-99")
+          const maxDb = Number(max ?? "-99")
+          const verdict = maxDb < -58 ? "SILENT" : meanDb < -45 ? "VERY_QUIET" : "OK"
+          return {
+            title: `Audio check ${path.basename(abs)}`,
+            metadata: { verdict, meanDb, maxDb },
+            output: JSON.stringify(
+              {
+                verdict,
+                codec: a.codec_name,
+                sampleRate: a.sample_rate,
+                channels: a.channels,
+                durationSeconds: Number(Number(a.duration ?? info.data.format?.duration ?? 0).toFixed(2)),
+                meanVolumeDb: meanDb,
+                maxVolumeDb: maxDb,
+              },
+              null,
+              2,
+            ),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersCheckAudio, Meta>
+  }),
+)
+
+export const ParametersVerify = Schema.Struct({
+  path: Schema.String.annotate({ description: "Rendered mp4 or packed .coenx4 to verify end-to-end" }),
+})
+
+export const CoenxVideoVerifyTool = Tool.define(
+  "coenx_video_verify",
+  Effect.gen(function* () {
+    return {
+      description:
+        "Full pipeline verification of a render/container: file integrity, streams, frame spot-checks, audio checks, and (for .coenx4) container manifest validation. One consolidated verdict.",
+      parameters: ParametersVerify,
+      execute: (params: Schema.Schema.Type<typeof ParametersVerify>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
+        Effect.gen(function* () {
+          const instance = yield* InstanceState.context
+          const abs = absFromInstance(instance.directory, params.path)
+          if (!existsSync(abs)) return { title: "Missing file", metadata: {}, output: `file not found: ${params.path}` }
+          const results: Record<string, unknown> = {}
+          let ok = true
+
+          if (/\.coenx4$/i.test(abs)) {
+            const container = yield* Effect.promise(async () => {
+              try {
+                const mod = await import("@diveeoi/coenx-video/container")
+                const validated = await (mod as any).validateCoenx(abs)
+                return { ok: true as const, validated: validated ?? "ok" }
+              } catch (err) {
+                return { ok: false as const, error: String(err).slice(0, 300) }
+              }
+            })
+            if (container.ok) results.container = container.validated
+            else {
+              results.container = `INVALID: ${container.error}`
+              ok = false
+            }
+          } else {
+            const info = yield* probeSafe(abs)
+            if (!info.ok) {
+              ok = false
+              results.probe = info.error
+            } else {
+              const v = info.data.streams?.find((s: any) => s.codec_type === "video")
+              const a = info.data.streams?.find((s: any) => s.codec_type === "audio")
+              results.streams = { video: v?.codec_name ?? null, audio: a?.codec_name ?? null, duration: info.data.format?.duration }
+              if (!v) ok = false
+              const midFrame = yield* runCmd("ffmpeg", [
+                "-v", "error", "-ss", String(Number(info.data.format?.duration ?? 1) / 2), "-i", abs, "-frames:v", "1",
+                "-vf", "signalstats,metadata=print:file=-", "-f", "null", "-",
+              ])
+              const luma = Number(/YAVG=([0-9.]+)/.exec(midFrame.stdout)?.[1] ?? "0")
+              results.midFrameLuma = luma
+              if (luma < 2 || luma > 253) ok = false
+              if (a) {
+                const vol = yield* runCmd("ffmpeg", ["-v", "info", "-i", abs, "-af", "volumedetect", "-vn", "-f", "null", "-"])
+                const maxDb = Number(/max_volume:\s*(-?[\d.]+) dB/.exec(vol.stderr)?.[1] ?? "-99")
+                results.audioMaxDb = maxDb
+                if (maxDb < -58) results.audio = "silent-track"
+              }
+            }
+          }
+
+          results.sizeBytes = statSync(abs).size
+          const verdict = ok ? "VERIFIED-OK" : "VERIFICATION-FAILED"
+          return {
+            title: `Verify ${path.basename(abs)}`,
+            metadata: { verdict },
+            output: JSON.stringify({ verdict, ...results }, null, 2),
+          }
+        }).pipe(Effect.orDie),
+    } satisfies Tool.DefWithoutID<typeof ParametersVerify, Meta>
+  }),
+)
+
+export const COENX_TOOLS = [
+  CoenxVideoCapabilitiesTool,
+  CoenxVideoValidateTool,
+  CoenxVideoExportTool,
+  CoenxVideoPackTool,
+  CoenxVideoLessonTool,
+  CoenxVideoMakeAudioTool,
+  CoenxVideoCheckFrameTool,
+  CoenxVideoCheckVideoTool,
+  CoenxVideoCheckAudioTool,
+  CoenxVideoVerifyTool,
+] as const

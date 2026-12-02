@@ -178,9 +178,9 @@ export const EmbeddingSettings = Schema.Struct({
     default: "int8",
     danger: true,
   }),
-  device: Literals_(["auto", "cpu", "wasm"] as const, {
+  device: Literals_(["auto", "cpu", "wasm", "cuda"] as const, {
     label: "Device",
-    help: "auto picks the best available backend; wasm is the always-works fallback.",
+    help: "auto picks the best available backend; cuda uses the NVIDIA GPU (falls back to CPU); wasm is the always-works fallback.",
     group: "embedding",
     applies: "recycle-workers",
     default: "auto",

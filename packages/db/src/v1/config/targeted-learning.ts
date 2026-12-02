@@ -39,7 +39,7 @@ export const Info = Schema.Struct({
   embedding: Schema.optional(
     Schema.Struct({
       dtype: Schema.optional(Schema.Literals(["int8", "q4f16", "fp16", "fp32"])),
-      device: Schema.optional(Schema.Literals(["auto", "cpu", "wasm"])),
+      device: Schema.optional(Schema.Literals(["auto", "cpu", "wasm", "cuda"])),
       maxLength: Schema.optional(Schema.Number),
       batchSize: Schema.optional(Schema.Number),
       intraOpThreads: Schema.optional(Schema.Union([Schema.Literal("auto"), Schema.String])),

@@ -127,6 +127,15 @@ export async function prepareRenderFonts(composition: VideoComposition, tempRoot
     '<?xml version="1.0"?>',
     "<fontconfig>",
     "  <dir>" + escapeXml(fontsDirectory) + "</dir>",
+    // Glyph-coverage fallback chain: bundled families win family matching, but
+    // any glyph they lack (CJK, symbols, emoji) must resolve to a system font
+    // with real coverage instead of tofu. Generic-family aliases pin the
+    // default resolution to bundled first, then system CJK.
+    "  <dir>/usr/share/fonts</dir>",
+    "  <dir>/usr/local/share/fonts</dir>",
+    "  <alias><family>sans-serif</family><prefer><string>Geist</string><string>Noto Sans CJK SC</string></prefer></alias>",
+    "  <alias><family>serif</family><prefer><string>Space Grotesk</string><string>Noto Serif CJK SC</string></prefer></alias>",
+    "  <alias><family>monospace</family><prefer><string>Geist Mono</string><string>Noto Sans Mono CJK SC</string></prefer></alias>",
     "  <cachedir>" + escapeXml(cacheDirectory) + "</cachedir>",
     "</fontconfig>",
   ].join(String.fromCharCode(10))

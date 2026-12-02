@@ -25,6 +25,7 @@ import { getRuntime } from "../runtime"
 import { withDefaults } from "../settings/defaults"
 import { checkModelFiles, ensureEmbedder } from "./ensure"
 import { embed as teacherEmbed, unload as unloadTeacher } from "./pipeline"
+import { loadTransformers } from "./transformers-loader"
 
 type Tree = Record<string, unknown>
 
@@ -153,7 +154,7 @@ const loadStudent = async (modelDir: string, dtype: "int8" | "fp32" = "int8", ma
   studentDir = modelDir
   studentDtype = dtype
   studentLoading = (async () => {
-    const transformers = await import("@huggingface/transformers")
+    const transformers = await loadTransformers()
     transformers.env.allowRemoteModels = false
     transformers.env.allowLocalModels = true
     transformers.env.localModelPath = modelDir

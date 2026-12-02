@@ -57,7 +57,7 @@ interface HfSiblingsResponse {
  */
 const fetchTree = (repo: string, sha: string, endpoint: string): Effect.Effect<ManifestFile[], unknown> =>
   Effect.gen(function* () {
-    const url = `${endpoint}/api/${repo}/tree/${sha}?recursive=true`
+    const url = `${endpoint}/api/models/${repo}/tree/${sha}?recursive=true`
     const response = yield* Effect.tryPromise({
       try: () => fetch(url),
       catch: (err) => new Error(`tree API fetch failed: ${String(err).slice(0, 200)}`),
@@ -90,7 +90,7 @@ const fetchTree = (repo: string, sha: string, endpoint: string): Effect.Effect<M
  */
 const fetchFromSiblings = (repo: string, sha: string, endpoint: string): Effect.Effect<ManifestFile[], unknown> =>
   Effect.gen(function* () {
-    const url = `${endpoint}/api/${repo}/revision/${sha}`
+    const url = `${endpoint}/api/models/${repo}/revision/${sha}`
     const response = yield* Effect.tryPromise({
       try: () => fetch(url),
       catch: (err) => new Error(`siblings API fetch failed: ${String(err).slice(0, 200)}`),

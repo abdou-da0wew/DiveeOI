@@ -21,6 +21,7 @@ import { TodoWriteTool } from "./todo"
 import { WebFetchTool } from "./webfetch"
 import { WriteTool } from "./write"
 import { InvalidTool } from "./invalid"
+import { CoenxVideoCapabilitiesTool, CoenxVideoValidateTool, CoenxVideoExportTool, CoenxVideoPackTool, CoenxVideoLessonTool, CoenxVideoMakeAudioTool, CoenxVideoCheckFrameTool, CoenxVideoCheckVideoTool, CoenxVideoCheckAudioTool, CoenxVideoVerifyTool } from "./coenx-video"
 import { RichUITool } from "./rich-ui"
 
 import * as Tool from "./tool"
@@ -118,6 +119,16 @@ export const layer = Layer.effect(
     const webfetch = yield* WebFetchTool
     const websearch = yield* WebSearchTool
     const dbexport = yield* DbExportTool
+    const coenxCaps = yield* Tool.init(yield* CoenxVideoCapabilitiesTool)
+    const coenxValidate = yield* Tool.init(yield* CoenxVideoValidateTool)
+    const coenxExport = yield* Tool.init(yield* CoenxVideoExportTool)
+    const coenxPack = yield* Tool.init(yield* CoenxVideoPackTool)
+    const coenxLesson = yield* Tool.init(yield* CoenxVideoLessonTool)
+    const coenxMakeAudio = yield* Tool.init(yield* CoenxVideoMakeAudioTool)
+    const coenxCheckFrame = yield* Tool.init(yield* CoenxVideoCheckFrameTool)
+    const coenxCheckVideo = yield* Tool.init(yield* CoenxVideoCheckVideoTool)
+    const coenxCheckAudio = yield* Tool.init(yield* CoenxVideoCheckAudioTool)
+    const coenxVerify = yield* Tool.init(yield* CoenxVideoVerifyTool)
     const shell = yield* ShellTool
     const globtool = yield* GlobTool
     const writetool = yield* WriteTool
@@ -311,6 +322,16 @@ export const layer = Layer.effect(
           tool.todo,
           tool.search,
           tool.export,
+          coenxCaps,
+          coenxValidate,
+          coenxExport,
+          coenxPack,
+          coenxLesson,
+          coenxMakeAudio,
+          coenxCheckFrame,
+          coenxCheckVideo,
+          coenxCheckAudio,
+          coenxVerify,
           // Background task management - the agent can create, inspect and steer the
           // tasks the user schedules.
           tool.taskCreate,

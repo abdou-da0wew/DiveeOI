@@ -1,0 +1,170 @@
+{
+  "repo": "Xenova/bge-m3",
+  "revision": "4de13258303883538bd53b696b452bf8099f0858",
+  "endpoint": "https://huggingface.co",
+  "generatedAt": "2026-12-01T21:20:23.353Z",
+  "generatorVersion": "1.0.0",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 1700,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "README.md",
+      "size": 3076,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "config.json",
+      "size": 770,
+      "sha256": "",
+      "required": true
+    },
+    {
+      "path": "onnx/model.onnx",
+      "size": 607298,
+      "sha256": "",
+      "dtype": "fp32",
+      "required": false
+    },
+    {
+      "path": "onnx/model.onnx_data",
+      "size": 2266820608,
+      "sha256": "",
+      "dtype": "fp32",
+      "required": false
+    },
+    {
+      "path": "onnx/model_bnb4.onnx",
+      "size": 1229364419,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/model_fp16.onnx",
+      "size": 1133992936,
+      "sha256": "",
+      "dtype": "fp16",
+      "required": false
+    },
+    {
+      "path": "onnx/model_int8.onnx",
+      "size": 568456694,
+      "sha256": "",
+      "dtype": "int8",
+      "required": true
+    },
+    {
+      "path": "onnx/model_q4.onnx",
+      "size": 1248237611,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/model_q4f16.onnx",
+      "size": 699932840,
+      "sha256": "",
+      "dtype": "q4f16",
+      "required": false
+    },
+    {
+      "path": "onnx/model_quantized.onnx",
+      "size": 569694530,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/model_uint8.onnx",
+      "size": 568456765,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers.onnx",
+      "size": 724923,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers.onnx_data",
+      "size": 2266820608,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers_bnb4.onnx",
+      "size": 1229479691,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers_fp16.onnx",
+      "size": 1134137521,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers_int8.onnx",
+      "size": 568599071,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers_q4.onnx",
+      "size": 1248352883,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers_q4f16.onnx",
+      "size": 700048220,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers_quantized.onnx",
+      "size": 569871833,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "onnx/sentence_transformers_uint8.onnx",
+      "size": 568599142,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "quantize_config.json",
+      "size": 834,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "sentencepiece.bpe.model",
+      "size": 5069051,
+      "sha256": "",
+      "required": false
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 964,
+      "sha256": "",
+      "required": true
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 17082821,
+      "sha256": "",
+      "required": true
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 1173,
+      "sha256": "",
+      "required": true
+    }
+  ]
+}

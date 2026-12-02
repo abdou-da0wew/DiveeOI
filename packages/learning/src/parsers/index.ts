@@ -97,7 +97,35 @@ const bestEffort = <A>(
  * load failures and runtime failures without real fixtures.
  */
 export const parserLoaders = {
-  loadPdfjs: (): Promise<typeof import("pdfjs-dist")> => import("pdfjs-dist"),
+  loadPdfjs: async (): Promise<typeof import("pdfjs-dist")> => {
+    // pdfjs resolves its worker module relative to its own bundled chunk; inside
+    // a compiled binary ($bunfs) that relative path is dead ("Cannot find module
+    // './pdf.worker.mjs'"). Point workerSrc at a real file on disk — the
+    // embedding-runtime sidecar install first, then repo/node_modules — so both
+    // real and fake worker modes can import it in every runtime.
+    const pdfjs = await import("pdfjs-dist")
+    // pdfjs 4.10 pre-fills GlobalWorkerOptions.workerSrc with the dead relative
+    // "./pdf.worker.mjs" at module init (workerSrc ||= ...), so we overwrite it
+    // unconditionally whenever a real worker file exists on disk.
+    {
+      const { existsSync } = await import("node:fs")
+      const nodePath = await import("node:path")
+      const home = process.env.HOME ?? ""
+      const candidates = [
+        ...(process.env.DIVEEOI_PDFJS_WORKER ? [process.env.DIVEEOI_PDFJS_WORKER] : []),
+        nodePath.join(home, ".local/share/diveeoi/embedding-runtime/node_modules/pdfjs-dist/build/pdf.worker.min.mjs"),
+        nodePath.join(process.cwd(), "node_modules/pdfjs-dist/build/pdf.worker.min.mjs"),
+        nodePath.join(process.cwd(), "../../node_modules/pdfjs-dist/build/pdf.worker.min.mjs"),
+      ]
+      for (const candidate of candidates) {
+        if (candidate && existsSync(candidate)) {
+          ;(pdfjs.GlobalWorkerOptions as any).workerSrc = candidate
+          break
+        }
+      }
+    }
+    return pdfjs
+  },
   loadMammoth: (): Promise<typeof import("mammoth")> => import("mammoth"),
 }
 

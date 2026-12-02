@@ -11,6 +11,7 @@ import { getRuntime, modelFilesDir, onnxFileFor } from "../runtime"
 import { withDefaults } from "../settings/defaults"
 import { setTokenizer } from "../chunk"
 import { EmbedError, init, type EmbedOptions } from "./pipeline"
+import { loadTransformers } from "./transformers-loader"
 
 type Tree = Record<string, unknown>
 
@@ -31,7 +32,7 @@ const tryTokenizer = async (repo: string) => {
   if (tokenizerTried) return
   tokenizerTried = true
   try {
-    const t = await import("@huggingface/transformers")
+    const t = await loadTransformers()
     const runtime = getRuntime()
     if (runtime) {
       t.env.localModelPath = runtime.modelDir
