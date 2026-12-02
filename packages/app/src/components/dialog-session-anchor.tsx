@@ -1,4 +1,5 @@
-import { Dialog } from "@diveeoi/ui/dialog"
+import { Dialog } from "@diveeoi/ui/v2/dialog-v2"
+import { Icon as IconV2 } from "@diveeoi/ui/v2/icon"
 import { Icon } from "@diveeoi/ui/icon"
 import { Spinner } from "@diveeoi/ui/spinner"
 import { For, Match, Show, Switch, createResource } from "solid-js"
@@ -34,11 +35,49 @@ const list = (value: unknown): Entry[] => {
   )
 }
 
+const todos = (value: unknown): Entry[] => {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item) =>
+    item && typeof item === "object" && typeof (item as { content?: unknown }).content === "string"
+      ? [{ ref: "", label: (item as { content: string }).content }]
+      : [],
+  )
+}
+
 const text = (value: unknown): string | undefined => {
   if (!value || typeof value !== "object") return undefined
   const label = (value as { label?: unknown }).label
   return typeof label === "string" ? label : undefined
 }
+
+const Section = (section: { title: string; entries?: Entry[]; count?: boolean }) => (
+  <Show when={(section.entries?.length ?? 0) > 0}>
+    <div class="flex min-w-0 flex-col gap-2">
+      <div class="flex items-center gap-x-2">
+        <span class="text-13-medium text-text-weak">{section.title}</span>
+        <Show when={section.count}>
+          <span class="text-12-regular text-text-weak">{section.entries?.length ?? 0}</span>
+        </Show>
+      </div>
+      <div class="flex flex-col gap-2">
+        <For each={section.entries}>
+          {(entry) => (
+            <div class="flex min-w-0 flex-col gap-1">
+              <span class="text-14-regular text-text-base">{entry.label}</span>
+              <Show when={entry.ref}>
+                {(ref) => (
+                  <code class="text-12-regular text-text-weak w-fit max-w-full truncate rounded bg-transparent px-0">
+                    {ref()}
+                  </code>
+                )}
+              </Show>
+            </div>
+          )}
+        </For>
+      </div>
+    </div>
+  </Show>
+)
 
 export function DialogSessionAnchor(props: { sessionID: string }) {
   const serverSDK = useServerSDK()
@@ -54,47 +93,13 @@ export function DialogSessionAnchor(props: { sessionID: string }) {
     },
   )
 
-  const Section = (section: {
-    title: string
-    entries?: Entry[]
-    hint?: string
-    onRef?: (ref: string) => void
-  }) => (
-    <Show when={(section.entries?.length ?? 0) > 0}>
-      <div class="flex flex-col gap-2">
-        <div class="text-13-medium text-text-weak">{section.title}</div>
-        <For each={section.entries}>
-          {(entry) => (
-            <div class="text-14-regular text-text-base flex flex-col">
-              <span>{entry.label}</span>
-              <Show when={section.onRef}>
-                {(onRef) => (
-                  <button
-                    type="button"
-                    class="text-12-regular text-text-weak underline underline-offset-2 cursor-pointer self-start"
-                    onClick={() => onRef()(entry.ref)}
-                  >
-                    {entry.ref}
-                  </button>
-                )}
-              </Show>
-            </div>
-          )}
-        </For>
-        <Show when={section.hint}>
-          <div class="text-12-regular text-text-weak">{section.hint}</div>
-        </Show>
-      </div>
-    </Show>
-  )
-
   return (
     <Dialog
-      title={<span class="text-16-medium text-text-strong">{language.t("session.anchor.title")}</span>}
+      title={language.t("session.anchor.title")}
+      description={language.t("session.anchor.footer")}
       size="large"
     >
-      <div class="flex flex-col gap-5 max-w-2xl">
-
+      <div class="flex min-w-0 flex-1 flex-col gap-4 px-4 pb-4">
         <Switch>
           <Match when={result.loading}>
             <div class="text-14-regular text-text-base flex items-center gap-x-2">
@@ -104,7 +109,10 @@ export function DialogSessionAnchor(props: { sessionID: string }) {
           </Match>
 
           <Match when={(result.latest ?? []).length === 0}>
-            <div class="text-14-regular text-text-soft">{language.t("session.anchor.empty")}</div>
+            <div class="flex flex-col items-center gap-3 py-10 text-center">
+              <IconV2 name="brain" />
+              <div class="text-14-regular text-text-soft max-w-sm">{language.t("session.anchor.empty")}</div>
+            </div>
           </Match>
 
           <Match when={true}>
@@ -112,9 +120,9 @@ export function DialogSessionAnchor(props: { sessionID: string }) {
               {(anchor, index) => {
                 const tree = (): Tree => (anchor.tree ?? {}) as Tree
                 return (
-                  <div class="flex flex-col gap-4 border-b border-border-weak-base pb-4 last:border-none">
-                    <div class="flex items-center gap-x-3">
-                      <span class="text-13-medium text-text-weak">
+                  <div class="flex min-w-0 flex-col gap-4 rounded-lg border border-border-weak-base p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                      <span class="text-13-medium text-text-strong">
                         {index() === 0
                           ? language.t("session.anchor.current")
                           : language.t("session.anchor.epoch", { epoch: anchor.epoch })}
@@ -128,34 +136,43 @@ export function DialogSessionAnchor(props: { sessionID: string }) {
                     </div>
 
                     <Show when={text(tree().objective) ?? tree().objective?.ref}>
-                      <div class="flex flex-col gap-1">
-                        <div class="text-13-medium text-text-weak">{language.t("session.anchor.objective")}</div>
-                        <div class="text-14-regular text-text-base">
-                          {text(tree().objective) ?? tree().objective?.ref}
+                      {(objective) => (
+                        <div class="flex flex-col gap-1">
+                          <div class="text-13-medium text-text-weak">
+                            {language.t("session.anchor.objective")}
+                          </div>
+                          <div class="text-14-regular text-text-base">{objective()}</div>
                         </div>
-                      </div>
+                      )}
                     </Show>
 
                     <Show when={text(tree().status) ?? tree().status?.ref}>
-                      <div class="flex flex-col gap-1">
-                        <div class="text-13-medium text-text-weak">{language.t("session.anchor.status")}</div>
-                        <div class="text-14-regular text-text-base">{text(tree().status) ?? tree().status?.ref}</div>
-                      </div>
+                      {(status) => (
+                        <div class="flex flex-col gap-1">
+                          <div class="text-13-medium text-text-weak">{language.t("session.anchor.status")}</div>
+                          <div class="text-14-regular text-text-base">{status()}</div>
+                        </div>
+                      )}
                     </Show>
 
-                    <Section title={language.t("session.anchor.decisions")} entries={list(tree().decisions)} />
-                    <Section title={language.t("session.anchor.files")} entries={list(tree().files)} />
-                    <Section title={language.t("session.anchor.openQuestions")} entries={list(tree().open_questions)} />
-                    <Section
-                      title={language.t("session.anchor.openTodos")}
-                      entries={(tree().open_todos ?? []).map((todo) => ({ ref: "", label: todo.content }))}
-                    />
+                    <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                      <Section title={language.t("session.anchor.decisions")} entries={list(tree().decisions)} count />
+                      <Section title={language.t("session.anchor.files")} entries={list(tree().files)} count />
+                      <Section
+                        title={language.t("session.anchor.openQuestions")}
+                        entries={list(tree().open_questions)}
+                        count
+                      />
+                      <Section
+                        title={language.t("session.anchor.openTodos")}
+                        entries={todos(tree().open_todos)}
+                        count
+                      />
+                    </div>
                   </div>
                 )
               }}
             </For>
-
-            <div class="text-12-regular text-text-weak">{language.t("session.anchor.footer")}</div>
           </Match>
         </Switch>
       </div>

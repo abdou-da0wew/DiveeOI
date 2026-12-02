@@ -600,7 +600,7 @@ function SessionHeaderV2Actions(props: { state: SessionHeaderV2ActionsState }) {
           state={props.state.isRemote ? "pressed" : undefined}
           onClick={props.state.onToggleRemote}
           aria-label={props.state.remoteLabel}
-          icon={<IconV2 name={props.state.isRemote ? "cloud" : "server"} />}
+          icon={<IconV2 name="remote-session" />}
         />
       </Tooltip>
       <Tooltip placement="bottom" value={props.state.anchorLabel}>
@@ -611,7 +611,7 @@ function SessionHeaderV2Actions(props: { state: SessionHeaderV2ActionsState }) {
           class="!w-9 shrink-0"
           onClick={props.state.onAnchor}
           aria-label={props.state.anchorLabel}
-          icon={<IconV2 name="list-bullet" />}
+          icon={<IconV2 name="brain" />}
         />
       </Tooltip>
       <TooltipKeybind title={props.state.reviewLabel} keybind={props.state.reviewKeybind}>

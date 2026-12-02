@@ -484,6 +484,28 @@ export function getToolInfo(
                   ? input.sectionId
                   : undefined,
       }
+    case "recall_context": {
+      const refs = Array.isArray(input.refs) ? input.refs.filter((ref: unknown) => typeof ref === "string") : []
+      return {
+        icon: "brain",
+        title: "Recalling memory",
+        subtitle: refs.length ? `${refs.length} refs` : undefined,
+      }
+    }
+    case "search_memory":
+      return {
+        icon: "brain",
+        title: "Searching memory",
+        subtitle: typeof input.query === "string" ? input.query : undefined,
+      }
+    case "anchor_edit": {
+      const count = (value: unknown) => (Array.isArray(value) ? value.length : 0)
+      return {
+        icon: "brain",
+        title: "Updating memory checkpoint",
+        subtitle: `${count(input.decisions)} decisions · ${count(input.files)} files`,
+      }
+    }
     default:
       return {
         icon: "mcp",
