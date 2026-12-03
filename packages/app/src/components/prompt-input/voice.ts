@@ -49,6 +49,11 @@ export function createVoiceClient(options: VoiceClientOptions) {
 
   let ws: WebSocket | null = null
   let ticket: string | null = null
+  // Reconnect state: tickets are one-time, so a drop must never reuse one —
+  // onclose clears it and a bounded backoff re-fetches a fresh ticket.
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+  let reconnectAttempts = 0
+  let userDisabled = false
 
   // ---------------------------------------------------------------- audio ---
   let ttsSampleRate = 44100
@@ -209,12 +214,49 @@ export function createVoiceClient(options: VoiceClientOptions) {
     }
   }
 
+  function scheduleReconnect() {
+    if (userDisabled || reconnectTimer) return
+    reconnectAttempts++
+    const delay = Math.min(500 * 2 ** (reconnectAttempts - 1), 8000)
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null
+      void reauthAndConnect().catch(() => scheduleReconnect())
+    }, delay)
+  }
+
+  // Re-fetch a FRESH one-time ticket through the authed /voice/listen call and
+  // reconnect with it — the poisoned-reconnect fix (a consumed ticket is never
+  // reused, and every attempt re-authenticates).
+  async function reauthAndConnect() {
+    const response = await authFetch("/voice/listen", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        sessionID: options.sessionID() ?? "",
+        lang: options.sttLang() === "ar" ? "ar" : "en",
+        on: true,
+      }),
+    })
+    if (!response.ok) {
+      scheduleReconnect()
+      return
+    }
+    const data = (await response.json().catch(() => null)) as { ticket?: string | null } | null
+    if (!data?.ticket) {
+      scheduleReconnect()
+      return
+    }
+    ticket = data.ticket
+    connect()
+  }
+
   function connect() {
     if (!ticket) return
     const protocol = location.protocol === "https:" ? "wss" : "ws"
     ws = new WebSocket(`${protocol}://${location.host}/voice/ws?ticket=${encodeURIComponent(ticket)}`)
     ws.binaryType = "arraybuffer"
     ws.onopen = () => {
+      reconnectAttempts = 0
       send({
         type: "voice-config",
         sttEngine: options.sttEngine(),
@@ -236,10 +278,14 @@ export function createVoiceClient(options: VoiceClientOptions) {
     }
     ws.onclose = () => {
       ws = null
-      if (store.status !== "off" && store.status !== "error") {
+      ticket = null // one-time ticket consumed — never reconnect with it
+      if (userDisabled) return
+      if (reconnectAttempts >= 5) {
         setStore("status", "error")
         setStore("notice", "connection lost")
+        return
       }
+      scheduleReconnect()
     }
     ws.onmessage = (event) => {
       if (typeof event.data !== "string") return
@@ -254,6 +300,8 @@ export function createVoiceClient(options: VoiceClientOptions) {
   // ----------------------------------------------------------------- flow ---
   async function enable() {
     if (store.status !== "off") return
+    userDisabled = false
+    reconnectAttempts = 0
     setStore("status", "connecting")
     setStore("notice", null)
     setStore("partial", "")
@@ -292,6 +340,12 @@ export function createVoiceClient(options: VoiceClientOptions) {
 
   async function disable() {
     if (store.status === "off") return
+    userDisabled = true
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer)
+      reconnectTimer = null
+    }
+    reconnectAttempts = 0
     stopMic()
     stopAllPlayback()
     ws?.close()
