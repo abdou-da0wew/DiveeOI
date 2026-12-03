@@ -18,7 +18,7 @@ import { createEffect, createSignal, on, onCleanup, onMount, Show } from "solid-
 import * as pdfjsLib from "pdfjs-dist"
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 import { IconButton } from "@diveeoi/ui/icon-button"
-import { authFetch, basicAuthorizationForRequest, getAccessToken, isSameOriginRequest } from "@/utils/auth-client"
+import { authFetch } from "@/utils/auth-client"
 import { useLanguage } from "@/context/language"
 import { useServerSDK } from "@/context/server-sdk"
 import { SelectionQuoteBubble, type QuoteAction, type QuotePayload } from "@/components/selection-quote-toolbar"
@@ -136,23 +136,16 @@ export function BookPdfPanel(props: {
         ;(async () => {
           try {
             const pdf = await getCachedPdfDoc(bookId, async () => {
-              // Byte-range fetch: the server serves the raw PDF with range support so
-              // only the cited page's bytes cross slow tunnels (not the whole base64 file).
-              const url = new URL(`${base()}/targeted-learning/books/raw`, window.location.origin)
-              url.searchParams.set("id", bookId)
-              // Basic credentials when configured; otherwise the account Bearer
-              // token for same-origin requests (mirrors authFetch's resolution,
-              // but for pdf.js which takes static httpHeaders rather than a fetcher).
-              const basicAuth = basicAuthorizationForRequest(url.toString(), base())
-              const bearer = getAccessToken()
-              const authorization = basicAuth ??
-                (bearer && isSameOriginRequest(url.toString(), base()) ? `Bearer ${bearer}` : undefined)
-              return pdfjsLib.getDocument({
-                url: url.toString(),
-                ...(authorization ? { httpHeaders: { Authorization: authorization } } : {}),
-                rangeChunkSize: 262_144,
-                disableAutoFetch: true,
-              }).promise
+              // JSON file endpoint via authFetch: the token resolution mirrors the
+              // rest of the app (Bearer for same-origin, Basic for configured
+              // servers), so the PDF can no longer 401 like the old static-header
+              // URL path. The decoded document is cached above, so repeat opens
+              // skip fetch + parse entirely.
+              const resp = await authFetch(`${base()}/targeted-learning/books/${bookId}/file`)
+              if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+              const body = (await resp.json()) as { contentBase64: string }
+              const data = Uint8Array.from(atob(body.contentBase64), (ch) => ch.charCodeAt(0))
+              return pdfjsLib.getDocument({ data }).promise
             })
             if (cancelled) return
             setDoc(pdf)

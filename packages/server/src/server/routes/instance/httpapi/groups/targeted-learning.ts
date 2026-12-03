@@ -356,6 +356,46 @@ export const TargetedLearningApi = HttpApi.make("targeted-learning")
         ),
       )
       .add(
+        HttpApiEndpoint.get("books-file", `${root}/books/:bookID/file`, {
+          params: { bookID: Schema.String },
+          query: WorkspaceRoutingQuery,
+          success: described(
+            Schema.Struct({ filename: Schema.String, contentType: Schema.String, contentBase64: Schema.String }),
+            "The book's stored source file",
+          ),
+          error: BadRequestError,
+        }).annotateMerge(
+          OpenApi.annotations({
+            identifier: "targeted-learning.books.file",
+            summary: "Get the book source file",
+            description: "Returns the stored source file (PDF/DOCX/TXT) as base64 for the citation viewer.",
+          }),
+        ),
+      )
+      .add(
+        HttpApiEndpoint.get("books-chunk", `${root}/books/:bookID/chunks/:chunkID`, {
+          params: { bookID: Schema.String, chunkID: Schema.String },
+          query: WorkspaceRoutingQuery,
+          success: described(
+            Schema.Struct({
+              chunkId: Schema.String,
+              bookId: Schema.String,
+              page: Schema.optional(Schema.Number),
+              sectionId: Schema.optional(Schema.String),
+              text: Schema.String,
+            }),
+            "One chunk's metadata + text for citation jump/highlight",
+          ),
+          error: BadRequestError,
+        }).annotateMerge(
+          OpenApi.annotations({
+            identifier: "targeted-learning.books.chunk",
+            summary: "Get a cited chunk",
+            description: "Returns one chunk of a book (page, section, text) for the PDF viewer's jump + highlight.",
+          }),
+        ),
+      )
+      .add(
         HttpApiEndpoint.delete("books-delete", `${root}/books/:bookID`, {
           params: { bookID: Schema.String },
           query: WorkspaceRoutingQuery,

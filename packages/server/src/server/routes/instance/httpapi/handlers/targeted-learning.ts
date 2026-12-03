@@ -436,6 +436,69 @@ export const targetedLearningHandlers = HttpApiBuilder.group(
         return yield* startBook(path.basename(ctx.payload.path), bytes, ctx.payload.title)
       })
 
+      const bookFile = Effect.fn("TargetedLearning.bookFile")(function* (ctx: {
+        params: { bookID: string }
+      }) {
+        const store = tl.booksStore
+        if (!store.available || !store.db)
+          return yield* Effect.fail(badRequest(`books.db is unavailable: ${store.unavailabilityReason ?? "unknown reason"}`))
+        const rows = yield* Effect.promise(() =>
+          store.db!
+            .all<{ id: string; title: string; source_path: string }>(
+              "SELECT id, title, source_path FROM books WHERE id = ?",
+              ctx.params.bookID,
+            )
+            .catch(() => [] as never[]),
+        )
+        const row = rows[0]
+        if (!row) return yield* Effect.fail(badRequest(`book "${ctx.params.bookID}" not found`))
+        if (!row.source_path)
+          return yield* Effect.fail(badRequest(`book "${ctx.params.bookID}" has no stored source file (keepSourceFiles disabled)`))
+        const fs = yield* Effect.promise(() => import("node:fs"))
+        const path = yield* Effect.promise(() => import("node:path"))
+        let bytes: Buffer
+        try {
+          bytes = fs.readFileSync(row.source_path)
+        } catch {
+          return yield* Effect.fail(badRequest(`stored source file for "${ctx.params.bookID}" is missing on disk`))
+        }
+        const ext = path.extname(row.source_path).toLowerCase()
+        const contentType =
+          ext === ".pdf"
+            ? "application/pdf"
+            : ext === ".docx"
+              ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              : "text/plain"
+        return { filename: path.basename(row.source_path), contentType, contentBase64: bytes.toString("base64") }
+      })
+
+      const bookChunk = Effect.fn("TargetedLearning.bookChunk")(function* (ctx: {
+        params: { bookID: string; chunkID: string }
+      }) {
+        const store = tl.booksStore
+        if (!store.available || !store.db)
+          return yield* Effect.fail(badRequest(`books.db is unavailable: ${store.unavailabilityReason ?? "unknown reason"}`))
+        const rows = yield* Effect.promise(() =>
+          store.db!
+            .all<{ id: string; book_id: string; section_id: string; page: number | null; text: string }>(
+              "SELECT id, book_id, section_id, page, text FROM chunks WHERE id = ? AND book_id = ?",
+              ctx.params.chunkID,
+              ctx.params.bookID,
+            )
+            .catch(() => [] as never[]),
+        )
+        const c = rows[0]
+        if (!c) return yield* Effect.fail(badRequest(`chunk "${ctx.params.chunkID}" not found in book "${ctx.params.bookID}"`))
+        const meta: { chunkId: string; bookId: string; page?: number; sectionId?: string; text: string } = {
+          chunkId: c.id,
+          bookId: c.book_id,
+          text: c.text,
+        }
+        if (c.page != null) meta.page = c.page
+        if (c.section_id) meta.sectionId = c.section_id
+        return meta
+      })
+
       const searchInspector = Effect.fn("TargetedLearning.search")(function* (ctx: {
         payload: { query: string; bookIds?: readonly string[]; recentUserTurns?: readonly string[] }
       }) {
@@ -506,6 +569,8 @@ export const targetedLearningHandlers = HttpApiBuilder.group(
         .handle("debug-status", debugStatus)
         .handle("probe", probe)
         .handle("books", listBooks)
+        .handle("books-file", bookFile)
+        .handle("books-chunk", bookChunk)
         .handle("jobs", listJobs)
         .handle("jobs-pause", pauseJob)
         .handle("jobs-resume", resumeJob)
