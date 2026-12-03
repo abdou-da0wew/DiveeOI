@@ -1717,7 +1717,22 @@ export const layer = Layer.effect(
           // without a cache breakpoint. Provider prefix caches on the stable message
           // therefore survive reminder/todo/memory churn instead of being busted
           // every step.
-          const system = [...assembly.stableParts, ...instructions]
+          const system = [
+            ...assembly.stableParts,
+            ...instructions,
+            // Harness context: a few always-true facts so the model stops
+            // rediscovering basics (date, mode). Kept tiny on purpose.
+            [
+              "<workspace-context>",
+              `Today is ${new Date().toISOString().slice(0, 10)}; treat relative dates in user questions from this anchor.`,
+              (session.metadata?.["targetedLearning"] as { mode?: string } | undefined)?.mode === "targeted"
+                ? "Active mode: Targeted Learning — ground every claim in the attached books and cite pages."
+                : null,
+              "</workspace-context>",
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          ]
           const systemVolatile: string[] = [
             ...assembly.volatileParts,
             ...(watchdogReminder ? [watchdogReminder] : []),

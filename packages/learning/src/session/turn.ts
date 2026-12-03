@@ -345,6 +345,27 @@ const prepareTargetedTurnImpl = async (input: {
     if (notes) system.push(notes)
     const context = formatContext(result.candidates, titles, Number(grounding.maxContextTokens ?? 6000))
     system.push(prompt(lang === "ar" ? "book-context-ar" : "book-context-en", { CONTEXT: context }))
+    // Teaching excellence: how to run a targeted-learning turn well (both
+    // languages; the model picks per the grounding prompt's language rule).
+    system.push(
+      lang === "ar"
+        ? [
+            "إرشادات التدريس — كيف تُجيب بإتقان في هذا الوضع:",
+            "- أجب من سياق الكتاب المرفق فقط، واذكر رقم الصفة لكل معلومة بصيغة (ص. N).",
+            "- ابدأ بإجابة مباشرة من سطر واحد، ثم شرح خطوة بخطوة، ثم مثال واحد ملموس.",
+            "- استخدم مصطلحات الكتاب نفسها؛ وإذا اختلفت صياغة الطالب فاذكر المرادف صراحةً.",
+            "- اختم بخطوة تالية واحدة: سؤال للتجربة، أو مقطع للقراءة، أو تمرين من الكتاب.",
+            "- عند طلب المزيد من التفاصيل استعن بأدوات الاسترجاع لجلب مقاطع إضافية بدل التخمين.",
+          ].join("\n")
+        : [
+            "Teaching guidance — how to excel in this mode:",
+            "- Answer ONLY from the provided book context; cite the page for every factual claim as (p. N).",
+            "- Lead with a one-line direct answer, then a short step-by-step explanation, then one concrete example.",
+            "- Use the book's own terminology; if the student's wording differs, bridge it explicitly.",
+            "- End with exactly one next step: a question to try, a section to read, or a practice exercise from the book.",
+            "- When asked for depth, use the retrieval tools to pull more passages instead of guessing.",
+          ].join("\n"),
+    )
   }
   return { system, decision: result.gateDecision === "small-talk" ? "small-talk" : "pass" }
 }

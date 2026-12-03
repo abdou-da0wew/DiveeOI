@@ -1698,7 +1698,7 @@ export default function Page() {
                 direction="horizontal"
                 size={layout.session.width()}
                 min={450}
-                max={typeof window === "undefined" ? 1000 : window.innerWidth * 0.45}
+                max={typeof window === "undefined" ? 1000 : Math.round(window.innerWidth * 0.8)}
                 onResize={(width) => {
                   size.touch()
                   layout.session.resize(width)
