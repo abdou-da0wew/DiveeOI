@@ -9,6 +9,7 @@ import { SettingsKeybinds } from "./settings-keybinds"
 import { SettingsProviders } from "./settings-providers"
 import { SettingsModels } from "./settings-models"
 import { SettingsServers } from "./settings-servers"
+import { SettingsVoiceV2 } from "./settings-v2/voice"
 import { SettingsLlm } from "./settings-llm"
 import { SettingsFeatures } from "./settings-features"
 import { TasksPanel } from "./tasks-panel"
@@ -79,7 +80,10 @@ export const DialogSettings: Component = () => {
               <span class="text-11-regular">v{platform.version}</span>
             </div>
           </div>
-        </Tabs.List>
+                      <Tabs.Trigger value="voice">
+                      Voice
+                    </Tabs.Trigger>
+      </Tabs.List>
         <Tabs.Content value="general" class="no-scrollbar">
           <SettingsGeneral />
         </Tabs.Content>
@@ -106,6 +110,9 @@ export const DialogSettings: Component = () => {
         </Tabs.Content>
         <Tabs.Content value="learning" class="no-scrollbar">
           <SettingsTargetedLearning />
+        </Tabs.Content>
+        <Tabs.Content value="voice" class="no-scrollbar">
+          <SettingsVoiceV2 />
         </Tabs.Content>
       </Tabs>
     </Dialog>

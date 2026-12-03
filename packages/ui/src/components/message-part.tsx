@@ -35,6 +35,17 @@ import { useFileComponent } from "../context/file"
 import { useDialog } from "../context/dialog"
 import { type UiI18n, useI18n } from "../context/i18n"
 import { BasicTool, GenericTool } from "./basic-tool"
+
+// Cross-package hook: the app registers a speak handler (voice gateway TTS)
+// so text parts can offer a "Hear" action next to the copy button. The
+// handler returns a controller; stop() cancels playback (barge-in), done
+// resolves when the gateway reports the synth finished.
+export type AssistantSpeakController = { stop: () => void; done: Promise<void> }
+export type AssistantSpeakHandler = (text: string) => AssistantSpeakController | null
+let assistantSpeakHandler: AssistantSpeakHandler | null = null
+export const setAssistantSpeakHandler = (handler: AssistantSpeakHandler | null) => {
+  assistantSpeakHandler = handler
+}
 import { Accordion } from "./accordion"
 import { StickyAccordionHeader } from "./sticky-accordion-header"
 import { Collapsible } from "./collapsible"
@@ -1734,6 +1745,27 @@ PART_MAPPING["text"] = function TextPartDisplay(props) {
     if (typeof props.showAssistantCopyPartID === "string") return props.showAssistantCopyPartID === part().id
     return isLastTextPart()
   })
+  const [speaking, setSpeaking] = createSignal(false)
+  let stopSpeak: (() => void) | null = null
+  onCleanup(() => stopSpeak?.())
+  const handleHear = () => {
+    if (speaking()) {
+      stopSpeak?.()
+      stopSpeak = null
+      setSpeaking(false)
+      return
+    }
+    const content = text()
+    if (!content || props.message.role !== "assistant") return
+    const controller = assistantSpeakHandler?.(content)
+    if (!controller) return
+    stopSpeak = controller.stop
+    setSpeaking(true)
+    void controller.done.finally(() => {
+      stopSpeak = null
+      setSpeaking(false)
+    })
+  }
   const [copied, setCopied] = createSignal(false)
 
   const handleCopy = async () => {
@@ -1776,6 +1808,22 @@ PART_MAPPING["text"] = function TextPartDisplay(props) {
                 aria-label={copied() ? i18n.t("ui.message.copied") : i18n.t("ui.message.copyResponse")}
               />
             </Tooltip>
+            <Show when={props.message.role === "assistant"}>
+              <Tooltip
+                value={speaking() ? i18n.t("ui.message.stopAudio") : i18n.t("ui.message.hearResponse")}
+                placement="top"
+                gutter={4}
+              >
+                <IconButton
+                  icon={speaking() ? "stop" : "volume"}
+                  size="normal"
+                  variant="ghost"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleHear}
+                  aria-label={speaking() ? i18n.t("ui.message.stopAudio") : i18n.t("ui.message.hearResponse")}
+                />
+              </Tooltip>
+            </Show>
             <Show when={meta()}>
               <span data-slot="text-part-meta" class="text-12-regular text-text-weak cursor-default">
                 {meta()}

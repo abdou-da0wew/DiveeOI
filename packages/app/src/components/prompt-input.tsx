@@ -71,7 +71,7 @@ import { PromptContextItems } from "./prompt-input/context-items"
 import { PromptImageAttachments } from "./prompt-input/image-attachments"
 import { PromptDragOverlay } from "./prompt-input/drag-overlay"
 import { promptPlaceholder } from "./prompt-input/placeholder"
-import { createVoiceClient } from "./prompt-input/voice"
+import { createVoiceClient, setActiveVoiceClient } from "./prompt-input/voice"
 import { showToast } from "@/utils/toast"
 import { ImagePreview } from "@diveeoi/ui/image-preview"
 import { pathKey } from "@/utils/path-key"
@@ -1323,17 +1323,56 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
     sessionID: () => props.controls.session.id,
     sttEngine: () => settings.voice.sttEngine(),
     sttLang: () => settings.voice.sttLang(),
-    draftMode: () => !settings.voice.autoSend(),
+    draftMode: () => true,
     onFinal: (text) => {
+      // Draft only: the transcript NEVER submits itself. It lands in the
+      // prompt input for the user to review, edit and send manually.
+      stripLivePartial()
       insertVoiceTranscript(text)
-      if (!settings.voice.autoSend()) {
-        setVoiceDraft(text)
-        return
-      }
-      // Let the input event (prompt state sync) settle before submitting.
-      requestAnimationFrame(() => void handleSubmit(new Event("submit")))
+      setVoiceDraft(text)
     },
   })
+
+  // Register the client for the session voice-speak bridge (auto-speak +
+  // timeline Hear action) without opening a second WS connection.
+  setActiveVoiceClient(voice)
+  onCleanup(() => setActiveVoiceClient(null))
+
+  // Live draft: recognized speech is shown in the input box itself, exactly
+  // as if it were being typed. The partial is tracked so the final transcript
+  // replaces it instead of duplicating text.
+  let livePartialBase: string | null = null
+  const editorText = () => (editorRef.textContent ?? "").replace(/\u200B/g, "")
+  const rewriteEditor = (content: string) => {
+    clearEditor()
+    if (content) {
+      editorRef.appendChild(createTextFragment(content))
+    }
+    handleInput()
+  }
+  const composePartial = (base: string, partial: string) => {
+    if (!base) return partial
+    return base.endsWith(" ") ? base + partial : base + " " + partial
+  }
+  createEffect(() => {
+    const partial = voice.store.partial
+    if (partial) {
+      if (livePartialBase === null) livePartialBase = editorText()
+      if (settings.voice.liveDraft()) rewriteEditor(composePartial(livePartialBase, partial))
+      return
+    }
+    if (livePartialBase !== null) {
+      // Stream ended without a final (flush/abort): unshow the ghost text.
+      rewriteEditor(livePartialBase)
+      livePartialBase = null
+    }
+  })
+  const stripLivePartial = () => {
+    if (livePartialBase !== null) {
+      rewriteEditor(livePartialBase)
+      livePartialBase = null
+    }
+  }
 
   const voiceLabel = createMemo(() => {
     switch (voice.store.status) {

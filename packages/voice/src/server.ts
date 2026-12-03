@@ -145,7 +145,7 @@ const logLines: string[] = [];
 // M1 session attachment: set by a `session-listen` WS message from the app's
 // voice pill. While attached, transcripts go to the real session instead of
 // the scripted teacher, and teacher audio arrives via POST /voice/say.
-let sessionMode: { sessionId: string; lang: "en" | "ar" } | null = null;
+let sessionMode: { sessionId: string; lang: "auto" | "en" | "ar" } | null = null;
 const BRIDGE_TOKEN = process.env.VOICE_BRIDGE_TOKEN ?? "";
 
 function log(...parts: unknown[]) {
@@ -191,6 +191,7 @@ function ensureStt() {
     const en = `${modelsDir}/vosk-model-small-en-us-0.15`;
     // Full MSA models first (quality), Tunisian small model as fallback (RAM).
     const arCandidates = [
+      "vosk-model-ar-mgb2-0.4",
       "vosk-model-ar-0.22",
       "vosk-model-ar-0.22-linto-1.1.0",
       "vosk-model-small-ar-tn-0.1-linto",
@@ -311,7 +312,7 @@ function onCloudMessage(m: Record<string, any>) {
 // ---------------------------------------------------- transcript pipeline ---
 function acceptTranscript(
   raw: string,
-  lang: "en" | "ar",
+  lang: "auto" | "en" | "ar",
   confidence: unknown,
   engine: "local" | "cloud" | "whisper",
 ) {
@@ -341,7 +342,7 @@ function acceptTranscript(
     log(`student → session ${sessionMode.sessionId} (${lang}): ${corrected.corrected.slice(0, 60)}`);
     return;
   }
-  handleStudent(corrected.corrected, lang, engine === "cloud" ? "stt-cloud" : "stt");
+  handleStudent(corrected.corrected, lang === "ar" ? "ar" : "en", engine === "cloud" ? "stt-cloud" : "stt");
 }
 
 function handleStudent(text: string, lang: "en" | "ar", source: "stt" | "stt-cloud" | "typed" | "inject") {
@@ -359,6 +360,7 @@ function dispatchChunk(text: string, lang: "en" | "ar") {
   const speakable = speakableForm(text, lang);
   const id = nextTtsId++;
   activeTts.set(id, { startedAt: Date.now(), meta: null });
+  setState("speaking");
   sendToAll({ type: "teacher-chunk", id, text, lang });
   tts?.send({ type: "synth", id, text: speakable, lang, steps: config.steps, speed: config.speed });
 }
@@ -655,7 +657,9 @@ Bun.serve({
           break;
         }
         case "session-listen": {
-          const lang = m.lang === "ar" ? "ar" : "en";
+          // "auto" passes through so the sidecar dual-feeds every configured
+          // model (Arabic mid-English code-switching).
+          const lang = m.lang === "ar" || m.lang === "en" || m.lang === "auto" ? m.lang : "en";
           sessionMode = { sessionId: String(m.sessionId ?? ""), lang };
           sendToAll({ type: "session-listening", sessionId: sessionMode.sessionId, lang });
           log(`session mode ON: ${sessionMode.sessionId} (${lang}) — scripted teacher disabled`);
@@ -671,6 +675,19 @@ Bun.serve({
           handleStudent(String(m.text), (m.lang ?? "en") as "en" | "ar", m.source ?? "typed");
           break;
         case "barge-in":
+          bargeIn();
+          break;
+        case "speak-request": {
+          // App-driven TTS (Hear button / auto-speak bridge): synth arbitrary
+          // text through the same supertonic-3 chunked pipeline.
+          const speakText = String(m.text ?? "").trim();
+          if (speakText) {
+            ensureTts();
+            void streamTeacher(speakText, (m.lang === "ar" ? "ar" : "en") as "en" | "ar");
+          }
+          break;
+        }
+        case "speak-cancel":
           bargeIn();
           break;
         case "get-log":

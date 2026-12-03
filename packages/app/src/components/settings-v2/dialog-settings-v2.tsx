@@ -13,6 +13,7 @@ import { SettingsServersV2 } from "./servers"
 import { SettingsLlmV2 } from "./llm"
 import { SettingsFeaturesV2 } from "./features"
 import { SettingsTasksV2 } from "./tasks"
+import { SettingsVoiceV2 } from "./voice"
 import { SettingsTargetedLearningV2 } from "./targeted-learning"
 import { SettingsRemoteSessionsV2 } from "./remote-sessions"
 export const DialogSettings: Component = () => {
@@ -75,6 +76,10 @@ export const DialogSettings: Component = () => {
                       <Icon name="terminal" />
                       Remote Sessions
                     </TabsV2.Trigger>
+                    <TabsV2.Trigger value="voice">
+                      <Icon name="volume" />
+                      Voice
+                    </TabsV2.Trigger>
                   </div>
                 </div>
               </div>
@@ -114,6 +119,9 @@ export const DialogSettings: Component = () => {
         </TabsV2.Content>
         <TabsV2.Content value="remote-sessions" class="settings-v2-panel">
           <SettingsRemoteSessionsV2 />
+        </TabsV2.Content>
+        <TabsV2.Content value="voice" class="settings-v2-panel">
+          <SettingsVoiceV2 />
         </TabsV2.Content>
       </TabsV2>
     </Dialog>

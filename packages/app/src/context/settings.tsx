@@ -23,8 +23,14 @@ export interface VoiceSettings {
   sttEngine: "local" | "cloud" | "whisper"
   /** Recognizer language ("auto" lets the gateway worker decide). */
   sttLang: "auto" | "en" | "ar"
-  /** Submit the recognized transcript automatically on endpointing. */
-  autoSend: boolean
+  /** Speak agent responses live as they stream (gateway supertonic-3 TTS). */
+  autoSpeak: boolean
+  /** TTS voice style passed to the voice gateway. */
+  ttsVoice: string
+  /** TTS speed multiplier (0.8 - 1.5). */
+  ttsSpeed: number
+  /** Show live recognized speech directly in the prompt input as it is heard. */
+  liveDraft: boolean
   /** Domain auto-correction of recognized text (never silent, chip shown). */
   autoCorrect: boolean
 }
@@ -157,7 +163,10 @@ const defaultSettings: Settings = {
   voice: {
     sttEngine: "whisper",
     sttLang: "auto",
-    autoSend: false,
+    autoSpeak: true,
+    ttsVoice: "M1",
+    ttsSpeed: 1.05,
+    liveDraft: true,
     autoCorrect: true,
   },
 }
@@ -364,16 +373,28 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
       },
       voice: {
         sttEngine: withFallback(() => store.voice?.sttEngine, defaultSettings.voice.sttEngine),
-        setSttEngine(value: "local" | "cloud") {
+        setSttEngine(value: "local" | "cloud" | "whisper") {
           setStore("voice", "sttEngine", value)
         },
         sttLang: withFallback(() => store.voice?.sttLang, defaultSettings.voice.sttLang),
         setSttLang(value: "auto" | "en" | "ar") {
           setStore("voice", "sttLang", value)
         },
-        autoSend: withFallback(() => store.voice?.autoSend, defaultSettings.voice.autoSend),
-        setAutoSend(value: boolean) {
-          setStore("voice", "autoSend", value)
+        autoSpeak: withFallback(() => store.voice?.autoSpeak, defaultSettings.voice.autoSpeak),
+        setAutoSpeak(value: boolean) {
+          setStore("voice", "autoSpeak", value)
+        },
+        ttsVoice: withFallback(() => store.voice?.ttsVoice, defaultSettings.voice.ttsVoice),
+        setTtsVoice(value: string) {
+          setStore("voice", "ttsVoice", value)
+        },
+        ttsSpeed: withFallback(() => store.voice?.ttsSpeed, defaultSettings.voice.ttsSpeed),
+        setTtsSpeed(value: number) {
+          setStore("voice", "ttsSpeed", value)
+        },
+        liveDraft: withFallback(() => store.voice?.liveDraft, defaultSettings.voice.liveDraft),
+        setLiveDraft(value: boolean) {
+          setStore("voice", "liveDraft", value)
         },
         autoCorrect: withFallback(() => store.voice?.autoCorrect, defaultSettings.voice.autoCorrect),
         setAutoCorrect(value: boolean) {
