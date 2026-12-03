@@ -213,10 +213,22 @@ export const layer = Layer.effect(
         dieOnError(
           db.transaction((tx) =>
             Effect.gen(function* () {
-              const active = yield* tx.get<{ jti: string }>(
-                sql`SELECT jti FROM auth_refresh_token WHERE jti = ${jti} AND user_id = ${userId} AND revoked_at IS NULL AND expires_at > ${now} LIMIT 1`,
+              // Racing tabs refresh the same cookie within milliseconds of
+              // each other; the first rotation revokes the old jti and the
+              // second used to 401 (user bounced to /login). Reuse inside a
+              // short grace window mints its own successor; reuse after the
+              // window still fails, so token-replay protection stays intact.
+              const GRACE_MS = 30_000
+              const active = yield* tx.get<{ jti: string; revoked: number | null }>(
+                sql`SELECT jti, revoked_at AS revoked FROM auth_refresh_token WHERE jti = ${jti} AND user_id = ${userId} AND expires_at > ${now} AND (revoked_at IS NULL OR revoked_at > ${now - GRACE_MS}) LIMIT 1`,
               )
               if (!active) return false
+              if (active.revoked != null) {
+                yield* tx.run(
+                  sql`INSERT INTO auth_refresh_token (jti, user_id, expires_at, created_at, revoked_at) VALUES (${nextJti}, ${userId}, ${nextExpiresAt}, ${now}, NULL)`,
+                )
+                return true
+              }
               yield* tx.run(
                 sql`UPDATE auth_refresh_token SET revoked_at = ${now} WHERE jti = ${jti} AND user_id = ${userId} AND revoked_at IS NULL`,
               )
