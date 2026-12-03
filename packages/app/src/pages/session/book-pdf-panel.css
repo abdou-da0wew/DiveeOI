@@ -25,6 +25,36 @@
   -webkit-user-select: text;
 }
 
+/* Citation highlight: the overlay rects behind the cited text items get
+   their color from this var (blue by default; chunk-specific hues are set
+   inline from the cited chunk id). Referenced by book-pdf-panel.tsx. */
+:root {
+  --pdf-cite-highlight: rgba(59, 130, 246, 0.38);
+}
+
+/* Fresh citation jumps pulse in so the eye lands on the passage. */
+.pdf-cite-rect {
+  animation: pdf-cite-pulse 1.1s ease-out 0.1s both;
+}
+
+@keyframes pdf-cite-pulse {
+  0% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-cite-rect {
+    animation: none;
+  }
+}
+
 .textLayer span,
 .textLayer br {
   position: absolute;

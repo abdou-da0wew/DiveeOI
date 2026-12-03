@@ -52,6 +52,13 @@ interface ChunkMeta {
   text: string
 }
 
+// Small stable string hash -> hue offset inside the blue/cyan band.
+const chunkHue = (id: string) => {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
+  return h
+}
+
 const normalizeForMatch = (value: string) =>
   value
     .toLowerCase()
@@ -420,7 +427,13 @@ export function BookPdfPanel(props: {
                   rect.style.top = `${(tx[5] - fontHeight) / dpr}px`
                   rect.style.width = `${Math.max(span.item.width * scale, 4) / dpr}px`
                   rect.style.height = `${Math.max(fontHeight, 8) / dpr}px`
-                  rect.style.background = "var(--pdf-cite-highlight)"
+                  rect.className = "pdf-cite-rect"
+                  // Dynamic color: a stable blue->cyan hue per cited chunk so
+                  // different citations are distinguishable at a glance;
+                  // page-only citations keep the blue var.
+                  rect.style.background = meta?.chunkId
+                    ? `hsla(${200 + (chunkHue(meta.chunkId) % 45)}, 92%, 55%, 0.36)`
+                    : "var(--pdf-cite-highlight)"
                   rect.style.borderRadius = "2px"
                   rect.style.pointerEvents = "none"
                   overlayRef.appendChild(rect)
