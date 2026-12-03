@@ -251,8 +251,12 @@ import type {
   SyncStartResponses,
   SyncStealErrors,
   SyncStealResponses,
+  TargetedLearningBooksChunkErrors,
+  TargetedLearningBooksChunkResponses,
   TargetedLearningBooksDeleteErrors,
   TargetedLearningBooksDeleteResponses,
+  TargetedLearningBooksFileErrors,
+  TargetedLearningBooksFileResponses,
   TargetedLearningBooksImportErrors,
   TargetedLearningBooksImportResponses,
   TargetedLearningBooksListErrors,
@@ -5500,6 +5504,80 @@ export class Books extends HeyApiClient {
         ...options?.headers,
         ...params.headers,
       },
+    })
+  }
+
+  /**
+   * Get the book source file
+   *
+   * Returns the stored source file (PDF/DOCX/TXT) as base64 for the citation viewer.
+   */
+  public file<ThrowOnError extends boolean = false>(
+    parameters: {
+      bookID: string
+      directory?: string
+      workspace?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "bookID" },
+            { in: "query", key: "directory" },
+            { in: "query", key: "workspace" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).get<
+      TargetedLearningBooksFileResponses,
+      TargetedLearningBooksFileErrors,
+      ThrowOnError
+    >({
+      url: "/targeted-learning/books/{bookID}/file",
+      ...options,
+      ...params,
+    })
+  }
+
+  /**
+   * Get a cited chunk
+   *
+   * Returns one chunk of a book (page, section, text) for the PDF viewer's jump + highlight.
+   */
+  public chunk<ThrowOnError extends boolean = false>(
+    parameters: {
+      bookID: string
+      chunkID: string
+      directory?: string
+      workspace?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "bookID" },
+            { in: "path", key: "chunkID" },
+            { in: "query", key: "directory" },
+            { in: "query", key: "workspace" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).get<
+      TargetedLearningBooksChunkResponses,
+      TargetedLearningBooksChunkErrors,
+      ThrowOnError
+    >({
+      url: "/targeted-learning/books/{bookID}/chunks/{chunkID}",
+      ...options,
+      ...params,
     })
   }
 

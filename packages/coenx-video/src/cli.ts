@@ -86,8 +86,9 @@ async function main() {
     const result = await renderStandardVideo(composition, {
       outputPath: output,
       projectRoot: path.dirname(inputPath),
+      allowOutsideRoot: true,
       profile,
-      renderer: (option(args, "--renderer") as "svg" | "native" | undefined) ?? "svg",
+      renderer: (option(args, "--renderer") as "svg" | "native" | undefined) ?? "native",
       onProgress: (progress) =>
         process.stderr.write("\r" + progress.percent + "% " + progress.frame + "/" + progress.totalFrames),
     })

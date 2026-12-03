@@ -567,6 +567,9 @@ export interface RenderOptions {
   projectRoot?: string
   profile?: Partial<RenderProfile>
   renderer?: "svg" | "native"
+  /** CLI escape hatch: allow outputs outside the composition root (the
+      server tool never sets this and keeps the instance-dir jail). */
+  allowOutsideRoot?: boolean
   signal?: AbortSignal
   quality?: number
   preset?: "ultrafast" | "fast" | "medium" | "slow"

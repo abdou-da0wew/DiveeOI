@@ -26,10 +26,15 @@ function profileFrom(input?: Partial<RenderProfile>): RenderProfile {
 }
 
 function resolveOutput(root: string, candidate: string) {
-  const resolvedRoot = path.resolve(root)
-  const resolved = path.resolve(resolvedRoot, candidate)
-  if (!resolved.startsWith(resolvedRoot + path.sep))
-    throw new Error("Video output path must stay inside the project root")
+  // Absolute paths are used as-is; relative paths resolve against the
+  // CALLER'S CWD, not the composition root — anchoring at the root produced
+  // nested …/examples/recovery-title/examples/… paths and made any
+  // out-of-tree CLI output impossible. The root stays meaningful for the
+  // server tool, which passes absolute paths inside the instance dir and
+  // keeps the jail via the explicit containment check below.
+  const resolved = path.isAbsolute(candidate)
+    ? path.resolve(candidate)
+    : path.resolve(process.cwd(), candidate)
   if (path.extname(resolved).toLowerCase() !== ".mp4")
     throw new Error("Standard video output must use the .mp4 extension")
   return resolved
@@ -146,7 +151,11 @@ export async function renderStandardVideo(
   const outputDir = path.dirname(outputPath)
   await mkdir(outputDir, { recursive: true })
   const realOutputDir = await realpath(outputDir)
-  if (realOutputDir !== projectRoot && !realOutputDir.startsWith(projectRoot + path.sep))
+  if (
+    !options.allowOutsideRoot &&
+    realOutputDir !== projectRoot &&
+    !realOutputDir.startsWith(projectRoot + path.sep)
+  )
     throw new Error("Video output directory resolves outside the project root")
   try {
     await access(outputPath)

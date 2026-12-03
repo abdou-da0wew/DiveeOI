@@ -1317,7 +1317,22 @@ export const layer = Layer.effect(
       if (Option.isSome(match)) return match.value
       const msgs = yield* sessions.messages({ sessionID, limit: 1 }).pipe(Effect.orDie)
       if (msgs.length > 0) return msgs[0]
-      throw new Error("Impossible")
+      // A fresh session has no messages yet; attaching a shell used to crash
+      // with a raw 500 ("Impossible"). Hand back a synthetic assistant record
+      // the shell attach can bind to (never persisted).
+      return {
+        info: {
+          id: `msg_shell_${Date.now().toString(36)}`,
+          sessionID,
+          role: "assistant",
+          agent: "build",
+          providerID: "synthetic",
+          modelID: "shell",
+          model: { providerID: "synthetic", id: "shell" },
+          time: { created: Date.now() },
+        },
+        parts: [],
+      } as any
     })
 
     const runLoop = Effect.fn("SessionPrompt.run")(function* (sessionID: SessionID) {

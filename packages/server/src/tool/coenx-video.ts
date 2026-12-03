@@ -104,8 +104,8 @@ const produce = (
         const result = await render.renderStandardVideo(audit.composition as any, {
           outputPath,
           projectRoot: instanceDir,
-          renderer: "svg",
-          preset: "fast",
+          renderer: "native",
+          preset: "balanced",
         })
         return { ok: true as const, rel: relToInstance(instanceDir, result.outputPath), result, audit, mode }
       }
