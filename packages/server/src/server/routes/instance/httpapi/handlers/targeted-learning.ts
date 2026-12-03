@@ -495,6 +495,13 @@ export const targetedLearningHandlers = HttpApiBuilder.group(
           text: c.text,
         }
         if (c.page != null) meta.page = c.page
+        else {
+          // The ingest only records the page inside the chunk id
+          // (…-s0-p33-c221); the `page` column stays NULL. Parse it so
+          // citation jumps land on the right page instead of page 1.
+          const m = /-p(\d+)-c\d+$/.exec(c.id)
+          if (m) meta.page = Number(m[1])
+        }
         if (c.section_id) meta.sectionId = c.section_id
         return meta
       })
