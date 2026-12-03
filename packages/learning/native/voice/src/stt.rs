@@ -32,7 +32,7 @@ fn script_score(lang: &str, text: &str, conf: f32) -> f32 {
     }
     let arabic = chars
         .iter()
-        .filter(|c| ('\u{0600}'..='\u{06FF}').contains(c))
+        .filter(|c| ('\u{0600}'..='\u{06FF}').contains(*c))
         .count() as f32;
     let ratio = arabic / chars.len() as f32;
     let fit = if lang == "ar" { ratio } else { 1.0 - ratio };
@@ -186,7 +186,7 @@ impl LocalStt {
                         let sb = script_score(b.0, &b.1 .0, b.1 .1);
                         sa.total_cmp(&sb)
                     })
-                    .map(|(l, (t, _))| (l.clone(), t.clone()));
+                    .map(|(l, _)| l.clone());
                 if let Some(winner) = winner {
                     if let Some((text, conf)) = self.pending_finals.remove(&winner) {
                         emit(json!({
