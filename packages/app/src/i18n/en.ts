@@ -849,7 +849,7 @@ export const dict = {
   "settings.voice.ttsSpeed.title": "Speech speed",
   "settings.voice.ttsSpeed.desc": "Playback speed for spoken responses and the Hear button.",
   "settings.voice.gpu.title": "GPU acceleration",
-  "settings.voice.gpu.desc": "Optional, per feature. Whisper speech-to-text runs on CUDA when a GPU is present and falls back to CPU automatically. Text-to-speech uses the GPU only when its onnxruntime build ships the CUDA provider; video encoding uses the GPU only when the installed ffmpeg has a hardware encoder (this machine: none). Embeddings stay on the optimized CPU pipeline.",
+  "settings.voice.gpu.desc": "Optional, per feature. Whisper runs on CUDA when a GPU is present and falls back to CPU automatically. TTS and video encoding use the GPU only when their runtimes ship CUDA support (ffmpeg here: none). Embeddings stay on CPU.",
   "settings.voice.sttEngine.title": "Speech recognition engine",
   "settings.voice.sttEngine.desc": "Whisper gives the most accurate finals (recommended). On-device vosk is the lightest. Cloud uses an OpenAI-compatible endpoint.",
   "settings.voice.gateway.title": "Voice gateway",
