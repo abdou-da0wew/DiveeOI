@@ -97,3 +97,5 @@ packages/voice/.venv/
 packages/voice/assets/cache/
 packages/learning/native/voice/models/
 packages/learning/native/voice/lib/
+renders/t17-test.mp4.partial.mp4
+renders/*.partial.mp4
