@@ -22,14 +22,14 @@ export const SettingsVoiceV2: Component = () => {
   const settings = useSettings()
 
   const langOptions: LangOption[] = [
-    { value: "auto", label: language.t("settings.voice.listening.title") + " — Auto (AR + EN)" },
+    { value: "auto", label: "Auto (AR + EN)" },
     { value: "en", label: "English" },
     { value: "ar", label: "العربية (Arabic)" },
   ]
   const engineOptions: EngineOption[] = [
-    { value: "whisper", label: "Whisper — accurate finals (recommended)" },
-    { value: "local", label: "On-device vosk — lightest" },
-    { value: "cloud", label: "Cloud API — OpenAI-compatible" },
+    { value: "whisper", label: "Accurate finals (recommended)" },
+    { value: "local", label: "On-device (lightest)" },
+    { value: "cloud", label: "Cloud (OpenAI-compatible)" },
   ]
   const speedOptions: SpeedOption[] = [
     { value: "0.8", label: "0.8× — slow" },
@@ -44,7 +44,7 @@ export const SettingsVoiceV2: Component = () => {
   )
 
   return (
-    <div>
+    <div class="settings-v2-tab-body">
       <h2 class="settings-v2-tab-title">{language.t("settings.tab.voice")}</h2>
 
       <h3 class="settings-v2-section-title">Listening</h3>
