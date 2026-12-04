@@ -90,13 +90,40 @@ class WhisperSTT:
         # Model resolution: a local path (VOICE_STT_WHISPER_PATH) or a size
         # tag resolved against the huggingface cache (pre-downloaded).
         path = os.environ.get("VOICE_STT_WHISPER_PATH") or self.model_name
-        self.model = WhisperModel(
-            path,
-            device=self.device or "cpu",
-            compute_type=self.compute or "int8",
-            cpu_threads=os.cpu_count() or 4,
-        )
-        send({"type": "loaded", "model": self.model_name, "load_s": round(time.time() - t0, 1)})
+        # GPU (optional, per-feature): device "auto" probes CUDA through
+        # ctranslate2; DIVEEOI_GPU=off forces CPU. Pascal-era GPUs reject fp16
+        # compute types, so int8 is the safe default either way. Any GPU load
+        # failure falls back to CPU transparently.
+        device = self.device or "auto"
+        compute = self.compute or "int8"
+        if os.environ.get("DIVEEOI_GPU", "auto").strip().lower() == "off":
+            device = "cpu"
+        if device == "auto":
+            try:
+                import ctranslate2
+                device = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
+            except Exception:
+                device = "cpu"
+        try:
+            self.model = WhisperModel(
+                path,
+                device=device,
+                compute_type=compute,
+                cpu_threads=os.cpu_count() or 4,
+            )
+        except Exception as error:
+            if device == "cpu":
+                raise
+            print(f"[whisper] GPU load failed ({str(error)[:120]}) — falling back to CPU", flush=True)
+            device = "cpu"
+            self.model = WhisperModel(
+                path,
+                device=device,
+                compute_type=compute,
+                cpu_threads=os.cpu_count() or 4,
+            )
+        self.device_used = device
+        send({"type": "loaded", "model": self.model_name, "load_s": round(time.time() - t0, 1), "device": device})
         send({"type": "ready", "model": self.model_name})
 
     def _transcribe(self, audio_bytes, forced_lang):

@@ -85,10 +85,15 @@
   cursor: default;
 }
 
-/* Selection tint follows the active theme (--selection-bg is defined
-   globally in index.css from the theme's own brand token). Text color is
-   intentionally NOT set here: the spans are transparent overlays and an
-   opaque selection color would paint ghost text over the canvas. */
+/* Selection tint: --selection-bg must exist — it was referenced but never
+   defined, so dragging over the rendered page painted NO highlight at all
+   (the selection quote bubble still appeared, making it look random).
+   Text color is intentionally NOT set here: the spans are transparent
+   overlays and an opaque selection color would paint ghost text. */
+:root {
+  --selection-bg: rgba(59, 130, 246, 0.35);
+}
+
 .textLayer ::selection {
   background: var(--selection-bg);
 }

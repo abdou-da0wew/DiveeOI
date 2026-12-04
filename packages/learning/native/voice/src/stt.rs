@@ -22,6 +22,23 @@ fn word_confidence(words: &[vosk::Word]) -> f32 {
     words.iter().map(|w| w.conf).sum::<f32>() / words.len() as f32
 }
 
+/// Confidence weighted by how well the text fits the model's script:
+/// Arabic models must produce Arabic characters, English models Latin ones.
+/// The 0.25 floor keeps an empty-script mismatch from dominating.
+fn script_score(lang: &str, text: &str, conf: f32) -> f32 {
+    let chars: Vec<char> = text.chars().filter(|c| !c.is_whitespace()).collect();
+    if chars.is_empty() {
+        return conf * 0.25;
+    }
+    let arabic = chars
+        .iter()
+        .filter(|c| ('\u{0600}'..='\u{06FF}').contains(*c))
+        .count() as f32;
+    let ratio = arabic / chars.len() as f32;
+    let fit = if lang == "ar" { ratio } else { 1.0 - ratio };
+    conf * (0.25 + 0.75 * fit)
+}
+
 fn complete_to_parts(res: &CompleteResult) -> Option<(String, f32)> {
     match res {
         CompleteResult::Single(single) => {
@@ -50,6 +67,9 @@ pub struct LocalStt {
     recs: HashMap<String, Recognizer>,
     auto: bool,
     pending_finals: HashMap<String, (String, f32)>,
+    /// Live partial per language + when it last updated (code-switch merge).
+    last_partials: HashMap<String, String>,
+    last_update: HashMap<String, Instant>,
 }
 
 impl LocalStt {
@@ -60,6 +80,8 @@ impl LocalStt {
             recs: HashMap::new(),
             auto: false,
             pending_finals: HashMap::new(),
+            last_partials: HashMap::new(),
+            last_update: HashMap::new(),
         }
     }
 
@@ -121,7 +143,8 @@ impl LocalStt {
                 Ok(_) => {
                     let partial = rec.partial_result().partial.trim().to_string();
                     if !partial.is_empty() {
-                        emit(json!({ "event": "stt.partial", "lang": l, "text": partial }));
+                        self.last_partials.insert(l.clone(), partial);
+                        self.last_update.insert(l.clone(), Instant::now());
                     }
                 }
                 Err(err) => {
@@ -129,23 +152,41 @@ impl LocalStt {
                 }
             }
         }
+        // Merged live partial: emit only the most recently updated language so
+        // code-switched speech (Arabic mid-English) shows one coherent line.
+        if let Some((active, _)) = self
+            .last_update
+            .iter()
+            .max_by_key(|(_, t)| *t)
+            .map(|(l, t)| (l.clone(), *t))
+        {
+            if let Some(text) = self.last_partials.get(&active) {
+                emit(json!({ "event": "stt.partial", "lang": active, "text": text }));
+            }
+        }
         Ok(())
     }
 
     fn emit_final(&mut self, lang: &str, text: String, conf: f32, emit: &mut dyn FnMut(Value)) {
+        self.last_partials.remove(lang);
+        self.last_update.remove(lang);
         if self.auto && self.paths.len() > 1 {
             self.pending_finals.insert(lang.to_string(), (text, conf));
             let loaded: Vec<String> = self.paths.keys().cloned().collect();
             let have_all = loaded.iter().all(|l| self.pending_finals.contains_key(l));
             if have_all {
-                let winner = loaded
+                // Script-match scoring: a final only wins if its text fits its
+                // model's script (garbled cross-script output loses to the
+                // recognizer that actually understood the utterance).
+                let winner = self
+                    .pending_finals
                     .iter()
                     .max_by(|a, b| {
-                        let ca = self.pending_finals.get(*a).map(|x| x.1).unwrap_or(-1.0);
-                        let cb = self.pending_finals.get(*b).map(|x| x.1).unwrap_or(-1.0);
-                        ca.total_cmp(&cb)
+                        let sa = script_score(a.0, &a.1 .0, a.1 .1);
+                        let sb = script_score(b.0, &b.1 .0, b.1 .1);
+                        sa.total_cmp(&sb)
                     })
-                    .cloned();
+                    .map(|(l, _)| l.clone());
                 if let Some(winner) = winner {
                     if let Some((text, conf)) = self.pending_finals.remove(&winner) {
                         emit(json!({
@@ -183,6 +224,8 @@ impl LocalStt {
     pub fn reset(&mut self) {
         self.recs.clear();
         self.pending_finals.clear();
+        self.last_partials.clear();
+        self.last_update.clear();
     }
 }
 

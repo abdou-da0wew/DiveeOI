@@ -10928,6 +10928,79 @@ export type TargetedLearningBooksImportResponses = {
 export type TargetedLearningBooksImportResponse =
   TargetedLearningBooksImportResponses[keyof TargetedLearningBooksImportResponses]
 
+export type TargetedLearningBooksFileData = {
+  body?: never
+  path: {
+    bookID: string
+  }
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/targeted-learning/books/{bookID}/file"
+}
+
+export type TargetedLearningBooksFileErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: BadRequest | InvalidRequestError
+}
+
+export type TargetedLearningBooksFileError = TargetedLearningBooksFileErrors[keyof TargetedLearningBooksFileErrors]
+
+export type TargetedLearningBooksFileResponses = {
+  /**
+   * The book's stored source file
+   */
+  200: {
+    filename: string
+    contentType: string
+    contentBase64: string
+  }
+}
+
+export type TargetedLearningBooksFileResponse =
+  TargetedLearningBooksFileResponses[keyof TargetedLearningBooksFileResponses]
+
+export type TargetedLearningBooksChunkData = {
+  body?: never
+  path: {
+    bookID: string
+    chunkID: string
+  }
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/targeted-learning/books/{bookID}/chunks/{chunkID}"
+}
+
+export type TargetedLearningBooksChunkErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: BadRequest | InvalidRequestError
+}
+
+export type TargetedLearningBooksChunkError = TargetedLearningBooksChunkErrors[keyof TargetedLearningBooksChunkErrors]
+
+export type TargetedLearningBooksChunkResponses = {
+  /**
+   * One chunk's metadata + text for citation jump/highlight
+   */
+  200: {
+    chunkId: string
+    bookId: string
+    page?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    sectionId?: string
+    text: string
+  }
+}
+
+export type TargetedLearningBooksChunkResponse =
+  TargetedLearningBooksChunkResponses[keyof TargetedLearningBooksChunkResponses]
+
 export type TargetedLearningBooksDeleteData = {
   body?: never
   path: {

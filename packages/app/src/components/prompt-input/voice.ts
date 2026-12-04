@@ -1,4 +1,4 @@
-import { createEffect, on, onCleanup } from "solid-js"
+import { createEffect, on, onCleanup, createSignal} from "solid-js"
 import { createStore } from "solid-js/store"
 import { authFetch } from "@/utils/auth-client"
 
@@ -23,6 +23,8 @@ export interface VoiceClientOptions {
   sessionID: () => string | undefined
   sttEngine: () => "local" | "cloud" | "whisper"
   sttLang: () => "auto" | "en" | "ar"
+  /** GPU acceleration preference (whisper STT device selection). */
+  gpu?: () => boolean
   /** Draft mode: gateway keeps the HUD listening; the pill holds the draft for review. */
   draftMode?: () => boolean
   /** Recognized transcript ready for the prompt input (already auto-corrected). */
@@ -206,8 +208,13 @@ export function createVoiceClient(options: VoiceClientOptions) {
         break
       case "tts-interrupted":
         stopAllPlayback()
+        resolveSpeakers()
+        break
+      case "tts-done":
+        resolveSpeakers()
         break
       case "tts-cancelled":
+        resolveSpeakers()
         break
       default:
         break
@@ -233,7 +240,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         sessionID: options.sessionID() ?? "",
-        lang: options.sttLang() === "ar" ? "ar" : "en",
+        lang: options.sttLang(),
         on: true,
       }),
     })
@@ -263,6 +270,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
         sttLang: options.sttLang(),
         autoCorrect: true,
         draftMode: options.draftMode?.(),
+        gpu: options.gpu?.() ?? true,
       })
       send({
         type: "session-listen",
@@ -400,7 +408,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ sessionID, lang, on: true }),
         }).catch(() => {})
-        send({ type: "session-listen", sessionId: sessionID, lang })
+        send({ type: "session-listen", sessionId: sessionID, lang: options.sttLang() })
       },
       { defer: true },
     ),
@@ -410,13 +418,42 @@ export function createVoiceClient(options: VoiceClientOptions) {
     void disable()
   })
 
+  // --- speak (TTS) --------------------------------------------------------
+  // Drives the gateway's speak-request handler (supertonic-3 chunked synth).
+  // done resolves on the next tts-done / tts-interrupted / tts-cancelled.
+  const speakResolvers: Array<() => void> = []
+  function resolveSpeakers() {
+    while (speakResolvers.length) speakResolvers.shift()?.()
+  }
+  function speak(text: string, lang?: "en" | "ar"): { stop: () => void; done: Promise<void> } {
+    let resolve!: () => void
+    const done = new Promise<void>((r) => (resolve = r))
+    speakResolvers.push(resolve)
+    send({ type: "speak-request", text, lang })
+    return {
+      stop: () => {
+        send({ type: "speak-cancel" })
+        resolveSpeakers()
+      },
+      done,
+    }
+  }
+
   return {
     store,
     toggle,
     bargeIn,
     injectTranscript,
+    speak,
     /** Raw WS access is intentionally narrow: everything goes through send(). */
   }
 }
+
+// Active voice client for this app instance. The prompt input registers the
+// client it creates; the session voice-speak bridge (auto-speak + the
+// timeline "Hear" action) consumes it without owning a second connection.
+const [activeVoiceClient, setActiveVoiceClientSignal] = createSignal<VoiceClient | null>(null)
+export const setActiveVoiceClient = (client: VoiceClient | null) => setActiveVoiceClientSignal(client)
+export const getActiveVoiceClient = () => activeVoiceClient()
 
 export type VoiceClient = ReturnType<typeof createVoiceClient>

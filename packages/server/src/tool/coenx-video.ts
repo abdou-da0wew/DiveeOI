@@ -12,7 +12,8 @@
 // validate tool reports unknown families and the recommended fallbacks.
 
 import { Effect, Schema } from "effect"
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, statSync, writeFileSync, promises as fs } from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { InstanceState } from "@/effect/instance-state"
 import * as Tool from "./tool"
@@ -74,6 +75,32 @@ const runCmd = (cmd: string, args: string[], timeoutMs = 120_000) =>
 
 const RENDER_DIR = "renders"
 
+/** Last-resort output root when the instance directory is not a real,
+    writable location (compiled-binary contexts report /$bunfs/root). */
+const FALLBACK_RENDER_ROOT = () => path.join(os.homedir(), ".local", "share", "diveeoi", "renders")
+
+/** The compiled binary reports $bunfs paths for some tool contexts (no
+    InstanceRef -> InstanceState.context falls back to process.cwd(), which
+    lives inside the virtual bunfs). mkdir "renders" there is impossible and
+    produced "renders path doesn't exist in the virtual bunfs" errors. This
+    guarantees a real, absolute, existing root before any render/pack. */
+const resolveRealOutputRoot = async (instanceDir: string) => {
+  let root = path.isAbsolute(instanceDir) ? instanceDir : path.resolve(instanceDir)
+  if (root.startsWith("/$bunfs") || root === "/") root = FALLBACK_RENDER_ROOT()
+  try {
+    await fs.access(root)
+  } catch {
+    try {
+      await fs.mkdir(root, { recursive: true })
+    } catch {
+      root = FALLBACK_RENDER_ROOT()
+    }
+  }
+  const outDir = path.join(root, RENDER_DIR)
+  await fs.mkdir(outDir, { recursive: true })
+  return root
+}
+
 /** Compile, then render or pack. Never rejects — returns a discriminated result. */
 const produce = (
   params: { cml: string; css?: string; js?: string; filename?: string },
@@ -95,17 +122,17 @@ const produce = (
       .replace(/[^a-zA-Z0-9._-]+/g, "-")
       .replace(/^[-.]+/, "")
       .slice(0, 80)
-    const outDir = path.join(instanceDir, RENDER_DIR)
-    mkdirSync(outDir, { recursive: true })
+    const realRoot = await resolveRealOutputRoot(instanceDir)
+    const outDir = path.join(realRoot, RENDER_DIR)
     try {
       if (mode === "mp4") {
         const render = await import("@diveeoi/coenx-video/export")
         const outputPath = path.join(outDir, `${safeName}.mp4`)
         const result = await render.renderStandardVideo(audit.composition as any, {
           outputPath,
-          projectRoot: instanceDir,
-          renderer: "svg",
-          preset: "fast",
+          projectRoot: realRoot,
+          renderer: "native",
+          preset: "balanced",
         })
         return { ok: true as const, rel: relToInstance(instanceDir, result.outputPath), result, audit, mode }
       }
@@ -114,7 +141,7 @@ const produce = (
       const packed = await (container as any).packCoenx({
         composition: audit.composition,
         outputPath,
-        projectRoot: instanceDir,
+        projectRoot: realRoot,
         renderer: "canvas",
       })
       return { ok: true as const, rel: relToInstance(instanceDir, packed.outputPath), result: packed, audit, mode }
@@ -238,6 +265,11 @@ export const ParametersExport = Schema.Struct({
   css: Schema.optional(Schema.String),
   js: Schema.optional(Schema.String),
   filename: Schema.optional(Schema.String.annotate({ description: "Output base name (no extension); defaults coenx-video" })),
+  format: Schema.optional(
+    Schema.String.annotate({
+      description: 'Output format: "coenx4" (interactive container, default) or "mp4" (plain video file).',
+    }),
+  ),
 })
 
 export const CoenxVideoExportTool = Tool.define(
@@ -245,12 +277,12 @@ export const CoenxVideoExportTool = Tool.define(
   Effect.gen(function* () {
     return {
       description:
-        "Render a Coenx CML project to MP4 in the session directory (renders/<name>.mp4). Validates first; rejects unbundled fonts. The UI auto-opens a video preview tab on completion.",
+        "Pack a Coenx CML project into a self-contained interactive .coenx4 video in the session directory (renders/<name>.coenx4) — the UI auto-opens it in the CoenX side tab on completion. Pass format:\"mp4\" for a plain video file. Validates first; rejects unbundled fonts.",
       parameters: ParametersExport,
       execute: (params: Schema.Schema.Type<typeof ParametersExport>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
         Effect.gen(function* () {
           const instance = yield* InstanceState.context
-          const produced = yield* produce(params, instance.directory, "mp4")
+          const produced = yield* produce(params, instance.directory, (params as { format?: string }).format === "mp4" ? "mp4" : "coenx4")
           if (!produced.ok) {
             return {
               title: "Render failed",

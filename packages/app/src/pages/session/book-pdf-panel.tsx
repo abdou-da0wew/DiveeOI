@@ -246,7 +246,7 @@ export function BookPdfPanel(props: {
   // --- render the current page + highlight ---------------------------------
   createEffect(
     on(
-      () => [doc(), page(), chunk(), props.highlightText] as const,
+      () => [doc(), page(), chunk(), props.highlightText, renderEpoch()] as const,
       async ([pdf, pageNo, meta, highlightText]) => {
         if (!pdf || !canvasRef) return
         const token = ++renderToken
@@ -428,11 +428,11 @@ export function BookPdfPanel(props: {
                   rect.style.width = `${Math.max(span.item.width * scale, 4) / dpr}px`
                   rect.style.height = `${Math.max(fontHeight, 8) / dpr}px`
                   rect.className = "pdf-cite-rect"
-                  // Dynamic color: a stable blue->cyan hue per cited chunk so
-                  // different citations are distinguishable at a glance;
+                  // Dynamic color: a stable full-spectrum hue per cited chunk so
+                  // different citations are clearly distinguishable at a glance;
                   // page-only citations keep the blue var.
                   rect.style.background = meta?.chunkId
-                    ? `hsla(${200 + (chunkHue(meta.chunkId) % 45)}, 92%, 55%, 0.36)`
+                    ? `hsla(${10 + (chunkHue(meta.chunkId) % 320)}, 82%, 56%, 0.34)`
                     : "var(--pdf-cite-highlight)"
                   rect.style.borderRadius = "2px"
                   rect.style.pointerEvents = "none"
@@ -447,6 +447,17 @@ export function BookPdfPanel(props: {
       },
     ),
   )
+
+  // Highlights are absolutely positioned against the rendered page: a panel
+  // resize re-renders the page, so the epoch bump keeps overlays in sync.
+  const [renderEpoch, setRenderEpoch] = createSignal(0)
+  onMount(() => {
+    const target = overlayRef?.parentElement
+    if (!target || typeof ResizeObserver === "undefined") return
+    const ro = new ResizeObserver(() => setRenderEpoch((epoch) => epoch + 1))
+    ro.observe(target)
+    onCleanup(() => ro.disconnect())
+  })
 
   const shortId = () => {
     const id = props.chunkId ?? ""

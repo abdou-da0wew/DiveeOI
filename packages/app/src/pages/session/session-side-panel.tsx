@@ -38,6 +38,7 @@ import { useSessionLayout } from "@/pages/session/session-layout"
 import { openBookTab, type OpenBookCitationDetail } from "@/pages/session/book-tabs"
 import { ExamSidePanelBridge, ExamTabContents, ExamTabOverlay, ExamTabTriggers } from "@/pages/session/exam-side-tabs"
 import { VideoSidePanelBridge } from "@/pages/session/video-side-tabs"
+import { VoiceSpeakBridge } from "@/pages/session/voice-speak-bridge"
 
 type RenderDiff = (SnapshotFileDiff & { file: string }) | VcsFileDiff
 
@@ -278,6 +279,7 @@ export function SessionSidePanel(props: {
       >
         <ExamSidePanelBridge />
         <VideoSidePanelBridge />
+        <VoiceSpeakBridge />
         <Show when={open()}>
           <div
             class="size-full flex"
