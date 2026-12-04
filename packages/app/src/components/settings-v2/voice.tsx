@@ -105,6 +105,16 @@ export const SettingsVoiceV2: Component = () => {
         </SettingsRowV2>
       </SettingsListV2>
 
+      <h3 class="settings-v2-section-title">Performance</h3>
+      <SettingsListV2>
+        <SettingsRowV2
+          title={language.t("settings.voice.gpu.title")}
+          description={language.t("settings.voice.gpu.desc")}
+        >
+          <Switch checked={settings.voice.gpu()} onChange={(v) => settings.voice.setGpu(v)} />
+        </SettingsRowV2>
+      </SettingsListV2>
+
       <h3 class="settings-v2-section-title">Advanced</h3>
       <SettingsListV2>
         <SettingsRowV2

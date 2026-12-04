@@ -67,7 +67,10 @@ export const ptyHandlers = HttpApiBuilder.group(InstanceHttpApi, "pty", (handler
     })
 
     const create = Effect.fn("PtyHttpApi.create")(function* (ctx: { payload: typeof Pty.CreateInput.Type }) {
-      const cwd = ctx.payload.cwd || (yield* InstanceState.context).directory
+      // Empty-session guard: no instance context yet → fall back to the
+      // process working directory instead of failing the request with a 500.
+      const resolvedCtx = yield* InstanceState.context.pipe(Effect.either)
+      const cwd = ctx.payload.cwd || (resolvedCtx._tag === "Right" ? resolvedCtx.right.directory : process.cwd())
       const shell = yield* plugin.trigger("shell.env", { cwd }, { env: {} as Record<string, string> })
       return yield* pty(
         Pty.Service.use((service) =>

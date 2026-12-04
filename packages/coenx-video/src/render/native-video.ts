@@ -41,6 +41,25 @@ function profileFrom(input?: Partial<RenderProfile>): RenderProfile {
   return { ...base, ...input, name: input?.name ?? base.name }
 }
 
+// Hardware encoder probe (cached per process): h264_nvenc when the ffmpeg
+// build + GPU support it and DIVEEOI_GPU hasn't disabled acceleration.
+// Falls back to software libx264 everywhere else — never errors the render.
+let hwEncoderProbe: "nvenc" | "none" | null = null
+async function probeHwEncoder(): Promise<"nvenc" | "none"> {
+  if (hwEncoderProbe) return hwEncoderProbe
+  if (process.env.DIVEEOI_GPU === "off") {
+    hwEncoderProbe = "none"
+    return hwEncoderProbe
+  }
+  try {
+    const { stdout } = await runBuffer(FFMPEG, ["-hide_banner", "-encoders"])
+    hwEncoderProbe = /h264_nvenc/.test(stdout.toString()) ? "nvenc" : "none"
+  } catch {
+    hwEncoderProbe = "none"
+  }
+  return hwEncoderProbe
+}
+
 function outputInside(root: string, output: string) {
   const resolved = path.resolve(root, output)
   if (!resolved.startsWith(root + path.sep)) throw new Error("Video output must stay inside the project root")
@@ -111,6 +130,7 @@ export async function renderNativeVideo(composition: VideoComposition, options: 
   }
   active = true
   const framePath = path.join(tempRoot, "frame.png")
+  const encoder = await probeHwEncoder()
   const args = [
     "-hide_banner",
     "-loglevel",
@@ -138,10 +158,10 @@ export async function renderNativeVideo(composition: VideoComposition, options: 
     "-fps_mode",
     "cfr",
     "-c:v",
-    "libx264",
+    encoder === "nvenc" ? "h264_nvenc" : "libx264",
     "-preset",
     options.preset ?? "fast",
-    "-crf",
+    encoder === "nvenc" ? "-cq" : "-crf",
     String(options.quality ?? 21),
     "-pix_fmt",
     "yuv420p",

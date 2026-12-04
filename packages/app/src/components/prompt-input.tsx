@@ -1324,6 +1324,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
     sttEngine: () => settings.voice.sttEngine(),
     sttLang: () => settings.voice.sttLang(),
     draftMode: () => true,
+    gpu: () => settings.voice.gpu(),
     onFinal: (text) => {
       // Draft only: the transcript NEVER submits itself. It lands in the
       // prompt input for the user to review, edit and send manually.

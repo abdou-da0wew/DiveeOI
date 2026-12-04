@@ -129,6 +129,7 @@ const config = {
   speed: 1.05,
   autoCorrect: true,
   draftMode: false,
+  gpu: true,
 };
 let stt: JsonLineWorker | null = null;
 let wh: JsonLineWorker | null = null;
@@ -214,7 +215,7 @@ function ensureStt() {
 function ensureWhisperStt() {
   if (wh) return;
   wh = spawnJsonLineWorker(`${PKG}/python/stt_whisper_worker.py`, onWhisperMessage);
-  wh.send({ type: "config", model: WHISPER_MODEL, partials: false });
+  wh.send({ type: "config", model: WHISPER_MODEL, partials: false, device: config.gpu === false ? "cpu" : "auto" });
   // Hybrid: vosk streams cheap live partials while whisper owns accurate
   // finals - whisper partial decodes are too slow on this CPU to keep up.
   ensureStt();
@@ -231,7 +232,7 @@ function onWhisperMessage(m: Record<string, any>) {
     acceptTranscript(String(m.text ?? ""), (m.lang ?? "en") as "en" | "ar", m.confidence, "whisper");
     return;
   }
-  if (m.type === "loaded") log("whisper model loaded:", m.model ?? m.lang, `in ${m.load_s}s`);
+  if (m.type === "loaded") log("whisper model loaded:", m.model ?? m.lang, `in ${m.load_s}s on ${m.device ?? "cpu"}`);
   if (m.type === "error") log("STT-ERROR(whisper)", m.message);
 }
 
@@ -624,6 +625,7 @@ Bun.serve({
           if (m.speed) config.speed = Number(m.speed);
           if (typeof m.autoCorrect === "boolean") config.autoCorrect = m.autoCorrect;
           if (typeof m.draftMode === "boolean") config.draftMode = m.draftMode;
+          if (typeof m.gpu === "boolean") config.gpu = m.gpu;
           stt?.send({ type: "reset" });
           wh?.send({ type: "reset" });
           if (engineChanged && config.sttEngine === "cloud") {

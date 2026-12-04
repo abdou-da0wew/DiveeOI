@@ -790,7 +790,9 @@ export const ShellTool = Tool.define(
           parameters: prompt.parameters,
           execute: (params: Parameters, ctx: Tool.Context) =>
             Effect.gen(function* () {
-              const instanceCtx = yield* InstanceState.context
+              // Empty-session guard: no instance context yet → fall back to process.cwd().
+              const resolvedCtxShell = yield* InstanceState.context.pipe(Effect.either)
+              const instanceCtx = resolvedCtxShell._tag === 'Right' ? resolvedCtxShell.right : { directory: process.cwd() }
               const executionContext =
                 params.ctx_local === true && instanceCtx.remote
                   ? {

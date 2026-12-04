@@ -31,6 +31,8 @@ export interface VoiceSettings {
   ttsSpeed: number
   /** Show live recognized speech directly in the prompt input as it is heard. */
   liveDraft: boolean
+  /** Use GPU acceleration where a feature supports it (whisper STT on CUDA; automatic CPU fallback). */
+  gpu: boolean
   /** Domain auto-correction of recognized text (never silent, chip shown). */
   autoCorrect: boolean
 }
@@ -167,6 +169,7 @@ const defaultSettings: Settings = {
     ttsVoice: "M1",
     ttsSpeed: 1.05,
     liveDraft: true,
+    gpu: true,
     autoCorrect: true,
   },
 }
@@ -395,6 +398,10 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         liveDraft: withFallback(() => store.voice?.liveDraft, defaultSettings.voice.liveDraft),
         setLiveDraft(value: boolean) {
           setStore("voice", "liveDraft", value)
+        },
+        gpu: withFallback(() => store.voice?.gpu, defaultSettings.voice.gpu),
+        setGpu(value: boolean) {
+          setStore("voice", "gpu", value)
         },
         autoCorrect: withFallback(() => store.voice?.autoCorrect, defaultSettings.voice.autoCorrect),
         setAutoCorrect(value: boolean) {

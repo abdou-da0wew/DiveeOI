@@ -23,6 +23,8 @@ export interface VoiceClientOptions {
   sessionID: () => string | undefined
   sttEngine: () => "local" | "cloud" | "whisper"
   sttLang: () => "auto" | "en" | "ar"
+  /** GPU acceleration preference (whisper STT device selection). */
+  gpu?: () => boolean
   /** Draft mode: gateway keeps the HUD listening; the pill holds the draft for review. */
   draftMode?: () => boolean
   /** Recognized transcript ready for the prompt input (already auto-corrected). */
@@ -268,6 +270,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
         sttLang: options.sttLang(),
         autoCorrect: true,
         draftMode: options.draftMode?.(),
+        gpu: options.gpu?.() ?? true,
       })
       send({
         type: "session-listen",
