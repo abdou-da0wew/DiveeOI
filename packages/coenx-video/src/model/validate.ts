@@ -27,7 +27,7 @@ export const RENDER_PROFILES: Record<RenderProfile["name"], RenderProfile> = {
     maxNodes: 3_000,
     maxRasterChunkBytes: 64 * 1024 * 1024,
     maxConcurrentRenders: 1,
-    ffmpegThreads: 2,
+    ffmpegThreads: 4,
   },
   quality: {
     name: "quality",

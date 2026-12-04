@@ -20,6 +20,17 @@ const FFMPEG = process.env.COENX_VIDEO_FFMPEG ?? "ffmpeg"
 const FFPROBE = process.env.COENX_VIDEO_FFPROBE ?? "ffprobe"
 let activeRenders = 0
 
+// Profile name -> real x264 preset + CRF (see native-video.ts rationale).
+const X264_PRESETS: Record<string, string> = { low: "veryfast", balanced: "faster", quality: "medium" }
+function x264Preset(preset: string | undefined): string {
+  if (!preset) return "fast"
+  return X264_PRESETS[preset] ?? preset
+}
+const PROFILE_CRF: Record<string, number> = { low: 24, balanced: 21, quality: 18 }
+function x264Crf(preset: string | undefined, quality: number | undefined): number {
+  return quality ?? PROFILE_CRF[preset ?? ""] ?? 21
+}
+
 function profileFrom(input?: Partial<RenderProfile>): RenderProfile {
   const base = RENDER_PROFILES[input?.name ?? "balanced"]
   return { ...base, ...input, name: input?.name ?? base.name }
@@ -215,9 +226,9 @@ export async function renderStandardVideo(
     "-c:v",
     "libx264",
     "-preset",
-    options.preset ?? "fast",
+    x264Preset(options.preset),
     "-crf",
-    String(options.quality ?? 21),
+    String(x264Crf(options.preset, options.quality)),
     "-pix_fmt",
     "yuv420p",
     "-threads",

@@ -179,7 +179,7 @@ export const CoenxVideoCapabilitiesTool = Tool.define(
   Effect.gen(function* () {
     return {
       description:
-        "Coenx Video capability matrix + environment probe (renderers, nodes, fonts, ffmpeg). Check BEFORE authoring a composition.",
+        "Coenx Video capability matrix + environment probe (renderers, nodes, fonts, ffmpeg). Call BEFORE authoring. Workflow: (1) this probe, (2) author CML (topics composition-model/cml/effects/gradients/recipes via coenx_video_reference), (3) coenx_video_validate, (4) preview 2-4 key frames, (5) coenx_video_export with renderer native. The \"recipes\" reference topic has ready motion-graphics formulas: kinetic typography, animated charts, lower thirds, logo stings, explainers — with per-style palettes and timing.",
       parameters: ParametersCapabilities,
       execute: (_params: Schema.Schema.Type<typeof ParametersCapabilities>, _ctx: Tool.Context) =>
         Effect.gen(function* () {
@@ -222,7 +222,7 @@ export const CoenxVideoValidateTool = Tool.define(
   Effect.gen(function* () {
     return {
       description:
-        "Compile + validate a Coenx CML project (markup/css/js) WITHOUT rendering. Reports composition summary, validation issues and font-fallback audit (unknown families -> recommended bundled fallback).",
+        "Compile + validate a Coenx CML project (markup/css/js) WITHOUT rendering. Reports composition summary, validation issues and font-fallback audit (unknown families -> recommended bundled fallback). Iterate here until zero issues, then coenx_video_preview 2-4 key frames to judge the visuals BEFORE spending a render. Never export an unvalidated composition.",
       parameters: ParametersValidate,
       execute: (params: Schema.Schema.Type<typeof ParametersValidate>, _ctx: Tool.Context) =>
         Effect.gen(function* () {
@@ -277,7 +277,7 @@ export const CoenxVideoExportTool = Tool.define(
   Effect.gen(function* () {
     return {
       description:
-        "Pack a Coenx CML project into a self-contained interactive .coenx4 video in the session directory (renders/<name>.coenx4) — the UI auto-opens it in the CoenX side tab on completion. Pass format:\"mp4\" for a plain video file. Validates first; rejects unbundled fonts.",
+        "Render a Coenx CML project with coenx_video_export: format \"coenx4\" (interactive container, default, auto-opens in the CoenX side tab) or \"mp4\" (plain video). Validates first; rejects unbundled fonts. Profiles: low 720p24 fast drafts, balanced 1080p30 default, quality 2160p60 finals. MP4 uses the native Cairo renderer for the best graphics; encodes map profiles to real x264 presets (balanced→faster, quality→medium), so a balanced 5-10s scene renders in well under a minute. Keep finished pieces ≤30s at balanced; draft at low. Motion-graphics formulas per style (kinetic typography, charts, lower thirds, stings, explainers): coenx_video_reference topic \"recipes\".",
       parameters: ParametersExport,
       execute: (params: Schema.Schema.Type<typeof ParametersExport>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
         Effect.gen(function* () {
@@ -319,8 +319,8 @@ const packExecute = (kind: "coenx_video_pack" | "coenx_video_lesson") =>
     return {
       description:
         kind === "coenx_video_lesson"
-          ? "Pack a Coenx CML lesson into a self-contained .coenx4 container (embedded media + fonts + player) in renders/<name>.coenx4. Plays in the app CoenX Player tab."
-          : "Pack a Coenx CML project into a self-contained .coenx4 container (embedded media + fonts + standalone player) in renders/<name>.coenx4.",
+          ? "Pack a Coenx CML lesson into a self-contained .coenx4 container (embedded media + fonts + player) in renders/<name>.coenx4. Plays in the app CoenX Player tab. Declare interactions (click/timer triggers, set/goto/show/hide actions) so the lesson is playable, and validate before packing."
+          : "Pack a Coenx CML project into a self-contained .coenx4 container (embedded media + fonts + standalone player) in renders/<name>.coenx4. Declare interactions (click/timer triggers, set/goto/show/hide actions) and validate before packing; interactive backends support buttons, inputs, selects and bound state.",
       parameters: ParametersPack,
       execute: (params: Schema.Schema.Type<typeof ParametersPack>, _ctx: Tool.Context): Effect.Effect<Tool.ExecuteResult> =>
         Effect.gen(function* () {

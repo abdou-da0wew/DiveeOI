@@ -60,6 +60,22 @@ async function probeHwEncoder(): Promise<"nvenc" | "none"> {
   return hwEncoderProbe
 }
 
+// Profile name -> real x264 preset. ffmpeg silently maps unknown preset
+// names to "medium", so profile names passed through unchanged (e.g.
+// "balanced") encoded slower than intended. low favors encode speed,
+// quality favors compression efficiency.
+const X264_PRESETS: Record<string, string> = { low: "veryfast", balanced: "faster", quality: "medium" }
+function x264Preset(preset: string | undefined): string {
+  if (!preset) return "fast"
+  return X264_PRESETS[preset] ?? preset
+}
+// Per-profile CRF: drafts are allowed to be visibly lighter, finals stay
+// transparent. An explicit options.quality override always wins.
+const PROFILE_CRF: Record<string, number> = { low: 24, balanced: 21, quality: 18 }
+function x264Crf(preset: string | undefined, quality: number | undefined): number {
+  return quality ?? PROFILE_CRF[preset ?? ""] ?? 21
+}
+
 function outputInside(root: string, output: string) {
   const resolved = path.resolve(root, output)
   if (!resolved.startsWith(root + path.sep)) throw new Error("Video output must stay inside the project root")
@@ -160,9 +176,9 @@ export async function renderNativeVideo(composition: VideoComposition, options: 
     "-c:v",
     encoder === "nvenc" ? "h264_nvenc" : "libx264",
     "-preset",
-    options.preset ?? "fast",
+    x264Preset(options.preset),
     encoder === "nvenc" ? "-cq" : "-crf",
-    String(options.quality ?? 21),
+    String(x264Crf(options.preset, options.quality)),
     "-pix_fmt",
     "yuv420p",
     "-threads",

@@ -4,7 +4,7 @@
  * state only; the capability matrix remains the machine-readable source of
  * truth for what is supported per backend.
  */
-export const REFERENCE_TOPICS = ["overview", "composition-model", "cml", "masks", "effects", "gradients", "rendering-backends", "tools", "validation"] as const
+export const REFERENCE_TOPICS = ["overview", "composition-model", "cml", "masks", "effects", "gradients", "recipes", "rendering-backends", "tools", "validation"] as const
 export type ReferenceTopic = (typeof REFERENCE_TOPICS)[number]
 
 const SECTIONS: Record<ReferenceTopic, string> = {
@@ -66,6 +66,33 @@ CML is a restricted declarative markup compiled to the shared composition model;
 - interactive-canvas / interactive-svg: browser playback with the interaction engine, DOM controls and audio; export as an interactive project.
 - Backend rules: choose from the capability matrix (coenx_video_capabilities); never silently drop a feature; the output manifest records the backend used. One render at a time per process; renders are cancellable and frame-addressable.
 - GPU 3D is planned, not available; current 3D is CPU software projection with deterministic physics.`,
+  recipes: `# Motion-graphics recipes (proven formulas)
+
+Timing rules (30 fps balanced): entrances 12-20 frames easing ease-out; stagger 2-4 frames per element; exits 8-12 frames ease-in; hold beats 12-18 frames; scenes 3-6 s; total piece <= 30 s (split longer stories into scenes with transitions).
+
+Kinetic typography: headline word-by-word reveal — per-word <text> nodes, opacity 0->1 + y +24->0, staggered 3 frames, ease-out; emphasis words scale 1.0->1.08 with a brightness/hue-rotate filter accent; large bundled font, font-weight 700, tight line-height; background stays calm (solid or single gradient) so type carries the energy.
+
+Animated charts: bars = <rect> growing height from 0 with staggered ease-out and value labels fading in after the bar lands; use morph:<target> only for numeric state in interactive pieces; lines = <line points> animating x2/y2 keyframes; dots = <ellipse> scale pop; axis ticks as thin rects; label everything — numbers beat decoration.
+
+Lower thirds: accent bar <rect> height 0->full (6 frames ease-out), panel <rect> slides x -320->0 (10 frames), name/title <text> fade-up staggered 2 frames, exit reverse order (8 frames).
+
+Logo sting: <ellipse> scale 0->1.12->1.0 (two keyframes, overshoot), radial gradient glow behind, drop-shadow(0 0 14 <brand>) for bloom, mask wipe to reveal wordmark, 2-3 s total.
+
+Neon tech style: bg #0B0F1A; neon strokes #22D3EE / #A78BFA / #F472B6; glow via drop-shadow(0 0 12 color) (one filter function per node keeps chains fast); thin grid lines (opacity 0.15) with slow drift; mono font; scanline sweep = thin bright rect animating y across the frame.
+
+Corporate style: light bg #F8FAFC; navy #0F172A + one accent (#2563EB or #7C3AED); flat rects with drop-shadow(0 4 8 rgba(15,23,42,0.18)); crisp sans; slow elegant easings; generous margins; data-first layouts.
+
+Editorial style: huge headline (bundled display family), high-contrast monochrome + single accent; split reveals via clip/mask animation (panel wipes), generous whitespace, quotes as pull-outs with big quotation marks.
+
+Playful style: saturated fills (#F59E0B, #10B981, #EC4899), rounded rects (border-radius 16+), bounce easing = 3 keyframes overshoot (0 -> 1.15 -> 0.95 -> 1), confetti via reusable <path> defs scattered with rotation animations.
+
+Explainer: use mesh3d + camera3d for product/podium shots and physics3d for cause-effect demos; keep 3D scenes <= 8 s; pair every 3D beat with a text takeaway.
+
+Audio: music startFrame 0 fadeIn 12; voiceover aligned to scene starts; sfx accents on reveals (short durationFrames 6-10); volume <= 1.2.
+
+Performance rules: practical budget <= 200 nodes/scene; filter chains <= 2-3 functions for most nodes (hard cap 4); avoid full-screen blur at 1080p+ (slowest op); prefer native-cairo renderer; one render at a time; draft at low profile, final at balanced/quality.
+
+Pitfalls: fonts must be bundled families (capabilities probe lists them); conic gradients unsupported; 3D is CPU-projected (plan short); always validate -> preview -> export; never author from memory of other video tools — the composition model here is deterministic.`,
   tools: `# Canonical AI tools
 
 - coenx_video_capabilities: no input; machine-readable capability matrix (renderers, features, authoring gaps, 3D truth). Call before choosing backends or features.
