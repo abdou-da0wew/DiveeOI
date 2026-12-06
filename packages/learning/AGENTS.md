@@ -34,3 +34,13 @@ cargo clippy --offline -- -D warnings
 After changing `native/retrieval`, also run the end-to-end proof: `bun scripts/verify-native-retrieval.ts` — it builds a books.db with the production schema, queries the real binary (BM25 + dense + RRF), and prints `NATIVE-RETRIEVAL-OK` with the expected top chunk. The binary was last built + verified 2026-11-27 (Rust 1.100.0, 4.0 MB, links system SQLite; one-shot + `--serve` both exercised).
 
 For Python changes, use the local training requirements and run `python -m py_compile` on changed scripts plus the relevant CPU smoke/dataset checks. Do not claim the student is production-ready from toy smoke tests; promotion is driven by held-out retrieval evaluation and the generated manifest.
+
+## Current audit guardrails — 2026-12-04
+
+- Enforce the active session's attached-book allow-list in every handler for book_search, book_read_section, book_outline, and book_find_term; neither prompt instructions nor caller-supplied IDs are authorization.
+- Audit book_search query encoding against retrieval.queryEncoder and retrieval.engine; it currently uses the teacher embedding path directly.
+- Grounding errors must fail closed or report an explicit unverifiable state. Never turn a verifier or database exception into verified=true; pass the actual quote spans if quote matching is claimed.
+- grounding.verify currently defaults to flag; do not describe automatic retry as the default behavior.
+- No local labelled quality corpus/Recall@k/MRR/nDCG result was verified in the 2026-12-04 audit. Keep tests, promotion thresholds, and achieved model quality as separate claims.
+
+See ../../docs/research/FEATURE_STATUS_2026-12-04.md before changing these contracts.

@@ -55,19 +55,26 @@ fn dylib_candidates() -> Vec<PathBuf> {
     ] {
         out.push(PathBuf::from(dir).join("libonnxruntime.so"));
     }
-    // pip installs (user venvs) — scan the common capi layouts, with and
-    // without the site-packages component
-    for base in ["/usr/lib/python3/dist-packages", "/usr/local/lib/python3.12", "/home/z/.venv/lib/python3.12"] {
-        for sub in ["onnxruntime/capi", "site-packages/onnxruntime/capi"] {
-            let capi = PathBuf::from(base).join(sub);
-            if let Ok(entries) = std::fs::read_dir(&capi) {
-                for entry in entries.flatten() {
+    // Discover versioned system libraries without depending on Python package layouts.
+    for dir in [
+        "/usr/lib/x86_64-linux-gnu",
+        "/usr/lib/aarch64-linux-gnu",
+        "/usr/local/lib",
+        "/usr/lib",
+        "/opt/onnxruntime/lib",
+    ] {
+        if let Ok(entries) = std::fs::read_dir(dir) {
+            let mut candidates: Vec<PathBuf> = entries
+                .flatten()
+                .filter_map(|entry| {
                     let name = entry.file_name().to_string_lossy().into_owned();
-                    if name.starts_with("libonnxruntime.so") {
-                        out.push(entry.path());
-                    }
-                }
-            }
+                    name.starts_with("libonnxruntime.so")
+                        .then_some(entry.path())
+                })
+                .collect();
+            candidates.sort();
+            candidates.reverse();
+            out.extend(candidates);
         }
     }
     out
@@ -176,7 +183,11 @@ fn main() {
             }
         };
         let id = msg.get("id").and_then(|v| v.as_u64()).unwrap_or(0);
-        let op = msg.get("op").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let op = msg
+            .get("op")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
 
         let result: Result<Value, anyhow::Error> = (|| {
             match op.as_str() {
@@ -198,7 +209,10 @@ fn main() {
                         .and_then(|v| v.as_str())
                         .ok_or_else(|| anyhow::anyhow!("stt.audio missing b64"))?;
                     let lang = msg.get("lang").and_then(|v| v.as_str()).unwrap_or("en");
-                    let engine = msg.get("engine").and_then(|v| v.as_str()).unwrap_or("local");
+                    let engine = msg
+                        .get("engine")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("local");
                     match engine {
                         "cloud" => cloud.feed(b64, lang).map(|_| json!({})),
                         _ => {
@@ -225,7 +239,10 @@ fn main() {
                     }
                 }
                 "stt.flush" => {
-                    let engine = msg.get("engine").and_then(|v| v.as_str()).unwrap_or("local");
+                    let engine = msg
+                        .get("engine")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("local");
                     let mut emit_ref = |v: Value| emit(&v);
                     match engine {
                         "cloud" => cloud.flush(&mut emit_ref).map(|_| json!({})),
@@ -244,22 +261,28 @@ fn main() {
                     msg.get("apiKeyEnv").and_then(|v| v.as_str()),
                 )),
                 "tts.config" => {
-                    let voice = msg.get("voice").and_then(|v| v.as_str()).unwrap_or("M1").to_string();
+                    let voice = msg
+                        .get("voice")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("M1")
+                        .to_string();
                     let threads = msg
                         .get("threads")
                         .and_then(|v| v.as_u64())
                         .map(|v| v as usize)
                         .unwrap_or(default_threads)
-                        .clamp(1, 8);
-                    let environment = environment
-                        .as_ref()
-                        .ok_or_else(|| anyhow::anyhow!("onnxruntime not available — TTS disabled"))?;
+                        .clamp(1, 4);
+                    let use_gpu = msg.get("gpu").and_then(|v| v.as_bool()).unwrap_or(true);
+                    let environment = environment.as_ref().ok_or_else(|| {
+                        anyhow::anyhow!("onnxruntime not available — TTS disabled")
+                    })?;
                     let engine = TtsEngine::load(
                         environment,
                         &supertonic_onnx.to_string_lossy(),
                         &supertonic_styles.to_string_lossy(),
                         &voice,
                         threads,
+                        use_gpu,
                     )?;
                     let sample_rate = engine.sample_rate();
                     emit(&tts::ready_payload(sample_rate, &voice));

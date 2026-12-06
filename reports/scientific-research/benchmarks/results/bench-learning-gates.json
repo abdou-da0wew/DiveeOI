@@ -1,0 +1,488 @@
+{
+  "benchmark": "learning-hnsw-gate",
+  "date": "2026-12-04T23:39:13.603Z",
+  "evidence_class": "computed (real repo decision logic swept over parameter space)",
+  "target_ms": 200,
+  "sweep": [
+    {
+      "corpus_chunks": 1000,
+      "decisions": [
+        {
+          "p95_ms": 1,
+          "p95Ms": 1,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 1.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 2,
+          "p95Ms": 2,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 2.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 5,
+          "p95Ms": 5,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 5.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 10,
+          "p95Ms": 10,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 10.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 20,
+          "p95Ms": 20,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 20.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 40,
+          "p95Ms": 40,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 40.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 60,
+          "p95Ms": 60,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 60.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 80,
+          "p95Ms": 80,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 80.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 120,
+          "p95Ms": 120,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 120.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 160,
+          "p95Ms": 160,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 160.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 200,
+          "p95Ms": 200,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 200.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 300,
+          "p95Ms": 300,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 300.0000 ms is a mechanics check only"
+        },
+        {
+          "p95_ms": 500,
+          "p95Ms": 500,
+          "targetMs": 200,
+          "recommendation": "measure-on-host",
+          "detail": "corpus has 1000 chunks — the HNSW-vs-bruteforce decision must come from the finished real-book corpus (plan §10); this run's p95 500.0000 ms is a mechanics check only"
+        }
+      ]
+    },
+    {
+      "corpus_chunks": 5000,
+      "decisions": [
+        {
+          "p95_ms": 1,
+          "p95Ms": 1,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 1.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 2,
+          "p95Ms": 2,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 2.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 5,
+          "p95Ms": 5,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 5.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 10,
+          "p95Ms": 10,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 10.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 20,
+          "p95Ms": 20,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 20.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 40,
+          "p95Ms": 40,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 40.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 60,
+          "p95Ms": 60,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 60.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 80,
+          "p95Ms": 80,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 80.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 120,
+          "p95Ms": 120,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 120.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 160,
+          "p95Ms": 160,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 160.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 200,
+          "p95Ms": 200,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 200.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 300,
+          "p95Ms": 300,
+          "targetMs": 200,
+          "recommendation": "consider-hnsw",
+          "detail": "measured p95 300.0000 ms exceeds the 200 ms target at library scale — evaluate approximate search (HNSW) against its added dependency and index complexity"
+        },
+        {
+          "p95_ms": 500,
+          "p95Ms": 500,
+          "targetMs": 200,
+          "recommendation": "consider-hnsw",
+          "detail": "measured p95 500.0000 ms exceeds the 200 ms target at library scale — evaluate approximate search (HNSW) against its added dependency and index complexity"
+        }
+      ]
+    },
+    {
+      "corpus_chunks": 12735,
+      "decisions": [
+        {
+          "p95_ms": 1,
+          "p95Ms": 1,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 1.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 2,
+          "p95Ms": 2,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 2.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 5,
+          "p95Ms": 5,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 5.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 10,
+          "p95Ms": 10,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 10.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 20,
+          "p95Ms": 20,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 20.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 40,
+          "p95Ms": 40,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 40.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 60,
+          "p95Ms": 60,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 60.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 80,
+          "p95Ms": 80,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 80.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 120,
+          "p95Ms": 120,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 120.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 160,
+          "p95Ms": 160,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 160.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 200,
+          "p95Ms": 200,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 200.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 300,
+          "p95Ms": 300,
+          "targetMs": 200,
+          "recommendation": "consider-hnsw",
+          "detail": "measured p95 300.0000 ms exceeds the 200 ms target at library scale — evaluate approximate search (HNSW) against its added dependency and index complexity"
+        },
+        {
+          "p95_ms": 500,
+          "p95Ms": 500,
+          "targetMs": 200,
+          "recommendation": "consider-hnsw",
+          "detail": "measured p95 500.0000 ms exceeds the 200 ms target at library scale — evaluate approximate search (HNSW) against its added dependency and index complexity"
+        }
+      ]
+    },
+    {
+      "corpus_chunks": 50000,
+      "decisions": [
+        {
+          "p95_ms": 1,
+          "p95Ms": 1,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 1.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 2,
+          "p95Ms": 2,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 2.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 5,
+          "p95Ms": 5,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 5.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 10,
+          "p95Ms": 10,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 10.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 20,
+          "p95Ms": 20,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 20.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 40,
+          "p95Ms": 40,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 40.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 60,
+          "p95Ms": 60,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 60.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 80,
+          "p95Ms": 80,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 80.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 120,
+          "p95Ms": 120,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 120.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 160,
+          "p95Ms": 160,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 160.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 200,
+          "p95Ms": 200,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 200.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 300,
+          "p95Ms": 300,
+          "targetMs": 200,
+          "recommendation": "consider-hnsw",
+          "detail": "measured p95 300.0000 ms exceeds the 200 ms target at library scale — evaluate approximate search (HNSW) against its added dependency and index complexity"
+        },
+        {
+          "p95_ms": 500,
+          "p95Ms": 500,
+          "targetMs": 200,
+          "recommendation": "consider-hnsw",
+          "detail": "measured p95 500.0000 ms exceeds the 200 ms target at library scale — evaluate approximate search (HNSW) against its added dependency and index complexity"
+        }
+      ]
+    },
+    {
+      "corpus_chunks": 100000,
+      "decisions": [
+        {
+          "p95_ms": 1,
+          "p95Ms": 1,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 1.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 2,
+          "p95Ms": 2,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 2.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 5,
+          "p95Ms": 5,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 5.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 10,
+          "p95Ms": 10,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 10.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 20,
+          "p95Ms": 20,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 20.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 40,
+          "p95Ms": 40,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 40.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 60,
+          "p95Ms": 60,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 60.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 80,
+          "p95Ms": 80,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 80.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 120,
+          "p95Ms": 120,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 120.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 160,
+          "p95Ms": 160,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 160.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 200,
+          "p95Ms": 200,
+          "targetMs": 200,
+          "recommendation": "keep-bruteforce",
+          "detail": "measured p95 200.0000 ms is within the 200 ms target at library scale — brute-force scan is sufficient"
+        },
+        {
+          "p95_ms": 300,
+          "p95Ms": 300,
+          "targetMs": 200,
+          "recommendation": "consider-hnsw",
+          "detail": "measured p95 300.0000 ms exceeds the 200 ms target at library scale — evaluate approximate search (HNSW) against its added dependency and index complexity"
+        },
+        {
+          "p95_ms": 500,
+          "p95Ms": 500,
+          "targetMs": 200,
+          "recommendation": "consider-hnsw",
+          "detail": "measured p95 500.0000 ms exceeds the 200 ms target at library scale — evaluate approximate search (HNSW) against its added dependency and index complexity"
+        }
+      ]
+    }
+  ]
+}

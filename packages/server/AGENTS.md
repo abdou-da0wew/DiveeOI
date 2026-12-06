@@ -140,3 +140,13 @@ For work involving provider authentication, model catalogues, model selection, C
 - Quote remote working directories and environment values as POSIX shell arguments. JSON string escaping is not shell escaping.
 - Keep the SFTP `glob`, `findUp`, `up`, `groupUp`, `globUp`, recursive parent creation, copy, and directory removal behavior covered by focused tests.
 - Run `bun run test:remote` for SFTP/host-key tests; run the live `script/remote-ssh-smoke.ts` only against a host whose key is already trusted.
+
+## Current security and integration audit — 2026-12-04
+
+- Voice gateway traffic must be routed by authenticated session/client identity. The current gateway uses process-global session mode and global broadcasts; do not expose it to multiple independent clients as-is.
+- Authenticate at the gateway's own WebSocket upgrade, not only at the main server's proxy/route. Bind one-time tickets to the target session and enforce ownership for listen/say operations. Never leave /voice/say open because a bridge-token environment variable is absent.
+- A compiled server executable cannot currently spawn the Bun TypeScript gateway using the existing process.execPath check. Keep packaged startup status explicit and test it using the actual compiled binary.
+- Targeted Learning book tools must verify the caller's session/book relationship in the handler before reading or searching by caller-supplied IDs.
+- The post-answer grounding verifier must not mark a result verified when the verifier or backing store throws.
+
+See ../../docs/research/FEATURE_STATUS_2026-12-04.md for audited paths and evidence limits.

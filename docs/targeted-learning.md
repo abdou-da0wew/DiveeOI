@@ -76,3 +76,16 @@ The instance HTTP API is mounted under `/targeted-learning`. It includes setup s
 ## Important validation boundary
 
 The latest full monorepo verification recorded in the worklog predates the November 4–6 implementation commits. The current code's settings/schema and data pipeline are described here, but do not treat the November 3 test counts as verification of the November 6 source HEAD. Check the current worklog/release hand-off for the actual verification boundary.
+
+## Current correctness and evaluation caveats — 2026-12-04
+
+The source-backed audit is [`research/FEATURE_STATUS_2026-12-04.md`](research/FEATURE_STATUS_2026-12-04.md#targeted-learning). The effective defaults in `packages/learning/src/settings/defaults.ts` include `gate.minDenseScore = 0.5`, `gate.minFusedScore = 0.1`, and `grounding.verify = "flag"`; this defaults file is authoritative when older comments or plans disagree.
+
+Before treating the feature as a strict book boundary, address these source-review findings:
+
+- Book tools that accept explicit `bookId`/`bookIds` do not consistently enforce the active session's attached-book allow-list. Enforce scope in each handler rather than relying on the prompt.
+- `book_search` calls the teacher embed path directly and bypasses selected student/native encoder policy in that route.
+- The expected student query-encoder install directory was absent in the inspected host. A model artifact or training output elsewhere does not mean the runtime has a promoted model installed; `auto` can legitimately fall back to BGE-M3.
+- Grounding verification currently lacks actual quote spans at the post-answer integration point; citation presence is not semantic proof. Verifier/database failure handling is fail-open in the inspected path. Default `flag` mode records findings rather than automatically retrying.
+
+No labelled corpus result was found for Recall@k, MRR@k, nDCG@k, context precision/recall, correctness, or faithfulness. The package tests verify code behavior, not retrieval relevance. Use the research methodology before publishing accuracy claims.

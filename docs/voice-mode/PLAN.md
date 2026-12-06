@@ -2,6 +2,18 @@
 
 Branch: `feature/voice-mode` · planned 2026-11-27 · status: **M0 demo in this branch**
 
+## Current implementation status — 2026-12-07
+
+This file began as an M0/M1 implementation plan. The current implementation and verification status below supersedes the original plan label; the design notes remain useful historical context. See the [current feature audit](../research/FEATURE_STATUS_2026-12-04.md#voice-mode) and the [Voice package README](../../packages/voice/README.md) for the latest operator-facing details.
+
+Implemented in source: native Rust/Vosk streaming partials and final recognition, optional cloud STT through a Rust HTTP client, local Supertonic-3 ONNX TTS through Rust, Arabic/English support, sentence chunking, draft-first transcription, manual Hear, interruption behavior, and the main-server session bridge. Python STT/TTS worker scripts and the Python runtime fallback have been removed. ONNX Runtime selects CUDA when its CUDA provider is available and falls back to CPU on provider/session failure. The gateway validates the bridge secret on WebSocket and internal HTTP routes, uses one-time session-bound tickets, leases the microphone to one active channel, and routes private transcript/TTS events by channel. The app handles gateway session rejection and clears the previous pending listen registration when switching sessions.
+
+The Coenx narration path uses an authenticated server-owned /voice/render-audio destination instead of a model-supplied URL. It has bounded request size, text length, concurrency, synthesis time and audio response bytes. The Rust sidecar passed cargo check and release build. A real Supertonic-3 CPU synthesis request through the authenticated HTTP endpoint returned a valid 44100 Hz mono WAV (439,402 bytes). Feeding that generated speech through the authenticated gateway WebSocket microphone-frame path exercised Rust/Vosk and produced partials plus a final transcript at 0.96 confidence. The Voice unit suite passed 33 tests / 87 assertions.
+
+Still not verified as complete: a full interactive browser getUserMedia capture → authenticated app session → live LLM response → browser audio playback run. The current local test exercised the real gateway WebSocket with generated speech frames, not a physical microphone or a browser AudioContext playback. No formal WER/CER, TTS MOS, or controlled first-audio latency measurement exists.
+
+The immediate remaining work is runtime QA of microphone capture and real audio synthesis, model/worker startup and failure handling, Arabic/English recognition quality, per-stage latency, and the full browser interaction lifecycle. Do not describe the end-to-end experience as verified until those measurements exist.
+
 ## 1. Goal
 
 The targeted-learning teacher gets a voice. The student can talk to it with the
@@ -18,6 +30,7 @@ scripted/simulated), no voice cloning, no cloud TTS.
 ## 2. Engines (researched + installed 2026-11-27)
 
 ### TTS — Supertonic-3 (local, both languages)
+
 - `Supertone/supertonic-3` on HF: 99 M params, **ONNX Runtime on CPU**, no
   GPU/cloud needed; **31 ISO languages including `en` and `ar`** (plus `"na"`
   unknown-language fallback).
@@ -35,17 +48,18 @@ scripted/simulated), no voice cloning, no cloud TTS.
   attribution note kept in README; educational use is fine.
 
 ### STT — pluggable engine abstraction: **device AND cloud**
+
 One JSON-lines protocol, two engines, selected from the voice settings in the
 prompt-input place (`sttEngine: "local" | "cloud"`):
 
-| | engine `local` (default) | engine `cloud` |
-| --- | --- | --- |
-| Backend | Vosk (Kaldi) in `python/stt_worker.py` | any **OpenAI-compatible** `/audio/transcriptions` endpoint in `python/stt_cloud_worker.py` |
+|          | engine `local` (default)                                                                                                                                                         | engine `cloud`                                                                                                                                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend  | Vosk (Kaldi) in `python/stt_worker.py`                                                                                                                                           | any **OpenAI-compatible** `/audio/transcriptions` endpoint in `python/stt_cloud_worker.py`                                                                                         |
 | Defaults | `vosk-model-small-en-us-0.15` (40 MB, WER 9.85 % librispeech) + `vosk-model-ar-0.22` (1.5 GB MSA, ~2 GB RAM, lazy-loaded) + `vosk-model-small-ar-tn-0.1-linto` (158 MB fallback) | Groq `whisper-large-v3` (fast, strong Arabic) — base URL/model overridable (`VOICE_CLOUD_STT_BASE_URL`, `VOICE_CLOUD_STT_MODEL`) so OpenAI/Azure/local whisper.cpp-server all work |
-| Partials | streaming, sub-150 ms | finals only in M0 (batch API); true cloud streaming WS = M1 option (Deepgram/AssemblyAI style) |
-| Network | none — fully offline | required; adds ~300–800 ms RTT |
-| Privacy | audio never leaves the machine | **only when the student selects cloud** |
-| Keys | none | read from env var name `VOICE_CLOUD_STT_API_KEY` — never stored, logged, or committed |
+| Partials | streaming, sub-150 ms                                                                                                                                                            | finals only in M0 (batch API); true cloud streaming WS = M1 option (Deepgram/AssemblyAI style)                                                                                     |
+| Network  | none — fully offline                                                                                                                                                             | required; adds ~300–800 ms RTT                                                                                                                                                     |
+| Privacy  | audio never leaves the machine                                                                                                                                                   | **only when the student selects cloud**                                                                                                                                            |
+| Keys     | none                                                                                                                                                                             | read from env var name `VOICE_CLOUD_STT_API_KEY` — never stored, logged, or committed                                                                                              |
 
 - Fallback policy: cloud error (no key, network down, 4xx/5xx) → session
   switches to `local` automatically and the UI is notified; the local engine is
@@ -85,6 +99,7 @@ voice gateway (bun, src/server.ts)               WS hub + static + HUD metrics
 ## 4. Streamed text → TTS (the low-latency core)
 
 `src/chunker.ts` (unit-tested):
+
 - Boundaries: EN `. ! ?` ; AR `. ! ؟ ؛` — soft split on `, ، ;` only when a
   chunk exceeds softMax (110 chars); force split at maxChars (220).
 - Protect abbreviations (`e.g.`, `Dr.`, `د.`, decimal numbers) via same-length
@@ -124,17 +139,17 @@ correction never silently rewrites what the student said.
 
 ## 7. Latency budget (targets, i5-10th-gen CPU)
 
-| Stage | Budget |
-| --- | --- |
-| mic → gate | 10 ms |
-| STT partial (local, streaming) | ≤ 150 ms after word onset |
-| endpoint (silence) | 600 ms |
-| corrector (lexicon) | ≤ 30 ms |
-| cloud STT RTT (cloud engine) | ~300–800 ms (no partials in M0) |
-| LLM first sentence | model-dependent (~600 ms) |
-| chunk dispatch | ≤ 40 ms |
-| supertonic first audio | measured in BENCH.md (RTF sweep across `total_steps`) |
-| **student stops → teacher audible** | **target ≈ 1.2–2.0 s** |
+| Stage                               | Budget                                                |
+| ----------------------------------- | ----------------------------------------------------- |
+| mic → gate                          | 10 ms                                                 |
+| STT partial (local, streaming)      | ≤ 150 ms after word onset                             |
+| endpoint (silence)                  | 600 ms                                                |
+| corrector (lexicon)                 | ≤ 30 ms                                               |
+| cloud STT RTT (cloud engine)        | ~300–800 ms (no partials in M0)                       |
+| LLM first sentence                  | model-dependent (~600 ms)                             |
+| chunk dispatch                      | ≤ 40 ms                                               |
+| supertonic first audio              | measured in BENCH.md (RTF sweep across `total_steps`) |
+| **student stops → teacher audible** | **target ≈ 1.2–2.0 s**                                |
 
 Real measured numbers land in `docs/voice-mode/BENCH.md`.
 
@@ -189,24 +204,24 @@ gateway mounted as server route `/voice/*`; `voice.*` settings keys.
 
 ## 10. Risks & mitigations
 
-| Risk | Mitigation |
-| --- | --- |
-| vosk ar-0.22 RAM (~2 GB) on 8 GB machine | lazy load + memory guard + `small-ar-tn` fallback; close other heavy views while listening |
-| supertonic Arabic pronunciation quality | bench samples in BENCH.md; `total_steps`/voice tuning; glossary-speakable forms |
-| supertonic has no native streaming | chunk pipeline overlap (§4) hides it; chunk synthesis is sequential but pipelined with playback |
-| cloud STT latency / outage | engine is a setting, never a hard dependency; automatic fallback to local; mock provider for CI |
-| API key leakage | key read from env var name at runtime; never written to disk/logs/git |
-| browser autoplay policy | voice toggle is an explicit user gesture → AudioContext resume is legitimate |
-| OpenRAIL-M obligations | no cloning of real people; attribution in README; disclosure note in UI |
+| Risk                                     | Mitigation                                                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| vosk ar-0.22 RAM (~2 GB) on 8 GB machine | lazy load + memory guard + `small-ar-tn` fallback; close other heavy views while listening      |
+| supertonic Arabic pronunciation quality  | bench samples in BENCH.md; `total_steps`/voice tuning; glossary-speakable forms                 |
+| supertonic has no native streaming       | chunk pipeline overlap (§4) hides it; chunk synthesis is sequential but pipelined with playback |
+| cloud STT latency / outage               | engine is a setting, never a hard dependency; automatic fallback to local; mock provider for CI |
+| API key leakage                          | key read from env var name at runtime; never written to disk/logs/git                           |
+| browser autoplay policy                  | voice toggle is an explicit user gesture → AudioContext resume is legitimate                    |
+| OpenRAIL-M obligations                   | no cloning of real people; attribution in README; disclosure note in UI                         |
 
 ## 11. M0 as-built — measured results (2026-11-27)
 
 ### Gateway backends
 
-| `VOICE_BACKEND` | Processes | Notes |
-| --- | --- | --- |
+| `VOICE_BACKEND`                       | Processes                           | Notes                                                                                            |
+| ------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `native` (default when binary exists) | Bun gateway + `divee-voice` sidecar | vosk STT + cloud STT + supertonic-3 TTS in ONE Rust process; protocol adapter in `src/native.ts` |
-| `python` | Bun gateway + 3 python workers | fallback for hosts without a built binary |
+| `python`                              | Bun gateway + 3 python workers      | fallback for hosts without a built binary                                                        |
 
 STT engine is orthogonal and hot-switchable: `local` (vosk on-device, streaming
 partials, en+ar) vs `cloud` (any OpenAI-compatible `/audio/transcriptions`
@@ -216,17 +231,17 @@ protocol — the sidecar reads the env var NAME at call time.
 
 ### Measured (sandbox, release build, steps=5)
 
-| Check | Result |
-| --- | --- |
-| sidecar probe — TTS EN 3.3s utterance | wall 4466 ms, RTF 1.34, 36 streaming frames |
-| sidecar probe — TTS AR 4.0s utterance | wall 4727 ms, RTF 1.20, 43 frames |
-| sidecar probe — STT EN round-trip | "what is photosynthesis and why is it important", conf 0.98 |
-| sidecar probe — STT AR round-trip | "ما هو البناء الضوئي ولماذا هو مهم", conf 0.999 |
-| sidecar probe — cloud mock final | 191 ms (no network) |
-| gateway smoke — inject → teacher chunks → TTS | first audio **2.6 s** (scripted 90 ms/token pacing included) |
-| gateway smoke — real 16k wav → vosk → final | exact transcript, streaming partials |
-| browser HUD (native backend) | STT partial 2.1 s (cold) / final 3.0 s / **first audio 1.3 s** / TTS chunk 1.4–2.3 s / RTF 0.25–0.49 |
-| bun test | 18 pass / 0 fail (chunker + autocorrect) |
+| Check                                         | Result                                                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| sidecar probe — TTS EN 3.3s utterance         | wall 4466 ms, RTF 1.34, 36 streaming frames                                                          |
+| sidecar probe — TTS AR 4.0s utterance         | wall 4727 ms, RTF 1.20, 43 frames                                                                    |
+| sidecar probe — STT EN round-trip             | "what is photosynthesis and why is it important", conf 0.98                                          |
+| sidecar probe — STT AR round-trip             | "ما هو البناء الضوئي ولماذا هو مهم", conf 0.999                                                      |
+| sidecar probe — cloud mock final              | 191 ms (no network)                                                                                  |
+| gateway smoke — inject → teacher chunks → TTS | first audio **2.6 s** (scripted 90 ms/token pacing included)                                         |
+| gateway smoke — real 16k wav → vosk → final   | exact transcript, streaming partials                                                                 |
+| browser HUD (native backend)                  | STT partial 2.1 s (cold) / final 3.0 s / **first audio 1.3 s** / TTS chunk 1.4–2.3 s / RTF 0.25–0.49 |
+| bun test                                      | 18 pass / 0 fail (chunker + autocorrect)                                                             |
 
 The 1.3 s browser first-audio (STT final → first TTS sample) is inside the
 §7 budget; with the real LLM replacing the scripted 90 ms/token stream the
@@ -234,13 +249,13 @@ remaining work is chunk dispatch + first-chunk synthesis.
 
 ### Demo shots (`docs/voice-mode/shots/`)
 
-| File | Shows |
-| --- | --- |
-| `01-idle.png` | idle UI: engine badges, settings bar, prompt bar with mic pill |
-| `02-en-teacher.png` | EN voice → vosk STT (conf 100%) → streamed teacher chunks, HUD live |
-| `03-ar-teacher.png` | AR voice → vosk AR → RTL transcript, autocorrect chip (ولماذا → لماذا), Arabic TTS reply |
-| `04-barge-in.png` | barge-in mid-speech: playback cancelled, state reset |
-| `05-cloud-engine.png` | engine = Cloud API (mock provider): badge shows fallback policy, cloud transcript |
+| File                  | Shows                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| `01-idle.png`         | idle UI: engine badges, settings bar, prompt bar with mic pill                           |
+| `02-en-teacher.png`   | EN voice → vosk STT (conf 100%) → streamed teacher chunks, HUD live                      |
+| `03-ar-teacher.png`   | AR voice → vosk AR → RTL transcript, autocorrect chip (ولماذا → لماذا), Arabic TTS reply |
+| `04-barge-in.png`     | barge-in mid-speech: playback cancelled, state reset                                     |
+| `05-cloud-engine.png` | engine = Cloud API (mock provider): badge shows fallback policy, cloud transcript        |
 
 ### Run
 

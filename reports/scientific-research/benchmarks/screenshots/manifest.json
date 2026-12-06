@@ -1,0 +1,85 @@
+{
+  "provenance": "REAL captures from this repository's QA campaigns (not mockups): qa/evidence-2026-12-01/voice-shots/* (voice-mode E2E flow, 2026-12-01) and qa/campaign-2026-11-28/evidence/* (mobile UI flow + Coenx render frame, 2026-11-28). fresh-*.png files (if present) were captured by benchmarks/probe-app-screens.ts against the live app UI via Playwright on this host.",
+  "files": [
+    {
+      "name": "real-coenx-render-frame100.png",
+      "size_px": [
+        1280,
+        720
+      ],
+      "bytes": 272161
+    },
+    {
+      "name": "real-mobile-1-home.png",
+      "size_px": [
+        1280,
+        577
+      ],
+      "bytes": 18098
+    },
+    {
+      "name": "real-mobile-2-remote-sessions.png",
+      "size_px": [
+        1280,
+        577
+      ],
+      "bytes": 69858
+    },
+    {
+      "name": "real-mobile-3-add-host.png",
+      "size_px": [
+        1280,
+        577
+      ],
+      "bytes": 62513
+    },
+    {
+      "name": "real-mobile-4-memory-features.png",
+      "size_px": [
+        1280,
+        577
+      ],
+      "bytes": 59298
+    },
+    {
+      "name": "real-voice-0-session-view.png",
+      "size_px": [
+        1440,
+        900
+      ],
+      "bytes": 35291
+    },
+    {
+      "name": "real-voice-1-voice-off.png",
+      "size_px": [
+        1440,
+        900
+      ],
+      "bytes": 35322
+    },
+    {
+      "name": "real-voice-2-listening.png",
+      "size_px": [
+        1440,
+        900
+      ],
+      "bytes": 50081
+    },
+    {
+      "name": "real-voice-3-prompt-typed.png",
+      "size_px": [
+        1440,
+        900
+      ],
+      "bytes": 49694
+    },
+    {
+      "name": "real-voice-4-session-final.png",
+      "size_px": [
+        1440,
+        900
+      ],
+      "bytes": 86234
+    }
+  ]
+}

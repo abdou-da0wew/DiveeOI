@@ -1,0 +1,98 @@
+{
+  "benchmark": "coenx-physics",
+  "date": "2026-12-04T23:39:08.778Z",
+  "commit": "unrecorded",
+  "host_note": "laptop ababado-meo-wew (see record-env.sh)",
+  "dt": 0.03333333333333333,
+  "warmup_steps": 60,
+  "measured_steps_per_run": 900,
+  "runs": 5,
+  "js": [
+    {
+      "scene": "C1",
+      "bodies": 14,
+      "dynamic": 10,
+      "samples": [
+        0.02459573333333329,
+        0.009754160000000019,
+        0.006268112222222221,
+        0.005762884444444454,
+        0.007377575555555546
+      ],
+      "median_ms_per_step": 0.007377575555555546,
+      "collision_events": 62
+    },
+    {
+      "scene": "C2",
+      "bodies": 44,
+      "dynamic": 40,
+      "samples": [
+        0.06126831444444444,
+        0.06061341000000002,
+        0.05848823999999998,
+        0.05786648444444444,
+        0.05692673888888888
+      ],
+      "median_ms_per_step": 0.05848823999999998,
+      "collision_events": 467
+    },
+    {
+      "scene": "C3",
+      "bodies": 108,
+      "dynamic": 100,
+      "samples": [
+        0.298490181111111,
+        0.3078935355555556,
+        0.29933537222222234,
+        0.3071135555555553,
+        0.3073643700000002
+      ],
+      "median_ms_per_step": 0.3071135555555553,
+      "collision_events": 2535
+    }
+  ],
+  "native": [
+    {
+      "scene": "C1",
+      "bodies": 14,
+      "samples": [
+        0.02823959000000034,
+        0.029304382222222154,
+        0.026233542222222343,
+        0.02662362777777768,
+        0.02783822111111072
+      ],
+      "median_wall_ms_per_step": 0.02783822111111072,
+      "frames_per_run": 901,
+      "note": "includes process spawn + JSON transport of all frames"
+    },
+    {
+      "scene": "C2",
+      "bodies": 44,
+      "samples": [
+        0.08544770444444415,
+        0.07352014999999988,
+        0.08944839222222223,
+        0.07383202333333327,
+        0.07558219444444401
+      ],
+      "median_wall_ms_per_step": 0.07558219444444401,
+      "frames_per_run": 901,
+      "note": "includes process spawn + JSON transport of all frames"
+    },
+    {
+      "scene": "C3",
+      "bodies": 108,
+      "samples": [
+        0.19582065555555547,
+        0.25358038555555545,
+        0.21077092555555535,
+        0.17658819999999953,
+        0.17817912333333272
+      ],
+      "median_wall_ms_per_step": 0.19582065555555547,
+      "frames_per_run": 901,
+      "note": "includes process spawn + JSON transport of all frames"
+    }
+  ]
+}

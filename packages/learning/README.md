@@ -64,3 +64,9 @@ cargo build --release --offline
 ```
 
 Offline model training and corpus preparation are documented separately in [training/README.md](training/README.md). For runtime settings and operator workflows, see [the Targeted Learning guide](../../docs/targeted-learning.md).
+
+## Current safety and evaluation status — 2026-12-04
+
+See [`../../docs/research/FEATURE_STATUS_2026-12-04.md`](../../docs/research/FEATURE_STATUS_2026-12-04.md#targeted-learning) for the full source audit. Effective defaults are `minDenseScore=0.5`, `minFusedScore=0.1`, and `grounding.verify="flag"`.
+
+Before treating targeted sessions as a strict source boundary, enforce the active session's book allow-list in every book tool. The audited `book_search` route embeds directly with the teacher path rather than consistently using the selected student/native query route. Post-answer quote verification lacks the actual quoted spans, and verifier/storage failures currently have a fail-open outcome. No labelled retrieval-quality benchmark is present; package tests do not establish Recall@k, nDCG, or answer faithfulness.

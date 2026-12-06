@@ -92,7 +92,7 @@ Verified live: a 176-byte `.md` file went `ready` with 1 passage in ≤12 s via 
 
 | Thing | Location on the server |
 |---|---|
-| Books database | `~/.local/share/diveeoi/targeted-learning/books.db` (SQLite + sqlite-vec) |
+| Books database | `~/.local/share/diveeoi/targeted-learning/books.db` (SQLite FTS5/BM25 plus dense vectors; the default vector search path is brute-force cosine with optional native Rust retrieval) |
 | Embedding models | `~/.local/share/diveeoi/targeted-learning/models/` (teacher `Xenova/bge-m3`, query encoder `divee-query-student`) |
 | App config | `~/.config/diveeoi/` |
 

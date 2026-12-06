@@ -669,3 +669,13 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
   test suites all EXIT 0; `migration --check` exit 0.
 - **Still open**: Phase F live-LLM rows (no provider key), G5 live E2E, Phase J ops
   corners on a live VM, server Effect-beta typing alignment pass.
+
+## 2026-12-04 — scientific research and repository documentation refresh
+
+- Audited current source on `feature/tl-coenx-binary` at `0864839` for Coenx Video, Targeted Learning, Voice Mode, and Adaptive Performance.
+- Built `reports/scientific-research/` with the 40-page PDF, subsystem reports, methodology, graphs, bibliography, raw inventory, measurement and verification logs.
+- Added `docs/research/FEATURE_STATUS_2026-12-04.md` as the concise engineering source of truth and linked it from root/product/package docs.
+- Corrected stale adaptive profile descriptions and documented that configured/computed targets are not hard caps or empirical performance results.
+- Recorded Coenx packaged-output/lesson-tool gaps, TL book-scope and grounding failure-mode issues, Voice gateway isolation/authentication and packaged-startup issues, and Adaptive consumer-resizing gaps.
+- Current fresh tests: `packages/voice` 18 passed / 40 assertions; adaptive tests 8 passed / 44 assertions. The Coenx physics microbenchmark median was 0.0629 ms/step under the conditions in the feature audit. Other previously completed tests are marked historical and were not rerun during this documentation-only refresh.
+- No application source code was changed. No commit or push was performed. Existing untracked `packages/app/s18-ui-probe.ts` was preserved.

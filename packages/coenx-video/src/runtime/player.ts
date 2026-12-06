@@ -184,7 +184,7 @@ export function mountInteractivePlayer(
 
   function stepLivePhysics(scene: Scene, localFrame: number): NodeOverrideMap | undefined {
     const world = getLivePhysics(scene)
-    if (!world) return undefined
+    if (!world) return engine.nodeOverrides.size > 0 ? engine.nodeOverrides : undefined
     const steps = Math.max(0, Math.min(Math.round(localFrame - lastPhysicsFrame), MAX_PHYSICS_STEPS_PER_RENDER))
     for (let index = 0; index < steps; index++) {
       for (const collision of world.step(1 / stage.fps)) {
@@ -208,9 +208,10 @@ export function mountInteractivePlayer(
     mergedOverrides.clear()
     mergedOverridesSceneId = scene.id
     mergedOverridesVersion = engine.overridesVersion
+    for (const [nodeId, override] of engine.nodeOverrides) mergedOverrides.set(nodeId, override)
     world.posesInto(poseScratch)
     for (const [nodeId, pose] of poseScratch) {
-      const base = engine.nodeOverrides.get(nodeId)
+      const base = mergedOverrides.get(nodeId)
       mergedOverrides.set(nodeId, base ? { ...base, x: pose.x, y: pose.y } : { x: pose.x, y: pose.y })
     }
     return mergedOverrides

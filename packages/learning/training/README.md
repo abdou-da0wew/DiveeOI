@@ -113,3 +113,9 @@ A failed gate leaves the model unpromoted. The `--force` override is explicit an
 - Keep the teacher available until the promoted student is installed and validated. The server's `auto` mode safely uses BGE-M3 when no promoted student is present.
 
 See [Retrieval V2 plan](../RETRIEVAL_V2_PLAN.md) for architecture, hard constraints, and the promotion checklist.
+
+## 2026-12-04 runtime and evidence boundary
+
+Training code, a completed ONNX export, and a promoted model installed in a running DiveeOI instance are three different states. The runtime's automatic selection requires the promoted manifest and the expected divee-query-student/ directory under the Targeted Learning model directory. During the 2026-12-04 source/host audit, that expected runtime directory was absent; the application therefore falls back to BGE-M3 in automatic mode.
+
+No local labelled retrieval-quality result was verified during that audit. The ratios in the promotion section above are configured acceptance thresholds, not results already achieved by this repository. Retain the held-out dataset provenance, per-language and cross-lingual sample counts, skipped slices, teacher comparison, JSON evaluation report, and installed manifest when making a quality claim. See docs/research/FEATURE_STATUS_2026-12-04.md and packages/learning/RETRIEVAL_V2_PLAN.md.

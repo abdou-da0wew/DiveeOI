@@ -1,0 +1,42 @@
+VERIFICATION LOG AND LIMITATIONS
+Date: 2026-12-04
+Repository: /home/ababado/DiveeOI-ai-learning-update
+Commit: 0864839
+
+Freshly executed:
+- Adaptive tests: 8 passed, 0 failed, 44 assertions.
+- Coenx live-physics microbenchmark: 5 measured samples; median 0.0629 ms/step; 366 collision events reported.
+- Voice package tests: 18 passed, 0 failed, 40 assertions across autocorrect and chunker tests.
+- Adaptive resource detector: completed and returned a constrained profile.
+- Root storage classification cross-check: /dev/sda5 backed by sda with ROTA=1.
+
+Prior recorded evidence from the earlier deep investigation:
+- Targeted Learning full Bun package tests passed, exit 0, about 73 seconds.
+- Targeted Learning bun run typecheck passed.
+- Native retrieval Rust tests: 17 passed.
+- Native retrieval smoke: NATIVE-RETRIEVAL-OK.
+- Voice package Bun tests: 18 passed, 0 failed, 40 expects.
+- Voice Dec 1 E2E: login/session/microphone UI succeeded; WebSocket did not complete; VoiceGatewayUnavailable. Full microphone-to-STT-to-LLM-to-TTS was not verified.
+- Voice Rust cargo tests were not verified.
+- Coenx TypeScript package typecheck passed.
+- Coenx Rust tests: 16/16 passed.
+- Coenx full Bun suite previously failed due missing Python fontTools and native MP4 render timeout/cascade.
+- Coenx cargo fmt --check and Clippy previously failed.
+
+Not run in this pass:
+- Full server-wide typecheck.
+- Full application E2E.
+- Full MP4 export benchmark.
+- TL labelled retrieval benchmark.
+- Arabic/English ASR WER/CER evaluation.
+- TTS MOS study.
+- Four-system concurrent load test.
+- Live profile transition test for every adaptive consumer.
+
+Interpretation:
+Passing unit tests only validate covered code paths. Historical test results are not represented as freshly executed. A benchmark from one host is not a universal device benchmark. All unmeasured quality/performance claims remain hypotheses or proposed experiments.
+
+Worktree:
+- No application source files modified.
+- Pre-existing untracked packages/app/s18-ui-probe.ts preserved.
+- Reports/scientific-research contains only this research package and generated PDF/script.

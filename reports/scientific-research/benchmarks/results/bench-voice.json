@@ -1,0 +1,1191 @@
+{
+  "benchmark": "voice-mode",
+  "date": "2026-12-04T23:55:04.541Z",
+  "chunker": {
+    "words_per_stream": 115,
+    "iterations": 3,
+    "push_calls": 345,
+    "push_p50_ms": 0.0035619999999880747,
+    "push_p95_ms": 0.017007000000035077,
+    "push_max_ms": 2.060647000000017,
+    "chunks_emitted_total": 24,
+    "chunk_chars_total": 1917,
+    "stream_wall_ms": 8.514078999999981,
+    "throughput_chars_per_sec": 225156
+  },
+  "autocorrect": {
+    "inputs": 6,
+    "reps": 50,
+    "calls": 300,
+    "p50_ms": 1.1395919999999933,
+    "p95_ms": 4.912328000000002,
+    "max_ms": 11.190850999999952,
+    "corrections_total": 150,
+    "corrections_per_call_mean": 0.5
+  },
+  "tts_e2e": {
+    "runs": [
+      {
+        "idx": 1,
+        "lang": "en",
+        "text": "The adaptive manager shrinks the memory budgets wh",
+        "http_status": 200,
+        "post_body": {
+          "ok": true,
+          "lang": "en"
+        },
+        "post_ms": 116.79588199999989,
+        "audio_url": null,
+        "audio_ready_ms": 2120.9063340000002,
+        "audio_last_frame_ms": 2124.0807889999996,
+        "state_idle_ms": 2124.1373270000004,
+        "synth_done_ms": 2124.0807889999996,
+        "sample_rate": 44100,
+        "decoded": "pcm",
+        "audio_fetch_ms": 0.00023199999986900366,
+        "audio_bytes": 543756,
+        "audio_seconds": 6.1650340136054425,
+        "tts_ready_ms": null,
+        "synth_realtime_factor": 3.071329830711193,
+        "audio_field": "b64",
+        "frames_text_b64": 67,
+        "frames_binary": 0,
+        "tts_done_seen": true,
+        "total_b64_chars": 725008,
+        "ws_events": [
+          {
+            "t": 116.69548599999985,
+            "type": "hello"
+          },
+          {
+            "t": 116.87471099999993,
+            "type": "state",
+            "state": "speaking"
+          },
+          {
+            "t": 116.88518399999998,
+            "type": "state",
+            "state": "speaking"
+          },
+          {
+            "t": 116.8921499999999,
+            "type": "teacher-chunk",
+            "id": 10
+          },
+          {
+            "t": 2121.0577439999997,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.1313680000003,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.169788,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.1847230000003,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.1990269999997,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.2188690000003,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.3809949999995,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.4020060000003,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.42145,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.4385839999995,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.4579670000003,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.4900900000002,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.6637789999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.6831,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.713981,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.755819,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.800658,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.8278170000003,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.9510199999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2121.9787429999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.0039180000003,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.0307329999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.0562499999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.0812319999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.201964,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.2246320000004,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.2441230000004,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.3753479999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.4005239999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.442022,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.469373,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.488356,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.5658379999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.731403,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.7855929999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.812271,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.8428240000003,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.8787839999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.890346,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2122.976022,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.0010489999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.0260689999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.0476909999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.0963469999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.1203450000003,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.1797209999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.204782,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.220515,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.3553329999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.377737,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.401441,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.4229729999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.450224,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.4735570000003,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.671176,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 2123.693763,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          }
+        ]
+      },
+      {
+        "idx": 2,
+        "lang": "en",
+        "text": "Voice chunks are cut at sentence boundaries so the",
+        "http_status": 200,
+        "post_body": {
+          "ok": true,
+          "lang": "en"
+        },
+        "post_ms": 0.5977539999994406,
+        "audio_url": null,
+        "audio_ready_ms": 1173.6346639999992,
+        "audio_last_frame_ms": 1174.870508,
+        "state_idle_ms": 1174.9214579999998,
+        "synth_done_ms": 1174.870508,
+        "sample_rate": 44100,
+        "decoded": "pcm",
+        "audio_fetch_ms": 0.000232000000323751,
+        "audio_bytes": 484599,
+        "audio_seconds": 5.494319727891156,
+        "tts_ready_ms": null,
+        "synth_realtime_factor": 4.678912722087354,
+        "audio_field": "b64",
+        "frames_text_b64": 60,
+        "frames_binary": 0,
+        "tts_done_seen": true,
+        "total_b64_chars": 646132,
+        "ws_events": [
+          {
+            "t": 0.4391779999996288,
+            "type": "hello"
+          },
+          {
+            "t": 0.4926679999998669,
+            "type": "state",
+            "state": "speaking"
+          },
+          {
+            "t": 0.5192299999998795,
+            "type": "state",
+            "state": "speaking"
+          },
+          {
+            "t": 0.5311409999994794,
+            "type": "teacher-chunk",
+            "id": 11
+          },
+          {
+            "t": 1173.6556329999994,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.6934779999992,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.7132409999995,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.7275569999993,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.7418819999994,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.7558919999992,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.772946,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.7917019999995,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.8114839999998,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.825898,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1173.8404689999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.082053,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.0974779999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.110928,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.123493,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.1369089999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.1543159999992,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.1681339999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.1818209999992,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.1957469999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.2105859999992,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.2423469999994,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.2560889999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.2696059999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.2834199999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.3062439999994,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.3204459999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.3380529999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.354405,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.3690389999992,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.3834029999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.3983899999994,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.4172879999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.432025,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.4458719999993,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.4594709999992,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.4725479999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.488668,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.5025669999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.5156709999992,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.5294299999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.5426529999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.558897,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.5726249999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.5856329999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.6372979999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.6665329999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.6839299999992,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.6983879999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.7146729999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.7320009999994,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.7455789999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.7615299999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.7758239999994,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.7896519999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1174.8032909999993,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          }
+        ]
+      },
+      {
+        "idx": 3,
+        "lang": "ar",
+        "text": "التعلم التكيفي يحسّن الأداء على الأجهزة المحدودة ا",
+        "http_status": 200,
+        "post_body": {
+          "ok": true,
+          "lang": "ar"
+        },
+        "post_ms": 0.5939410000000862,
+        "audio_url": null,
+        "audio_ready_ms": 1821.124350000001,
+        "audio_last_frame_ms": 1825.821374,
+        "state_idle_ms": 1825.8484369999996,
+        "synth_done_ms": 1825.821374,
+        "sample_rate": 44100,
+        "decoded": "pcm",
+        "audio_fetch_ms": 0.0005979999987175688,
+        "audio_bytes": 824937,
+        "audio_seconds": 9.353027210884354,
+        "tts_ready_ms": null,
+        "synth_realtime_factor": 5.124307821470462,
+        "audio_field": "b64",
+        "frames_text_b64": 101,
+        "frames_binary": 0,
+        "tts_done_seen": true,
+        "total_b64_chars": 1099916,
+        "ws_events": [
+          {
+            "t": 0.38310200000069017,
+            "type": "hello"
+          },
+          {
+            "t": 0.4484710000006089,
+            "type": "state",
+            "state": "speaking"
+          },
+          {
+            "t": 0.473786000000473,
+            "type": "state",
+            "state": "speaking"
+          },
+          {
+            "t": 0.5084059999999226,
+            "type": "teacher-chunk",
+            "id": 12
+          },
+          {
+            "t": 1821.1459270000005,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.1704880000007,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.188932,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.203958000001,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.2192850000001,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.238244000001,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.2561570000007,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.729375,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.7771910000001,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.8108149999998,
+            "type": "tts-audio",
+            "jsonBytes": 10969,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.963745,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.9788550000003,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1821.9934309999999,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.008033000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.072113000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.6231580000012,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.7169080000012,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.744807,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.778566,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.8097800000005,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.8245290000004,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.8398920000009,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1822.8903,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.3412200000012,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.3683929999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.4436840000008,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.459602,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.475061,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.4963639999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.5117090000012,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.5370830000002,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.5535069999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.5690779999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.583536000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.6035880000009,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.618918000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.6628499999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.6771340000005,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.691374000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.840446000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.863518000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.877284000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.8915459999998,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.9077220000008,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.9258090000012,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.9396989999996,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1823.9539219999997,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.0126129999999,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.0615910000006,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.0843400000003,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.1029250000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.1174450000008,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.1324480000012,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.1476830000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.166470000001,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          },
+          {
+            "t": 1824.1809299999995,
+            "type": "tts-audio",
+            "jsonBytes": 10970,
+            "b64Chars": 10924
+          }
+        ]
+      }
+    ],
+    "blocked_reason": null,
+    "successful_runs": 3,
+    "synth_done_ms_median": 1825.821374,
+    "audio_seconds_median": 6.1650340136054425,
+    "run1_cold_note": "run 1 includes native TTS model cold-load (ONNX init); later runs are warm",
+    "note": "POST /voice/say -> WS teacher-chunk -> tts-ready -> tts-audio frames (inline base64, native supertonic-3); synth_done = last audio frame"
+  }
+}

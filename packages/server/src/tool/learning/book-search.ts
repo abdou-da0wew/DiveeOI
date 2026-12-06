@@ -10,6 +10,7 @@ import { TargetedLearning } from "@diveeoi/learning"
 import { retrieve } from "@diveeoi/learning/retrieve/hybrid"
 import { embed } from "@diveeoi/learning/embed/pipeline"
 import DESCRIPTION from "./book-search.txt"
+import { scopeRequestedBookIds } from "./book-access"
 
 export const Parameters = Schema.Struct({
   query: Schema.String.annotate({ description: "The search query — what to look for in the book(s)" }),
@@ -36,9 +37,9 @@ export const BookSearchTool = Tool.define(
             }
           }
 
-          // Get the session's attached book IDs from context metadata, or use
-          // the explicit bookIds parameter.
-          const bookIds: string[] = [...(params.bookIds ?? (ctx.extra?.bookIds as string[] | undefined) ?? [])]
+          // Explicit model-selected IDs may narrow the trusted session list,
+          // but must never expand it.
+          const bookIds = scopeRequestedBookIds(ctx.extra?.bookIds, params.bookIds)
           if (bookIds.length === 0) {
             return {
               title: "No books attached",
@@ -100,7 +101,10 @@ export const BookSearchTool = Tool.define(
             }
           }
 
-          recordRetrieved(ctx.sessionID, result.candidates.map((c) => c.chunkId))
+          recordRetrieved(
+            ctx.sessionID,
+            result.candidates.map((c) => c.chunkId),
+          )
           const lines = result.candidates.map(
             (c) =>
               `[${c.chunkId}] (p. ${c.page ?? "?"}, section ${c.sectionId})\n${c.text}\n${c.parent ? `\nParent section:\n${c.parent.text}` : ""}`,

@@ -87,3 +87,15 @@ For a real model-backed service check, start the production build (or the normal
 7. After testing, remove the fixture books (or rerun the live script without `--keep`), turn off `DIVEEOI_TL_DEBUG`, and securely delete diagnostic files. Avoid uploading private learning material during a debug run.
 
 The model-backed script and manual chat steps are necessary for confidence in the real embedder/LLM path. Unit tests, source parsing, or a successful production compilation alone do not establish live retrieval quality or citation behavior. Record which of these steps were actually run; do not mark skipped model-backed validation as passed.
+
+## Security and verification checks from the 2026-12-04 audit
+
+Use the [current feature status audit](research/FEATURE_STATUS_2026-12-04.md#targeted-learning) as the issue checklist. In a diagnostic run, verify all of the following explicitly:
+
+1. A session attached to book A cannot retrieve or read book B by supplying B's identifier directly to any book tool.
+2. `book_search` reports which encoder and retrieval engine actually executed; confirm that the selected encoder setting is honored.
+3. Missing, malformed, or unpromoted student runtime files cause an observable fallback to BGE-M3, not an inaccurate claim that the student model is active.
+4. A citation with no supporting passage, a fabricated quote, a database error, and a verifier exception are all distinguishable outcomes. No verifier failure may be reported as verified.
+5. Logs and diagnostics continue to redact prompt/passages by default; opt-in content logging is handled as sensitive data.
+
+The existing `bun test` and typecheck results from earlier audits are not substitutes for these live authorization and grounding checks.

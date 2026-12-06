@@ -8,12 +8,8 @@ import { Effect, Schema } from "effect"
 import * as Tool from "../tool"
 import { TargetedLearning } from "@diveeoi/learning"
 import { getUserSettings } from "@diveeoi/learning/runtime"
-import {
-  listBookNotes,
-  listStudentMemories,
-  writeBookNote,
-  writeStudentMemory,
-} from "@diveeoi/learning/memory/service"
+import { listBookNotes, listStudentMemories, writeBookNote, writeStudentMemory } from "@diveeoi/learning/memory/service"
+import { isAttachedBook } from "./book-access"
 
 const unavailable = (title: string) => ({ title, metadata: {}, output: "The book library is currently unavailable." })
 
@@ -30,7 +26,10 @@ export const StudentMemoryReadTool = Tool.define(
           return {
             title: `${rows.length} student memories`,
             metadata: { count: rows.length },
-            output: rows.length === 0 ? "Nothing is remembered about this student yet." : rows.map((r) => `- [${r.kind}] ${r.text}`).join("\n"),
+            output:
+              rows.length === 0
+                ? "Nothing is remembered about this student yet."
+                : rows.map((r) => `- [${r.kind}] ${r.text}`).join("\n"),
           }
         }),
     }
@@ -76,9 +75,16 @@ export const BookNoteReadTool = Tool.define(
       description:
         "Read findings saved from earlier sessions about a book (where a topic is, how the book defines or notates something, common confusions). Re-read the cited passage before relying on a note.",
       parameters: Schema.Struct({ bookId: Schema.String }),
-      execute: (params: { bookId: string }, _ctx: Tool.Context) =>
+      execute: (params: { bookId: string }, ctx: Tool.Context) =>
         Effect.gen(function* () {
           if (!tl.booksStore.available || !tl.booksStore.db) return unavailable("Notes unavailable")
+          if (!isAttachedBook(ctx.extra?.bookIds, params.bookId)) {
+            return {
+              title: "Book unavailable",
+              metadata: {},
+              output: "This book is not attached to the current session.",
+            }
+          }
           const notes = yield* Effect.promise(() => listBookNotes(tl.booksStore.db!, params.bookId))
           const live = notes.filter((n) => !n.stale)
           return {
@@ -87,7 +93,9 @@ export const BookNoteReadTool = Tool.define(
             output:
               live.length === 0
                 ? "No saved notes for this book yet."
-                : live.map((n) => `- [${n.kind}] ${n.text} (${n.citations.map((c) => `[${c.chunkId}]`).join(" ")})`).join("\n"),
+                : live
+                    .map((n) => `- [${n.kind}] ${n.text} (${n.citations.map((c) => `[${c.chunkId}]`).join(" ")})`)
+                    .join("\n"),
           }
         }),
     }
@@ -107,9 +115,19 @@ export const BookNoteWriteTool = Tool.define(
         text: Schema.String,
         citations: Schema.Array(Schema.String).annotate({ description: "chunk ids the finding comes from" }),
       }),
-      execute: (params: { bookId: string; kind: string; text: string; citations: readonly string[] }, ctx: Tool.Context) =>
+      execute: (
+        params: { bookId: string; kind: string; text: string; citations: readonly string[] },
+        ctx: Tool.Context,
+      ) =>
         Effect.gen(function* () {
           if (!tl.booksStore.available || !tl.booksStore.db) return unavailable("Note not saved")
+          if (!isAttachedBook(ctx.extra?.bookIds, params.bookId)) {
+            return {
+              title: "Book unavailable",
+              metadata: {},
+              output: "This book is not attached to the current session.",
+            }
+          }
           const r = yield* Effect.promise(() =>
             writeBookNote({
               db: tl.booksStore.db!,

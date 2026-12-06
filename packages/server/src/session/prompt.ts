@@ -788,6 +788,8 @@ export const layer = Layer.effect(
         .where(eq(SessionTable.id, input.sessionID))
         .get()
         .pipe(Effect.orDie)
+      const permissionSession = yield* sessions.get(input.sessionID).pipe(Effect.orDie)
+      const readPermissionRules = Permission.merge(ag.permission, permissionSession.permission ?? [])
       const model = input.model ?? ag.model ?? (yield* currentModel(input.sessionID))
       const same = ag.model && model.providerID === ag.model.providerID && model.modelID === ag.model.modelID
       const full =
@@ -938,12 +940,20 @@ export const layer = Layer.effect(
                   .execute(args, {
                     sessionID: input.sessionID,
                     abort: controller.signal,
-                    agent: input.agent!,
+                    agent: ag.name,
                     messageID: info.id,
-                    extra: { bypassCwdCheck: true, ...extra },
+                    extra: { ...extra },
                     messages: [],
                     metadata: () => Effect.void,
-                    ask: () => Effect.void,
+                    ask: (request) =>
+                      permission
+                        .ask({
+                          ...request,
+                          sessionID: input.sessionID,
+                          tool: { messageID: info.id, callID: ulid() },
+                          ruleset: readPermissionRules,
+                        })
+                        .pipe(Effect.orDie),
                   })
                   .pipe(Effect.onInterrupt(() => Effect.sync(() => controller.abort())))
               }
@@ -1454,9 +1464,7 @@ export const layer = Layer.effect(
             wd.reset()
             yield* state.cancel(sessionID).pipe(Effect.catch(() => Effect.void))
             yield* loop({ sessionID }).pipe(
-              Effect.catch((error) =>
-                Effect.logError("watchdog restart failed", { sessionID, error }),
-              ),
+              Effect.catch((error) => Effect.logError("watchdog restart failed", { sessionID, error })),
               Effect.forkIn(scope),
             )
           }
@@ -1573,11 +1581,7 @@ export const layer = Layer.effect(
         // turns. applyTokenWindow below stays as the hard safety net for the
         // case where compaction is disabled, fails, or just ran and the tail is
         // still too large.
-        if (
-          estimateHistoryTokens(msgs) > usableTokens &&
-          lastFinished &&
-          lastFinished.summary !== true
-        ) {
+        if (estimateHistoryTokens(msgs) > usableTokens && lastFinished && lastFinished.summary !== true) {
           yield* compaction.create({ sessionID, agent: lastUser.agent, model: lastUser.model, auto: true })
           continue
         }
@@ -1748,10 +1752,7 @@ export const layer = Layer.effect(
               .filter(Boolean)
               .join("\n"),
           ]
-          const systemVolatile: string[] = [
-            ...assembly.volatileParts,
-            ...(watchdogReminder ? [watchdogReminder] : []),
-          ]
+          const systemVolatile: string[] = [...assembly.volatileParts, ...(watchdogReminder ? [watchdogReminder] : [])]
 
           // Targeted Learning: retrieve from the attached books and apply the gate BEFORE the
           // model is called. A refused gate answers with the hardcoded message and no LLM call.

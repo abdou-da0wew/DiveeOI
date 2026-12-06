@@ -7,6 +7,7 @@ import { Effect, Schema } from "effect"
 import * as Tool from "../tool"
 import { TargetedLearning } from "@diveeoi/learning"
 import DESCRIPTION from "./book-outline.txt"
+import { isAttachedBook } from "./book-access"
 
 export const Parameters = Schema.Struct({
   bookId: Schema.String.annotate({ description: "The book ID from the session's attached books" }),
@@ -19,7 +20,7 @@ export const BookOutlineTool = Tool.define(
     return {
       description: DESCRIPTION,
       parameters: Parameters,
-      execute: (params: Schema.Schema.Type<typeof Parameters>, _ctx: Tool.Context) =>
+      execute: (params: Schema.Schema.Type<typeof Parameters>, ctx: Tool.Context) =>
         Effect.gen(function* () {
           const store = tl.booksStore
           if (!store.available || !store.db) {
@@ -29,7 +30,16 @@ export const BookOutlineTool = Tool.define(
               output: "The book library is currently unavailable. Please try again later.",
             }
           }
-          const sections = yield* Effect.promise(() => (store.db!.all<{
+          if (!isAttachedBook(ctx.extra?.bookIds, params.bookId)) {
+            return {
+              title: "Book unavailable",
+              metadata: {} as Record<string, unknown>,
+              output: "This book is not attached to the current session.",
+            }
+          }
+          const sections = yield* Effect.promise(() =>
+            store
+              .db!.all<{
                 id: string
                 title: string | null
                 level: number
@@ -39,7 +49,9 @@ export const BookOutlineTool = Tool.define(
               }>(
                 "SELECT id, title, level, page_start, page_end, heading_path FROM sections WHERE book_id = ? ORDER BY ord",
                 params.bookId,
-              )).catch(() => [] as never[]))
+              )
+              .catch(() => [] as never[]),
+          )
           const lines = sections.map(
             (s) =>
               `${"  ".repeat(s.level - 1)}- ${s.title ?? "(untitled)"} [${s.id}] (pp. ${s.page_start ?? "?"}-${s.page_end ?? "?"})`,

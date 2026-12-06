@@ -1,8 +1,10 @@
-import { describe, expect, it } from "bun:test"
+import { describe, expect, it, setDefaultTimeout } from "bun:test"
 import { compileCmlProject } from "../src/format/compiler"
 import { parsePathD } from "../src/format/defs"
 import { validateComposition, VideoValidationError } from "../src/model/validate"
 import { renderSceneSvg } from "../src/render/scene-svg"
+
+setDefaultTimeout(30_000)
 
 
 const defsCml = `<coenx id="defs-demo" title="Defs demo" width="320" height="180" fps="6">

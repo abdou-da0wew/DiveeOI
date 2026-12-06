@@ -1,6 +1,6 @@
 # DiveeOI — Project Map
 
-> Deep-understanding document produced 2026-11-22 from source HEAD `c0951df` (`dev`).
+> Deep-understanding document originally produced 2026-11-22 from source HEAD `c0951df` (`dev`); current feature-status supplement: 2026-12-04, HEAD `0864839` on `feature/tl-coenx-binary`.
 > Companion file: [`TODO.md`](../TODO.md) holds the consolidated pending-work list.
 > This file explains **what every part of the repo is and how it works**. Where possible, claims carry the
 > file path that proves them. Authoritative in-repo sources this map summarizes: `README.md`,
@@ -138,10 +138,12 @@ otherwise. **Main tables**: `project`, `project_directory`, `workspace`, `sessio
 `verification_token`, `account(_state)`, `control_account`, `credential`, `permission`, `preference`,
 `event_sequence`/`event` (event sourcing), `diveeoi_exam`/`diveeoi_exam_attempt` (**AES-GCM-encrypted answer
 keys**), `data_migration`. Also hosts: v2 session store/projector/runner, canonical tool implementations,
-`adaptive/` (4 resource profiles × 13 targets re-evaluated every 90 s), `LayerNode`, ripgrep, vendored
+`adaptive/` (four threshold-based resource profiles and 21 calculated targets; 90 s controller; selected consumers subscribe while others retain construction-time snapshots), `LayerNode`, ripgrep, vendored
 GitHub-Copilot models, and the **coenx-video agent tools** (`src/tool/coenx-video.ts`) + 40 bundled skills under
 `src/plugin/skill/bundled/` (20 × coenx-video*, charts/docx/pdf/xlsx/pptx, research-explorer, skill-creator,
 ui-ux-pro-max…).
+
+Current adaptive policy (source audit 2026-12-04): four tiers use thresholds 4,608 MB/60%, 3,584 MB/50%, and 768 MB/12%, with 90-second sampling, immediate demotion at the next sample, and one-tier recovery with hysteresis. The controller derives 21 targets. SQLite cache/mmap settings subscribe to updates, but the tool semaphore, PTY cache, existing I/O governor semaphores, active SSE streams, and existing WebSocket connections do not all resize when the profile changes. RSS/heap targets are soft budgets, not hard limits. See docs/optimization.md and docs/research/FEATURE_STATUS_2026-12-04.md.
 
 ### 4.3 `packages/llm`
 
@@ -180,37 +182,25 @@ tools flagged `providerExecuted`. Recorded fixture tests via `@diveeoi/http-reco
 - i18n: 18 locale dictionaries + narrow parity test. Desktop-shell extras: `wsl/` (WSL server management), updater,
   remote-session dialogs. Tests: ~80 bun unit files + Playwright smoke/regression/performance suites.
 
-### 4.5 `packages/learning` — Targeted Learning
+### 4.5 packages/learning — Targeted Learning
 
-Pipeline: **ingest** (PDF/DOCX/TXT parsers + OCR via pdf.js page images + tesseract.js with pinned ara/eng
-tessdata) → **chunk** (parent slices; chunk rows `…-sN-pK`) → **embed** (pinned `Xenova/bge-m3` teacher,
-1024-dim CLS+L2, sha256 manifest compiled into `src/manifest/pinned.ts`; Transformers.js in Bun) → store in
-**`books.db`** (`books`, `sections`, `chunks`, `chunks_fts` FTS5, `chunk_vecs` base64/BLOB, `ingest_jobs`) →
-**retrieve**: query rewrite (stubbed) → gate (pre-LLM refusal on dense/fused thresholds + Arabic small-talk) →
-hybrid BM25 + dense cosine + RRF fusion; policy in TS, hot path in **Rust** `divee-retrieval`
-(`native/retrieval/`: raw libsqlite3 FFI, Arabic normalization + 54 EN/AR stopwords, persistent `--serve` NDJSON
-child with 4 s timeout / 30 s cooldown, optional in-Rust ONNX query embedding, `--eval` Recall/MRR/nDCG,
-`--compact` BLOB migration) → grounded answer with `[chunk_id]` citations → post-turn **grounding verifier**
-(`/grounding/post`) → student memory + book notes in **`student.db`**. Query encoder policy `auto|student|bge-m3`:
-`auto` uses a **promoted** distilled student manifest (`divee-student.json`) or falls back to BGE-M3. Offline
-training toolkit in `training/` (dataset builder, distillation, ONNX INT8 export, promotion gates: Recall@10 ≥0.95
-etc.). Mounted by the server under `/targeted-learning` when `Features.flags.learning` (last among data services so
-book-DB failure can't block boot); session integration via `prompt.ts` hooks through a process-wide runtime
-(`DECISIONS.md` #6) to avoid layer-graph changes.
+Pipeline: ingest PDF/DOCX/TXT, OCR scanned page images, Arabic normalization and hierarchical chunking; BGE-M3 teacher embeddings (1024-dimensional CLS + L2) are stored with passages in the separate books.db library. Retrieval combines SQLite FTS5/BM25 and dense cosine similarity through Reciprocal Rank Fusion; the Rust persistent NDJSON engine is preferred when installed and the TypeScript engine is the fallback. TypeScript owns query encoding, rewrite, relevance gate, parent expansion, session policy, and grounding. The optional distilled student query encoder must match the teacher's vector space and pass a promotion manifest before automatic selection; the inspected host did not have the expected promoted runtime directory, so auto mode falls back to BGE-M3.
 
-### 4.6 `packages/coenx-video`
+The app/server integration includes library management, ingestion jobs, book-scoped sessions, PDF citation highlighting, student memory and book notes. Important current caveats: tool handlers accepting explicit book IDs must enforce the active session's book allow-list; book_search currently uses the teacher embed path rather than consistently honoring the selected query-encoder policy; grounding's post-answer verifier lacks quote spans and has a fail-open exception path. Effective defaults are minDenseScore 0.5, minFusedScore 0.1, and grounding.verify=flag. No labelled local corpus quality result (Recall@k, MRR, nDCG, or faithfulness) was verified in the 2026-12-04 audit. See docs/targeted-learning.md, packages/learning/RETRIEVAL_V2_PLAN.md, and docs/research/FEATURE_STATUS_2026-12-04.md.
 
-One validated, versioned composition model → four backends: MP4 via per-frame SVG → vendored/system ImageMagick →
-FFmpeg; MP4 via **Rust/Cairo/Pango** sidecar (`render_frame` ops, PNG per frame, `select` unsupported); interactive
-browser project (validated interaction AST, Canvas/SVG stage, `coenx:event` DOM events); educational compositions
-require `provenance.mode = education` + citations. TS↔Rust boundary = persistent child process, newline-delimited
-JSON (`AGENTS.md`: never log protocol output to stdout). Determinism: frames addressed by number, physics
-precomputed per scene, bounded render profiles (18k–36k frames), single active render, atomic `.partial.mp4` rename
-after ffprobe verify. CML+CSS+JS source compiles via `compileCmlProject`; 16 font families (incl. Arabic) bundled.
-Status: WP1 done, 62 tests / 243 assertions green at the 2026-11-21 handoff; no production route/UI yet. See
-`docs/coenx-video.md`, `docs/plans/coenx-video-renderer-roadmap.md`, `docs/handoffs/coenx-video-renderer-handoff-2026-11-21.md`.
+### 4.6 packages/coenx-video — Coenx Video
 
-### 4.7 Skills system
+One serializable, versioned VideoComposition is compiled from constrained CML/CSS/restricted JS-like authoring input and validated before use. It supports a standard MP4 pipeline (SVG/ImageMagick or the optional Rust/Cairo/Pango path plus FFmpeg) and a separate interactive project pipeline (.coenx4) with Canvas/SVG playback, controls, state/events, scene transitions, audio, live 2D physics, and projected 3D meshes. The app includes a session side-panel viewer and preview tabs; server tools cover capability discovery, validation, export/packing, lesson/audio creation, and media checking/verification where registered.
+
+The current source audit found that the packaged-binary fallback output directory can differ from the session file endpoint's served directory; coenx_video_lesson currently follows generic CML pack behavior rather than an independent structured lesson builder with citation verification; and some described preview/reference tool names are not registered. A fresh 44-body physics microbenchmark measured a 0.0629 ms/step median across five samples, but this is simulation-only, not full-frame or MP4 export performance. Full export throughput, frame p50/p95, and end-to-end quality metrics are not yet measured. See docs/coenx-video.md, docs/plans/coenx-video-renderer-roadmap.md, and docs/research/FEATURE_STATUS_2026-12-04.md.
+
+### 4.7 packages/voice — Voice Mode
+
+Voice Mode spans the app, main-server bridge, packages/voice gateway, Python workers, and the Rust sidecar in packages/learning/native/voice. The current design uses Vosk for streaming partial STT, Faster-Whisper for final refinement, local Supertonic-3 TTS, sentence chunking, Arabic/English handling, draft-first input, manual Hear, and interruption/barge-in. The UI and main-server bridge attach speech to a session rather than silently submitting provisional text.
+
+Fresh package unit tests passed 18 tests / 40 assertions on 2026-12-04, but these cover chunking/autocorrection, not ASR accuracy or full browser E2E. Dec 1 browser QA did not complete the voice WebSocket connection (VoiceGatewayUnavailable). The current source audit found process-global session mode/broadcasts, gateway-side ticket/auth gaps, incomplete ticket/session ownership binding, an open /voice/say path when the bridge token is unset, a compiled-server startup limitation, and UI settings that are not fully wired to runtime. No WER/CER, TTS MOS, or full microphone-to-audible-response benchmark is available. See packages/voice/README.md, docs/voice-mode/PLAN.md, and docs/research/FEATURE_STATUS_2026-12-04.md.
+
+### 4.8 Skills system
 
 Server `Skill` service (`packages/server/src/skill/index.ts`) scans `~/.claude/skills`, `~/.agents/skills`,
 project `.agents/skills` + `.claude/skills`, config dirs, and configured `skills.paths`/`skills.urls` (URL pull
@@ -303,3 +293,7 @@ From `AGENTS.md`, `DIVEEOI_BRIEF.md` §15, `PROJECT_LESSONS.md`, `DECISIONS.md`:
 - Tests run per package, never from the root (tripwire in `bunfig.toml`).
 - Verification discipline: user-visible UI changes require manual browser QA with screenshot evidence recorded in
   `WORKLOG.md`/`docs/qa/`; never claim live-model/provider verification that was not actually run.
+
+## Current feature evidence and readiness
+
+The original package map remains useful for repository topology. For current Coenx Video, Targeted Learning, Voice Mode, and Adaptive Performance behavior, measurements, risks, and validation boundaries, use [`research/FEATURE_STATUS_2026-12-04.md`](research/FEATURE_STATUS_2026-12-04.md). In particular, the optional student query encoder is not evidence of a promoted runtime model being installed, and the adaptive target table is not an empirical performance benchmark.

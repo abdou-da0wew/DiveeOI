@@ -1,5 +1,8 @@
 # DiveeOI Targeted Learning — What's Done
 
+
+> **Current audit supplement — 2026-12-04:** this page remains a historical Targeted Learning implementation inventory, originally reviewed on 2026-11-06. Its checklist and test counts are not a current quality/readiness verdict. The newer source audit found book-tool session-scope gaps, a teacher-only book_search query-encoding path, and fail-open grounding error handling; it also found no labelled retrieval-quality benchmark result. Read [the current feature status and evidence audit](research/FEATURE_STATUS_2026-12-04.md#targeted-learning) before repeating any "fully done" or production-readiness claim.
+
 > **Current implementation snapshot — 2026-11-06.** This inventory describes the current source tree at `dev` / `2868dc7`. Its original October 29 counts and verification notes remain historical. The latest full monorepo typecheck/build/test evidence predates November 4–6 source changes; see [CONTEXT](../CONTEXT.md) and [RELEASE_HANDOFF_2026-11-06.md](../RELEASE_HANDOFF_2026-11-06.md) for the current source/runtime boundary.
 
 ## Current implementation status

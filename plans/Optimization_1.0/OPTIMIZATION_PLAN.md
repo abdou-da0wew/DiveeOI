@@ -844,3 +844,7 @@ Each Debug Stage = run validation on all 3 platforms, fix regressions, then proc
 **Owner**: Gelo-4  
 **Review**: Mr.Abdou  
 **Approach**: One phase at a time, validate everywhere, then continue. Live reconfiguration via Ref + periodic updater, components read at decision points.
+
+## Current implementation audit — 2026-12-04
+
+This document remains the original adaptive-resource design/rollout plan. Its live-reconfiguration principles describe the intended contract, not proof that every existing resource currently follows profile changes. The source audit found that the I/O governor's existing semaphores, tool registry semaphore, PTY cache, active SSE queues, and already-open WebSocket connections do not all resize on a profile transition. The SQLite connection does subscribe to target changes. Current source thresholds, computed host targets, tests, and limitations are documented in docs/optimization.md and docs/research/FEATURE_STATUS_2026-12-04.md. Do not use the historical thresholds or performance goals in this plan as current configuration or measured results.

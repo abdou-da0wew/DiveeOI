@@ -96,3 +96,9 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome PLAYWRIGHT_CHROMIUM_ARGS=-
 ```
 
 Playwright uses the backend's default port 4097 and the Vite proxy variables `VITE_DIVEEOI_SERVER_HOST` / `VITE_DIVEEOI_SERVER_PORT`.
+
+## Coenx Video and Voice Mode
+
+The session side panel hosts the interactive Coenx project player and video preview tabs. Standard MP4 output and interactive .coenx4 playback are separate paths; a successful renderer result is not sufficient unless the output is also reachable through the session file endpoint. See docs/coenx-video.md and the current integration caveats in docs/research/FEATURE_STATUS_2026-12-04.md.
+
+Voice Mode UI lives in the prompt-input and voice settings areas. Transcription is draft-first: partial/final recognition should remain distinguishable, and provisional text must not be silently submitted as a student message. Manual Hear, configured language/engine, and playback interruption are part of the interaction contract. The browser uses the server/gateway bridge; session isolation and authentication must be implemented server-side, not assumed from UI state. See docs/voice-mode/PLAN.md and packages/voice/README.md.

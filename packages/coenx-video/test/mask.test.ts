@@ -225,7 +225,7 @@ describe("mask rendering", () => {
     const projectRoot = await mkdtemp(path.join(os.tmpdir(), "coenx-mask-static-"))
     tempDirectories.push(projectRoot)
     const result = await renderStandardVideo(composition([gradientMask], "fade"), {
-      outputPath: "out/masked.mp4",
+      outputPath: path.join(projectRoot, "out", "masked.mp4"),
       projectRoot,
       profile: { name: "low", maxFrames: 100, maxNodes: 100 },
       preset: "ultrafast",

@@ -16,8 +16,9 @@ interface SayCall {
 }
 
 const sayCalls: SayCall[] = []
+const audioRenderCalls: Array<{ body: Record<string, unknown>; token: string | null }> = []
 
-function startFakeGateway(): number {
+function startFakeGateway(): { port: number; stop: () => Promise<void> } {
   const server = Bun.serve({
     port: 0,
     fetch(req) {
@@ -32,10 +33,31 @@ function startFakeGateway(): number {
           })
           .catch(() => new Response("bad json", { status: 400 }))
       }
+      if (url.pathname === "/voice/render-audio" && req.method === "POST") {
+        if (req.headers.get("x-voice-bridge") !== "bridge-test-secret") {
+          return new Response("unauthorized", { status: 401 })
+        }
+        return req.json().then((body) => {
+          audioRenderCalls.push({
+            body: body as Record<string, unknown>,
+            token: req.headers.get("x-voice-bridge"),
+          })
+          const wav = Buffer.alloc(48)
+          wav.write("RIFF", 0)
+          wav.write("WAVE", 8)
+          return new Response(wav, { headers: { "content-type": "audio/wav" } })
+        })
+      }
       return new Response("not found", { status: 404 })
     },
   })
-  return server.port ?? 0
+  server.unref()
+  return {
+    port: server.port ?? 0,
+    stop: async () => {
+      await server.stop(true)
+    },
+  }
 }
 
 function emit(type: string, properties: Record<string, unknown>) {
@@ -43,15 +65,19 @@ function emit(type: string, properties: Record<string, unknown>) {
 }
 
 test("voice bridge speaks text deltas of listening sessions only", async () => {
-  const port = startFakeGateway()
-  process.env.VOICE_GATEWAY_URL = `http://127.0.0.1:${port}`
-  // Imported after the env override so the gateway base resolves to the fake.
+  const gateway = startFakeGateway()
+  process.env.VOICE_GATEWAY_URL = `http://127.0.0.1:${gateway.port}`
+  process.env.VOICE_BRIDGE_TOKEN = "bridge-test-secret"
+  // Imported after the env override so the gateway base and bridge secret resolve to the fake.
   const VoiceBridge = await import("@/voice/bridge")
 
   const { ticket } = await VoiceBridge.listen({ sessionID: "sess-voice-1", lang: "en", on: true })
   expect(typeof ticket).toBe("string")
-  expect(VoiceBridge.consumeTicket(ticket ?? "")).toBe(true)
-  expect(VoiceBridge.consumeTicket(ticket ?? "")).toBe(false)
+  expect(VoiceBridge.consumeTicket(ticket ?? "")).toEqual({
+    sessionID: "sess-voice-1",
+    channelID: "sess-voice-1",
+  })
+  expect(VoiceBridge.consumeTicket(ticket ?? "")).toBeNull()
 
   // Reasoning and foreign-session deltas must stay silent.
   emit("message.part.updated", { part: { id: "r1", type: "reasoning", time: { start: 1 } } })
@@ -60,7 +86,12 @@ test("voice bridge speaks text deltas of listening sessions only", async () => {
 
   // Text part of the listening session streams into sentence chunks.
   emit("message.part.updated", { part: { id: "t1", type: "text", time: { start: 2 } } })
-  emit("message.part.delta", { sessionID: "sess-voice-1", partID: "t1", field: "text", delta: "Hello student. How are " })
+  emit("message.part.delta", {
+    sessionID: "sess-voice-1",
+    partID: "t1",
+    field: "text",
+    delta: "Hello student. How are ",
+  })
   emit("message.part.delta", { sessionID: "sess-voice-1", partID: "t1", field: "text", delta: "you today? Fine." })
   emit("message.part.updated", { part: { id: "t1", type: "text", time: { start: 2, end: 3 } } })
 
@@ -78,6 +109,16 @@ test("voice bridge speaks text deltas of listening sessions only", async () => {
   expect(sayCalls[1].text).toBe("How are you today?")
   expect(sayCalls[2].text).toBe("Fine.")
 
+  const rendered = await VoiceBridge.renderAudio({ text: "A bounded narration", lang: "en" })
+  expect(rendered.byteLength).toBe(48)
+  expect(Buffer.from(rendered).toString("ascii", 0, 4)).toBe("RIFF")
+  expect(audioRenderCalls).toHaveLength(1)
+  expect(audioRenderCalls[0]!.token).toBe("bridge-test-secret")
+  expect(audioRenderCalls[0]!.body).toMatchObject({ text: "A bounded narration", lang: "en" })
+
   await VoiceBridge.listen({ sessionID: "sess-voice-1", lang: "en", on: false })
   expect(VoiceBridge.status().listening).toEqual([])
+  await gateway.stop()
+  delete process.env.VOICE_GATEWAY_URL
+  delete process.env.VOICE_BRIDGE_TOKEN
 })

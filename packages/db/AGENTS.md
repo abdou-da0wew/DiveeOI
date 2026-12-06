@@ -21,3 +21,11 @@ Lower-level database, AI provider adapters, and session engine.
 ## Current DiveeComposer incident handoff (2026-11-02)
 
 For work involving provider authentication, model catalogues, model selection, Composer routing, or Models settings, read the repository-root `COMPOSER_INCIDENT_HANDOFF.md` for the historical incident analysis and `CONTEXT.md` / `RELEASE_HANDOFF_2026-11-06.md` for the current source/runtime and verification boundary. Preserve the strict free-only and context-fit guarantees. A display-only Composer catalogue entry must never be routed to an LLM request. Do not infer deployment provenance from the current source HEAD.
+
+## Adaptive-resource current audit — 2026-12-04
+
+src/adaptive/profiles.ts is the source of truth for thresholds and target calculations. Current thresholds are 4,608 MB/60%, 3,584 MB/50%, and 768 MB/12%; the sampler runs every 90 seconds. Do not copy old profile numbers from historical docs.
+
+Do not assume every consumer tracks live profile changes: the I/O governor's existing semaphores do not resize, the tool registry semaphore is built from a snapshot, PTY cache targets are read during layer construction, active SSE queues keep their initial capacity, and existing WebSockets are not shed on downgrade. The SQLite connection does subscribe and update cache/mmap settings.
+
+RSS/heap values are soft policy targets, not OS-enforced caps. No system-level before/after latency or throughput claim was verified in the current audit. See ../../docs/research/FEATURE_STATUS_2026-12-04.md.

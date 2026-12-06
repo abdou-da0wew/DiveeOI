@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-05",
+  "source_directory": "/home/ababado/.codex/sessions/2026/12/05",
+  "source_files": 10,
+  "raw_bytes": 27358304,
+  "raw_records": 6022,
+  "retained_user_messages": 15,
+  "retained_assistant_messages": 81,
+  "excluded_environment_context_blocks": 11,
+  "excluded_imported_approval_history_blocks": 31,
+  "tool_calls_by_name": {
+    "exec": 537,
+    "wait": 26,
+    "sleep": 15
+  },
+  "event_types": {
+    "task_started": 45,
+    "thread_settings_applied": 78,
+    "item_completed": 2017,
+    "token_count": 634,
+    "task_complete": 43,
+    "turn_aborted": 1
+  },
+  "transcript": "reports/codex-context/2026-12-05-clean-transcript.md",
+  "index": "reports/codex-context/2026-12-05-rollout-index.md"
+}

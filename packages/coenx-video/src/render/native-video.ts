@@ -14,6 +14,7 @@ import { NativeRendererSession } from "./native"
 import { prepareNativeImageAssets } from "./native-assets"
 import { MediaFrameCache } from "./media-frames"
 import { runBuffer, waitForExit, writeWithBackpressure } from "./process"
+import { selectVideoEncoder } from "./video-encoder"
 
 const FFMPEG = process.env.COENX_VIDEO_FFMPEG ?? "ffmpeg"
 const FFPROBE = process.env.COENX_VIDEO_FFPROBE ?? "ffprobe"
@@ -39,25 +40,6 @@ function physics3dForScene(scene: VideoComposition["scenes"][number]) {
 function profileFrom(input?: Partial<RenderProfile>): RenderProfile {
   const base = RENDER_PROFILES[input?.name ?? "balanced"]
   return { ...base, ...input, name: input?.name ?? base.name }
-}
-
-// Hardware encoder probe (cached per process): h264_nvenc when the ffmpeg
-// build + GPU support it and DIVEEOI_GPU hasn't disabled acceleration.
-// Falls back to software libx264 everywhere else — never errors the render.
-let hwEncoderProbe: "nvenc" | "none" | null = null
-async function probeHwEncoder(): Promise<"nvenc" | "none"> {
-  if (hwEncoderProbe) return hwEncoderProbe
-  if (process.env.DIVEEOI_GPU === "off") {
-    hwEncoderProbe = "none"
-    return hwEncoderProbe
-  }
-  try {
-    const { stdout } = await runBuffer(FFMPEG, ["-hide_banner", "-encoders"])
-    hwEncoderProbe = /h264_nvenc/.test(stdout.toString()) ? "nvenc" : "none"
-  } catch {
-    hwEncoderProbe = "none"
-  }
-  return hwEncoderProbe
 }
 
 // Profile name -> real x264 preset. ffmpeg silently maps unknown preset
@@ -146,7 +128,7 @@ export async function renderNativeVideo(composition: VideoComposition, options: 
   }
   active = true
   const framePath = path.join(tempRoot, "frame.png")
-  const encoder = await probeHwEncoder()
+  const encoder = await selectVideoEncoder()
   const args = [
     "-hide_banner",
     "-loglevel",
