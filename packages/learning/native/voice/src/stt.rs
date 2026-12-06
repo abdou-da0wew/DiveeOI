@@ -98,8 +98,8 @@ impl LocalStt {
                 .cloned()
                 .ok_or_else(|| anyhow!("no model path configured for lang={lang}"))?;
             let t0 = Instant::now();
-            let model =
-                Model::new(path).ok_or_else(|| anyhow!("vosk model load failed for lang={lang}"))?;
+            let model = Model::new(path)
+                .ok_or_else(|| anyhow!("vosk model load failed for lang={lang}"))?;
             self.models.insert(lang.to_string(), model);
             emit(json!({
                 "event": "stt.loaded",
@@ -371,7 +371,10 @@ impl CloudStt {
         let response = agent
             .post(&self.base_url)
             .set("Authorization", &format!("Bearer {key}"))
-            .set("Content-Type", &format!("multipart/form-data; boundary={boundary}"))
+            .set(
+                "Content-Type",
+                &format!("multipart/form-data; boundary={boundary}"),
+            )
             .send(&body[..])
             .map_err(|e| anyhow!("cloud STT request failed: {e}"))?;
         let parsed: Value = response

@@ -7,7 +7,8 @@
     "./package.json": "./package.json",
     "./chunker": "./src/chunker.ts",
     "./glossary": "./src/glossary.ts",
-    "./autocorrect": "./src/autocorrect.ts"
+    "./autocorrect": "./src/autocorrect.ts",
+    "./access": "./src/access.ts"
   },
   "scripts": {
     "dev": "bun src/server.ts",

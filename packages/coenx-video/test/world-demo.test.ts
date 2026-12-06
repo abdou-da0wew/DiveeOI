@@ -150,9 +150,9 @@ const pointFor = (id, dx = 0, dy = 0) => {
   const [x, y] = boxes[id];
   return { clientX: rect.left + (rect.width * x) / 480 + dx, clientY: rect.top + (rect.height * y) / 270 + dy };
 };
+const targetFor = id => root.querySelector('[data-coenx-node="' + id + '"]') || root.querySelector("canvas, svg");
 const fire = (type, targetId, extra = {}) => {
-  const stage = root.querySelector("canvas, svg");
-  stage.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, ...pointFor(targetId), ...extra }));
+  targetFor(targetId).dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, ...pointFor(targetId), ...extra }));
 };
 root.addEventListener("coenx:event", event => { window.__events = [...(window.__events || []), event.detail]; });
 root.addEventListener("coenx:scenechange", event => { window.__scenes = [...(window.__scenes || []), event.detail.sceneId]; });
@@ -173,7 +173,8 @@ root.addEventListener("coenx:ready", event => {
     ensurePlaying();
     fire("pointerdown", "ball");
     fire("pointerup", "ball");
-    document.querySelector("canvas, svg").dispatchEvent(new MouseEvent("click", { bubbles: true, ...pointFor("ball") }));
+    // DOM-dispatched pointer events do not synthesize the click a browser emits after pointerup.
+    targetFor("ball").dispatchEvent(new MouseEvent("click", { bubbles: true, ...pointFor("ball") }));
     const hudAfterKick = readHud();
     // Drag the ball: start -> move -> end throws it with live physics.
     ensurePlaying();

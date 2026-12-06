@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises"
+import { lstat, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { createZip, readZip, crc32 } from "../src/container/zip"
@@ -66,9 +66,20 @@ describe(".coenx4 container", () => {
   test("pack -> unpack -> validate round-trip with embedded media", async () => {
     const root = await workspace()
     try {
-      await writeFile(path.join(root, "dot.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"))
+      await writeFile(
+        path.join(root, "dot.png"),
+        Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+          "base64",
+        ),
+      )
       const out = path.join(root, "out.coenx4")
-      const packed = await packCoenx({ composition: composition(), projectRoot: root, outputPath: out, renderer: "canvas" })
+      const packed = await packCoenx({
+        composition: composition(),
+        projectRoot: root,
+        outputPath: out,
+        renderer: "canvas",
+      })
       expect(packed.manifest.version).toBe(CONTAINER_VERSION)
       expect(packed.manifest.media.length).toBeGreaterThan(0)
       const info = await stat(out)
@@ -89,6 +100,59 @@ describe(".coenx4 container", () => {
       expect(validation.ok).toBe(true)
       expect(validation.issues).toEqual([])
       expect(validation.manifest!.compositionId).toBe("container-test")
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  }, 60000)
+
+  test("refuses to overwrite an existing container unless overwrite is explicit", async () => {
+    const root = await workspace()
+    try {
+      await writeFile(
+        path.join(root, "dot.png"),
+        Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+          "base64",
+        ),
+      )
+      const out = path.join(root, "existing.coenx4")
+      await writeFile(out, "keep-this-file")
+
+      await expect(
+        packCoenx({
+          composition: composition(),
+          projectRoot: root,
+          outputPath: out,
+          renderer: "canvas",
+          overwrite: false,
+        }),
+      ).rejects.toThrow()
+
+      expect(await readFile(out, "utf8")).toBe("keep-this-file")
+
+      const packed = await packCoenx({
+        composition: composition(),
+        projectRoot: root,
+        outputPath: out,
+        renderer: "canvas",
+        overwrite: true,
+      })
+      expect(packed.bytes).toBe((await stat(out)).size)
+      expect(await readFile(out)).not.toEqual(Buffer.from("keep-this-file"))
+
+      const protectedFile = path.join(root, "protected.txt")
+      await writeFile(protectedFile, "must-not-be-modified")
+      await rm(out)
+      await symlink(protectedFile, out)
+      await packCoenx({
+        composition: composition(),
+        projectRoot: root,
+        outputPath: out,
+        renderer: "canvas",
+        overwrite: true,
+      })
+      expect((await lstat(out)).isSymbolicLink()).toBe(false)
+      expect(await readFile(protectedFile, "utf8")).toBe("must-not-be-modified")
     } finally {
       await rm(root, { recursive: true, force: true })
     }

@@ -1,4 +1,4 @@
-import { createEffect, on, onCleanup, createSignal} from "solid-js"
+import { createEffect, on, onCleanup, createSignal } from "solid-js"
 import { createStore } from "solid-js/store"
 import { authFetch } from "@/utils/auth-client"
 
@@ -21,9 +21,9 @@ export type VoiceStatus = "off" | "connecting" | "idle" | "listening" | "thinkin
 export interface VoiceClientOptions {
   /** Session to attach spoken replies to; `undefined` = new session (listen with empty id). */
   sessionID: () => string | undefined
-  sttEngine: () => "local" | "cloud" | "whisper"
+  sttEngine: () => "local" | "cloud"
   sttLang: () => "auto" | "en" | "ar"
-  /** GPU acceleration preference (whisper STT device selection). */
+  /** Prefer CUDA for native Supertonic TTS when the installed ONNX Runtime supports it. */
   gpu?: () => boolean
   /** Draft mode: gateway keeps the HUD listening; the pill holds the draft for review. */
   draftMode?: () => boolean
@@ -51,6 +51,8 @@ export function createVoiceClient(options: VoiceClientOptions) {
 
   let ws: WebSocket | null = null
   let ticket: string | null = null
+  let ticketSessionID = ""
+  let sessionTransition = 0
   // Reconnect state: tickets are one-time, so a drop must never reuse one —
   // onclose clears it and a bounded backoff re-fetches a fresh ticket.
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -112,7 +114,14 @@ export function createVoiceClient(options: VoiceClientOptions) {
   }
 
   // ------------------------------------------------------------------ mic ---
-  const mic = { stream: null as MediaStream | null, node: null as ScriptProcessorNode | null, ctx: null as AudioContext | null, on: false, silenceMs: 0, sawSpeech: false }
+  const mic = {
+    stream: null as MediaStream | null,
+    node: null as ScriptProcessorNode | null,
+    ctx: null as AudioContext | null,
+    on: false,
+    silenceMs: 0,
+    sawSpeech: false,
+  }
 
   function downsampleTo16k(input: Float32Array, fromRate: number): Int16Array {
     const ratio = fromRate / 16000
@@ -178,8 +187,8 @@ export function createVoiceClient(options: VoiceClientOptions) {
   }
 
   // ------------------------------------------------------------------- ws ---
-  function send(obj: Record<string, unknown>) {
-    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj))
+  function send(obj: Record<string, unknown>, target: WebSocket | null = ws) {
+    if (target && target.readyState === WebSocket.OPEN) target.send(JSON.stringify(obj))
   }
 
   function handleMessage(m: Record<string, any>) {
@@ -187,6 +196,26 @@ export function createVoiceClient(options: VoiceClientOptions) {
       case "state":
         setStore("status", m.state as VoiceStatus)
         break
+      case "session-error": {
+        userDisabled = true
+        sessionTransition++
+        setStore("status", "error")
+        setStore("notice", String(m.message ?? "voice session was rejected"))
+        stopMic()
+        stopAllPlayback()
+        const rejectedSocket = ws
+        const rejectedSessionID = ticketSessionID
+        ws = null
+        ticket = null
+        ticketSessionID = ""
+        rejectedSocket?.close(4003, "voice session rejected")
+        void authFetch("/voice/listen", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ sessionID: rejectedSessionID, on: false }),
+        }).catch(() => {})
+        break
+      }
       case "tts-ready":
         ttsSampleRate = m.sample_rate ?? 44100
         break
@@ -235,15 +264,18 @@ export function createVoiceClient(options: VoiceClientOptions) {
   // reconnect with it — the poisoned-reconnect fix (a consumed ticket is never
   // reused, and every attempt re-authenticates).
   async function reauthAndConnect() {
+    const transition = ++sessionTransition
+    const sessionID = options.sessionID() ?? ""
     const response = await authFetch("/voice/listen", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        sessionID: options.sessionID() ?? "",
+        sessionID,
         lang: options.sttLang(),
         on: true,
       }),
     })
+    if (transition !== sessionTransition || userDisabled) return
     if (!response.ok) {
       scheduleReconnect()
       return
@@ -253,30 +285,43 @@ export function createVoiceClient(options: VoiceClientOptions) {
       scheduleReconnect()
       return
     }
+    if (transition !== sessionTransition || userDisabled) return
     ticket = data.ticket
+    ticketSessionID = sessionID
     connect()
   }
 
   function connect() {
     if (!ticket) return
     const protocol = location.protocol === "https:" ? "wss" : "ws"
-    ws = new WebSocket(`${protocol}://${location.host}/voice/ws?ticket=${encodeURIComponent(ticket)}`)
-    ws.binaryType = "arraybuffer"
-    ws.onopen = () => {
+    const socket = new WebSocket(`${protocol}://${location.host}/voice/ws?ticket=${encodeURIComponent(ticket)}`)
+    ws = socket
+    socket.binaryType = "arraybuffer"
+    socket.onopen = () => {
+      if (ws !== socket) {
+        socket.close()
+        return
+      }
       reconnectAttempts = 0
-      send({
-        type: "voice-config",
-        sttEngine: options.sttEngine(),
-        sttLang: options.sttLang(),
-        autoCorrect: true,
-        draftMode: options.draftMode?.(),
-        gpu: options.gpu?.() ?? true,
-      })
-      send({
-        type: "session-listen",
-        sessionId: options.sessionID() ?? "",
-        lang: options.sttLang() === "ar" ? "ar" : "en",
-      })
+      send(
+        {
+          type: "session-listen",
+          sessionId: ticketSessionID,
+          lang: options.sttLang() === "ar" ? "ar" : "en",
+        },
+        socket,
+      )
+      send(
+        {
+          type: "voice-config",
+          sttEngine: options.sttEngine(),
+          sttLang: options.sttLang(),
+          autoCorrect: true,
+          draftMode: options.draftMode?.(),
+          gpu: options.gpu?.() ?? true,
+        },
+        socket,
+      )
       setStore("status", "idle")
       setStore("notice", null)
       void startMic().catch((error: unknown) => {
@@ -284,7 +329,8 @@ export function createVoiceClient(options: VoiceClientOptions) {
         setStore("notice", String((error as Error)?.message ?? error))
       })
     }
-    ws.onclose = () => {
+    socket.onclose = () => {
+      if (ws !== socket) return
       ws = null
       ticket = null // one-time ticket consumed — never reconnect with it
       if (userDisabled) return
@@ -295,7 +341,8 @@ export function createVoiceClient(options: VoiceClientOptions) {
       }
       scheduleReconnect()
     }
-    ws.onmessage = (event) => {
+    socket.onmessage = (event) => {
+      if (ws !== socket) return
       if (typeof event.data !== "string") return
       try {
         handleMessage(JSON.parse(event.data))
@@ -309,6 +356,8 @@ export function createVoiceClient(options: VoiceClientOptions) {
   async function enable() {
     if (store.status !== "off") return
     userDisabled = false
+    const transition = ++sessionTransition
+    const sessionID = options.sessionID() ?? ""
     reconnectAttempts = 0
     setStore("status", "connecting")
     setStore("notice", null)
@@ -318,11 +367,12 @@ export function createVoiceClient(options: VoiceClientOptions) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          sessionID: options.sessionID() ?? "",
+          sessionID,
           lang: options.sttLang() === "ar" ? "ar" : "en",
           on: true,
         }),
       })
+      if (transition !== sessionTransition || userDisabled) return
       if (!response.ok) {
         const detail = await response.json().catch(() => null)
         setStore("status", "error")
@@ -333,14 +383,17 @@ export function createVoiceClient(options: VoiceClientOptions) {
         return
       }
       const data = (await response.json()) as { ticket?: string | null }
+      if (transition !== sessionTransition || userDisabled) return
       if (!data.ticket) {
         setStore("status", "error")
         setStore("notice", "voice gateway did not issue a connection ticket")
         return
       }
       ticket = data.ticket
+      ticketSessionID = sessionID
       connect()
     } catch (error) {
+      if (transition !== sessionTransition || userDisabled) return
       setStore("status", "error")
       setStore("notice", String((error as Error)?.message ?? error))
     }
@@ -349,6 +402,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
   async function disable() {
     if (store.status === "off") return
     userDisabled = true
+    sessionTransition++
     if (reconnectTimer) {
       clearTimeout(reconnectTimer)
       reconnectTimer = null
@@ -359,6 +413,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
     ws?.close()
     ws = null
     ticket = null
+    ticketSessionID = ""
     setStore("status", "off")
     setStore("partial", "")
     setStore("notice", null)
@@ -402,13 +457,50 @@ export function createVoiceClient(options: VoiceClientOptions) {
       (sessionID, previous) => {
         if (store.status === "off" || store.status === "error") return
         if (!sessionID || sessionID === previous) return
-        const lang = options.sttLang() === "ar" ? "ar" : "en"
+        const transition = ++sessionTransition
+        const previousSessionID = previous ?? ""
+        const oldSocket = ws
+        if (oldSocket?.readyState === WebSocket.OPEN) {
+          send({ type: "session-listen-off" }, oldSocket)
+        }
+        stopMic()
+        stopAllPlayback()
+        ws = null
+        ticket = null
+        oldSocket?.close(4001, "voice session changed")
+        if (previousSessionID !== sessionID) {
+          void authFetch("/voice/listen", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ sessionID: previousSessionID, on: false }),
+          }).catch(() => {})
+        }
+        setStore("status", "connecting")
+        setStore("partial", "")
         void authFetch("/voice/listen", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ sessionID, lang, on: true }),
-        }).catch(() => {})
-        send({ type: "session-listen", sessionId: sessionID, lang: options.sttLang() })
+          body: JSON.stringify({
+            sessionID,
+            lang: options.sttLang() === "ar" ? "ar" : "en",
+            on: true,
+          }),
+        })
+          .then(async (response) => {
+            if (!response.ok) throw new Error("voice session rebind failed (HTTP " + response.status + ")")
+            const data = (await response.json().catch(() => null)) as { ticket?: string | null } | null
+            if (!data?.ticket) throw new Error("voice gateway did not issue a session ticket")
+            if (transition !== sessionTransition || userDisabled) return
+            ticket = data.ticket
+            ticketSessionID = sessionID
+            reconnectAttempts = 0
+            connect()
+          })
+          .catch((error: unknown) => {
+            if (transition !== sessionTransition) return
+            setStore("status", "error")
+            setStore("notice", String((error as Error)?.message ?? error))
+          })
       },
       { defer: true },
     ),

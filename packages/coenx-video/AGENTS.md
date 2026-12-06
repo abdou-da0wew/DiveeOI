@@ -15,3 +15,13 @@
 - The world-showcase (`scripts/world-showcase-composition.ts`) is the reference world: ball arena (click impulse, hover, drag-throw, collide counters), molecules heat chamber (gravity-free gas, thermal impulses, hot/cold color overrides) and a grounded quiz. Pack with `bun scripts/pack-showcase.ts` into `exports/` and drive it in the session viewer; the headless proof is `test/world-demo.test.ts`.
 - Run `bun test` and `bun run typecheck` in this package. Run native `cargo fmt --check`, `cargo test --offline`, and `cargo clippy --offline -- -D warnings` when changing Rust.
 - After changing Rust or the physics hot path, re-measure: `bun scripts/bench-live-physics.ts` (in-process JS, the interactive player path) and `bun scripts/bench-native-physics.ts` (sidecar batch path, includes spawn + JSON round-trip). Both sidecars were built + verified 2026-11-27 (Rust 1.100.0): `coenx-video-native` 607 KB via `bun run build:native`, `divee-retrieval` 4 MB via `cargo build --release` in `packages/learning/native/retrieval`. The sidecar never runs in the interactive player — the browser cannot spawn it, and per-frame JSON round-trips would regress the hot path; native amortizes in the headless export batch where `simulate` + cairo `render_frame` share one process.
+
+## Current integration and evidence guardrails — 2026-12-04
+
+- Verify the render output through the application's session file endpoint in both Bun development and compiled-binary execution. A renderer returning success is not sufficient if the generated path is outside the served instance directory.
+- coenx_video_lesson currently follows generic CML packing; do not claim it independently builds a retrieval-grounded lesson or validates source citations.
+- Check the canonical registry before naming a tool as available. A prompt/tool description alone does not prove registration.
+- The fresh 44-body physics benchmark's 0.0629 ms/step median is simulation-only. It is not full-frame rendering, export throughput, or FFmpeg performance.
+- Preserve the distinction between measured performance, computed budgets, source-audit observations, and unmeasured metrics.
+
+See ../../docs/research/FEATURE_STATUS_2026-12-04.md.

@@ -1,4 +1,5 @@
 import { StreamingChunker } from "@diveeoi/voice/chunker"
+import { createVoiceTicketStore, type VoiceTicketContext } from "@diveeoi/voice/access"
 import { randomUUID } from "node:crypto"
 import { existsSync } from "node:fs"
 import path from "node:path"
@@ -43,7 +44,7 @@ const listeningSessions = new Map<string, "en" | "ar">()
 const partTypes = new Map<string, string>()
 const partSessions = new Map<string, string>()
 const chunkers = new Map<string, StreamingChunker>()
-const tickets = new Map<string, number>()
+const tickets = createVoiceTicketStore()
 
 let child: Bun.Subprocess<"ignore", "ignore", "inherit"> | null = null
 let ensurePromise: Promise<boolean> | null = null
@@ -118,9 +119,9 @@ function say(text: string, sessionId: string) {
         body: JSON.stringify({ text, lang, sessionId }),
         signal: AbortSignal.timeout(5000),
       })
-      if (!response.ok) log(`say rejected (${response.status}): ${text.slice(0, 48)}`)
+      if (!response.ok) log("say rejected (" + response.status + ") for session " + sessionId)
     } catch {
-      log(`say failed for session ${sessionId} (gateway down?): ${text.slice(0, 48)}`)
+      log("say failed for session " + sessionId + " (gateway down?)")
     }
   })()
 }
@@ -206,26 +207,12 @@ function ensureBusListener() {
 // (the bus lives in packages/server; resolve it lazily).
 import { GlobalBus as GlobalBusRef } from "@/bus/global"
 
-function issueTicket(): string {
-  const now = Date.now()
-  for (const [ticket, expiry] of tickets) {
-    if (expiry < now) tickets.delete(ticket)
-  }
-  const ticket = randomUUID()
-  tickets.set(ticket, now + 30_000)
-  return ticket
-}
-
 export interface ListenResult {
   ticket: string | null
 }
 
 /** Registers/unregisters a session for spoken teacher replies. */
-export async function listen(input: {
-  sessionID: string
-  lang: "en" | "ar"
-  on: boolean
-}): Promise<ListenResult> {
+export async function listen(input: { sessionID: string; lang: "en" | "ar"; on: boolean }): Promise<ListenResult> {
   if (!input.on) {
     dropSession(input.sessionID)
     return { ticket: null }
@@ -238,15 +225,90 @@ export async function listen(input: {
     )
   }
   listeningSessions.set(input.sessionID, input.lang)
-  return { ticket: issueTicket() }
+  return { ticket: tickets.issue(input.sessionID) }
 }
 
-/** Single-use ticket check for the `/voice/ws` upgrade handshake. */
-export function consumeTicket(ticket: string): boolean {
-  const expiry = tickets.get(ticket)
-  if (!expiry || expiry < Date.now()) return false
-  tickets.delete(ticket)
-  return true
+/** Single-use ticket check; returns the session identity bound at issuance. */
+export function consumeTicket(ticket: string): VoiceTicketContext | null {
+  return tickets.consume(ticket)
+}
+
+/** Internal upstream URL. The bridge secret never appears in the browser URL. */
+export function gatewayWebSocketTarget(context: VoiceTicketContext): URL {
+  const target = new URL("/voice/ws", gatewayURL())
+  target.searchParams.set("bridge", bridgeToken)
+  target.searchParams.set("session", context.sessionID)
+  target.searchParams.set("channel", context.channelID)
+  return target
+}
+
+const MAX_RENDERED_AUDIO_BYTES = 16 * 1024 * 1024 + 44
+
+/** Render a bounded narration WAV through the authenticated local Voice gateway. */
+export async function renderAudio(input: {
+  text: string
+  lang?: "en" | "ar"
+  signal?: AbortSignal
+}): Promise<Uint8Array> {
+  if (process.env.VOICE_GATEWAY_URL && !process.env.VOICE_BRIDGE_TOKEN) {
+    throw new VoiceGatewayUnavailableError("VOICE_BRIDGE_TOKEN must be configured when using an external voice gateway")
+  }
+  if (!(await ensureGateway())) {
+    throw new VoiceGatewayUnavailableError("voice gateway is unavailable")
+  }
+
+  const response = await fetch(new URL("/voice/render-audio", gatewayURL()), {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-voice-bridge": bridgeToken,
+    },
+    body: JSON.stringify({ text: input.text, lang: input.lang ?? detectLang(input.text) }),
+    signal: AbortSignal.any([input.signal ?? new AbortController().signal, AbortSignal.timeout(65_000)]),
+  })
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "")
+    throw new Error("voice audio render failed (" + response.status + ")" + (detail ? ": " + detail.slice(0, 240) : ""))
+  }
+
+  const contentType = response.headers.get("content-type") ?? ""
+  if (!contentType.toLowerCase().includes("audio/wav")) {
+    await response.body?.cancel().catch(() => {})
+    throw new Error("voice gateway returned an unexpected audio content type")
+  }
+
+  const reader = response.body?.getReader()
+  if (!reader) throw new Error("voice gateway returned an empty audio response")
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      total += value.byteLength
+      if (total > MAX_RENDERED_AUDIO_BYTES) {
+        await reader.cancel().catch(() => {})
+        throw new Error("voice audio response exceeds the 16 MiB size limit")
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+
+  if (total < 44) throw new Error("voice gateway returned an invalid WAV file")
+  const wav = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    wav.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  if (String.fromCharCode(...wav.subarray(0, 4)) !== "RIFF" || String.fromCharCode(...wav.subarray(8, 12)) !== "WAVE") {
+    throw new Error("voice gateway returned an invalid WAV header")
+  }
+  return wav
 }
 
 /** Diagnostics. */

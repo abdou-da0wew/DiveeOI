@@ -16,8 +16,7 @@ scripts/fetch-models.sh          # vosk models + libvosk.so + supertonic-3 (~2.2
 cargo build --release            # links lib/libvosk.so via build.rs
 ```
 
-Runtime deps: `libonnxruntime` (pip `onnxruntime` or system; `ORT_DYLIB_PATH`
-overrides — identical to divee-retrieval). `libvosk.so` is vendored in `lib/`.
+Runtime deps: system libonnxruntime (ORT_DYLIB_PATH overrides; no Python package is required). The sidecar discovers common system library paths without scanning Python environments. libvosk.so is vendored in lib/. CUDA execution is selected per ONNX session when the CUDA provider is available; provider/session failures fall back to CPU. Set DIVEEOI_VOICE_GPU_MEMORY_MB to a bounded arena cap (default 256 MiB, clamped to 128–384 MiB); CPU inference uses at most four intra-op threads.
 
 ## Run
 
@@ -40,3 +39,7 @@ NDJSON over stdin/stdout: requests carry `id`+`op`; async events carry
 - vosk: Apache-2.0 (libvosk.so from the alphacep vosk-api release).
 - vosk models: Apache-2.0 (`vosk-model-small-en-us-0.15`,
   `vosk-model-ar-0.22`, `vosk-model-small-ar-tn-0.1-linto` fallback).
+
+## Current integration status — 2026-12-04
+
+Speech recognition and synthesis inference run in this Rust sidecar only. The gateway authenticates browser sockets with the main-server ticket bridge and shared secret, binds each socket to a session/channel, and enforces one active microphone lease. Real local Supertonic TTS through the authenticated render endpoint and Rust/Vosk STT through the authenticated WebSocket microphone-frame path were exercised on 2026-12-07. A full interactive browser → app session → LLM → playback run and formal WER/CER or MOS measurements remain outstanding.

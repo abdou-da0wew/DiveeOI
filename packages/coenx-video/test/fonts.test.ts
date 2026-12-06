@@ -56,12 +56,19 @@ describe("custom font loading", () => {
     const os = await import("node:os")
     const path = await import("node:path")
     const { spawnSync } = await import("node:child_process")
+    const { existsSync } = await import("node:fs")
     const work = await mkdtemp(path.join(os.tmpdir(), "coenx-font-test-"))
     try {
       const source = path.join(work, "in.woff2")
       const target = path.join(work, "out.ttf")
       await writeFile(source, Buffer.from(encoded, "base64"))
-      const result = spawnSync("python3", ["-c", script, source, target], { stdio: "ignore" })
+      const localPython = path.resolve(
+        import.meta.dir,
+        "../.venv",
+        process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
+      )
+      const python = process.env.COENX_VIDEO_PYTHON || (existsSync(localPython) ? localPython : "python3")
+      const result = spawnSync(python, ["-c", script, source, target], { stdio: "ignore" })
       if (result.status !== 0) throw new Error("fontTools conversion failed")
       const ttf = await readFile(target)
       const internalFamily = manifest.families[0]!.family

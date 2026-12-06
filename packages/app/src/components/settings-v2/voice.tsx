@@ -14,7 +14,7 @@ import { SettingsRowV2 } from "./parts/row"
 import "./settings-v2.css"
 
 type LangOption = { value: "auto" | "en" | "ar"; label: string }
-type EngineOption = { value: "whisper" | "local" | "cloud"; label: string }
+type EngineOption = { value: "local" | "cloud"; label: string }
 type SpeedOption = { value: string; label: string }
 
 export const SettingsVoiceV2: Component = () => {
@@ -27,8 +27,7 @@ export const SettingsVoiceV2: Component = () => {
     { value: "ar", label: "العربية (Arabic)" },
   ]
   const engineOptions: EngineOption[] = [
-    { value: "whisper", label: "Accurate finals (recommended)" },
-    { value: "local", label: "On-device (lightest)" },
+    { value: "local", label: "On-device (Rust/Vosk)" },
     { value: "cloud", label: "Cloud (OpenAI-compatible)" },
   ]
   const speedOptions: SpeedOption[] = [

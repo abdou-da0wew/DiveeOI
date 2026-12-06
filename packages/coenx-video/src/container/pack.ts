@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { validateComposition, VideoValidationError, totalFrames } from "../model/validate"
@@ -57,6 +57,8 @@ export interface CoenxPackOptions {
   outputPath: string
   renderer?: "canvas" | "svg"
   meta?: Record<string, string>
+  /** When false, refuse to replace an existing output file. */
+  overwrite?: boolean
 }
 
 function mimeType(file: string) {
@@ -68,7 +70,9 @@ function isDataUri(value: string) {
 }
 
 /** Collects every referenced media source (assets, video/image nodes, audio, fonts). */
-function referencedSources(composition: VideoComposition): Array<{ key: string; source: string; kind: "media" | "audio" | "font" }> {
+function referencedSources(
+  composition: VideoComposition,
+): Array<{ key: string; source: string; kind: "media" | "audio" | "font" }> {
   const sources: Array<{ key: string; source: string; kind: "media" | "audio" | "font" }> = []
   const seen = new Set<string>()
   const push = (key: string, source: string, kind: "media" | "audio" | "font") => {
@@ -84,8 +88,10 @@ function referencedSources(composition: VideoComposition): Array<{ key: string; 
       }
     }
   }
-  for (const track of composition.audio ?? []) push(track.id, composition.assets?.[track.source] ?? track.source, "audio")
-  for (const font of composition.fonts ?? []) push(`font:${font.family}`, composition.assets?.[font.src] ?? font.src, "font")
+  for (const track of composition.audio ?? [])
+    push(track.id, composition.assets?.[track.source] ?? track.source, "audio")
+  for (const font of composition.fonts ?? [])
+    push(`font:${font.family}`, composition.assets?.[font.src] ?? font.src, "font")
   return sources
 }
 
@@ -94,7 +100,9 @@ function referencedSources(composition: VideoComposition): Array<{ key: string; 
  * data URIs), a self-contained standalone player.html, the raw media files
  * for unpacking, and a machine-readable manifest.
  */
-export async function packCoenx(options: CoenxPackOptions): Promise<{ outputPath: string; manifest: CoenxManifest; bytes: number }> {
+export async function packCoenx(
+  options: CoenxPackOptions,
+): Promise<{ outputPath: string; manifest: CoenxManifest; bytes: number }> {
   const projectRoot = await realpath(path.resolve(options.projectRoot))
   const validated = validateComposition(options.composition)
   const outputPath = path.resolve(options.outputPath)
@@ -121,7 +129,10 @@ export async function packCoenx(options: CoenxPackOptions): Promise<{ outputPath
           fontFiles.push({ family: reference.key.slice(5) })
         } else {
           const extension = Object.entries(EXTENSION_MIME).find(([, value]) => value === mime)?.[0] ?? ".bin"
-          mediaEntries.push({ name: `media/embedded-${String(mediaIndex++).padStart(4, "0")}${extension}`, data: bytes })
+          mediaEntries.push({
+            name: `media/embedded-${String(mediaIndex++).padStart(4, "0")}${extension}`,
+            data: bytes,
+          })
         }
         continue
       }
@@ -175,9 +186,13 @@ export async function packCoenx(options: CoenxPackOptions): Promise<{ outputPath
       splitting: false,
       sourcemap: "none",
     })
-    if (!runtime.success) throw new Error(runtime.logs.map((log) => log.message).join("\n") || "Failed to build the standalone player")
+    if (!runtime.success)
+      throw new Error(runtime.logs.map((log) => log.message).join("\n") || "Failed to build the standalone player")
     const runtimeText = await runtime.outputs[0]!.text()
-    const safeJson = JSON.stringify(embedded).replaceAll("<", "\\u003c").replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029")
+    const safeJson = JSON.stringify(embedded)
+      .replaceAll("<", "\\u003c")
+      .replaceAll("\u2028", "\\u2028")
+      .replaceAll("\u2029", "\\u2029")
     const playerHtml = `<!doctype html>
 <html lang="en">
 <head>
@@ -227,9 +242,24 @@ main{width:min(100%,1280px)}h1{font-size:clamp(18px,3vw,28px);font-weight:600;ma
       { name: "composition.json", data: JSON.stringify(embedded, null, 2) },
       ...mediaEntries,
     ])
-    if (zip.length > MAX_CONTAINER_BYTES) throw new Error(`Container exceeds the ${MAX_CONTAINER_BYTES / 1024 / 1024} MB limit`)
+    if (zip.length > MAX_CONTAINER_BYTES)
+      throw new Error(`Container exceeds the ${MAX_CONTAINER_BYTES / 1024 / 1024} MB limit`)
     await mkdir(path.dirname(outputPath), { recursive: true })
-    await writeFile(outputPath, zip)
+    if (options.overwrite === false) {
+      await writeFile(outputPath, zip, { flag: "wx" })
+    } else {
+      // Write beside the destination, then atomically rename into place. This
+      // replaces a symlink itself rather than following it, and avoids exposing
+      // a partially-written container if the process is interrupted.
+      const writeRoot = await mkdtemp(path.join(path.dirname(outputPath), ".coenx-write-"))
+      try {
+        const temporaryPath = path.join(writeRoot, "container.coenx4")
+        await writeFile(temporaryPath, zip, { flag: "wx" })
+        await rename(temporaryPath, outputPath)
+      } finally {
+        await rm(writeRoot, { recursive: true, force: true })
+      }
+    }
     return { outputPath, manifest, bytes: zip.length }
   } finally {
     await rm(tempRoot, { recursive: true, force: true })
@@ -246,7 +276,8 @@ function safeEntryName(name: string) {
 /** Unpacks a .coenx4 container into a directory (composition.json + media + player). */
 export async function unpackCoenx(inputPath: string, outputDirectory: string) {
   const bytes = await readFile(inputPath)
-  if (bytes.length > MAX_CONTAINER_BYTES) throw new Error(`Container exceeds the ${MAX_CONTAINER_BYTES / 1024 / 1024} MB limit`)
+  if (bytes.length > MAX_CONTAINER_BYTES)
+    throw new Error(`Container exceeds the ${MAX_CONTAINER_BYTES / 1024 / 1024} MB limit`)
   const entries = readZip(bytes)
   await mkdir(outputDirectory, { recursive: true })
   for (const [name, data] of entries) {
@@ -276,13 +307,15 @@ export async function validateCoenx(inputPath: string): Promise<CoenxValidation>
     const compositionRaw = entries.get("composition.json")
     const embedded = entries.get("player.html")
     if (embedded) {
-      if (!embedded.toString("utf8").includes("__COENX_COMPOSITION__")) issues.push("player.html does not embed the composition")
+      if (!embedded.toString("utf8").includes("__COENX_COMPOSITION__"))
+        issues.push("player.html does not embed the composition")
     }
     if (entries.has("coenx.json")) {
       manifest = JSON.parse(entries.get("coenx.json")!.toString("utf8")) as CoenxManifest
       if (manifest.format !== CONTAINER_FORMAT) issues.push(`unexpected container format: ${manifest.format}`)
       if (manifest.version !== CONTAINER_VERSION) issues.push(`unexpected container version: ${manifest.version}`)
-      if (!manifest.stage?.width || !manifest.stage?.height || !manifest.stage?.fps) issues.push("manifest stage is incomplete")
+      if (!manifest.stage?.width || !manifest.stage?.height || !manifest.stage?.fps)
+        issues.push("manifest stage is incomplete")
       if (!(manifest.totalFrames > 0)) issues.push("manifest totalFrames must be positive")
       for (const media of manifest.media ?? []) {
         if (!entries.has(media)) issues.push(`manifest references missing media file: ${media}`)
@@ -293,7 +326,8 @@ export async function validateCoenx(inputPath: string): Promise<CoenxValidation>
       try {
         validateComposition(composition)
       } catch (error) {
-        if (error instanceof VideoValidationError) issues.push(...error.issues.slice(0, 25).map((issue) => `composition: ${issue}`))
+        if (error instanceof VideoValidationError)
+          issues.push(...error.issues.slice(0, 25).map((issue) => `composition: ${issue}`))
         else issues.push(`composition validation failed: ${error instanceof Error ? error.message : String(error)}`)
       }
       // Interactive targets must resolve even after container-scene jumps.
@@ -303,7 +337,10 @@ export async function validateCoenx(inputPath: string): Promise<CoenxValidation>
             if (action.type === "goto" && !composition.scenes.some((target) => target.id === action.sceneId)) {
               issues.push(`interaction ${interaction.id} jumps to missing scene ${action.sceneId}`)
             }
-            if (action.type === "playAudio" && !(composition.audio ?? []).some((track) => track.id === action.trackId)) {
+            if (
+              action.type === "playAudio" &&
+              !(composition.audio ?? []).some((track) => track.id === action.trackId)
+            ) {
               issues.push(`interaction ${interaction.id} plays missing audio track ${action.trackId}`)
             }
           }
@@ -320,7 +357,8 @@ export async function validateCoenx(inputPath: string): Promise<CoenxValidation>
             try {
               validateComposition(composition)
             } catch (error) {
-              if (error instanceof VideoValidationError) issues.push(...error.issues.slice(0, 25).map((issue) => `composition: ${issue}`))
+              if (error instanceof VideoValidationError)
+                issues.push(...error.issues.slice(0, 25).map((issue) => `composition: ${issue}`))
             }
           } catch {
             issues.push("embedded composition is not valid JSON")

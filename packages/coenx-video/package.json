@@ -26,7 +26,8 @@
     "build:native": "cargo build --manifest-path native/coenx-video-native/Cargo.toml --release",
     "fmt:native": "cargo fmt --manifest-path native/coenx-video-native/Cargo.toml --all -- --check",
     "lint": "oxlint src test scripts",
-    "vendor:imagemagick": "bun scripts/vendor-imagemagick.ts"
+    "vendor:imagemagick": "bun scripts/vendor-imagemagick.ts",
+    "setup:python": "bash scripts/setup-renderer-python.sh"
   },
   "dependencies": {},
   "devDependencies": {

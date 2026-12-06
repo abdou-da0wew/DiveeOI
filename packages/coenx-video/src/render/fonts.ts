@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process"
+import { existsSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import type { VideoComposition, VisualNode } from "../model/types"
@@ -15,6 +16,13 @@ function textNodes(nodes: VisualNode[]) {
 function escapeXml(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 }
+
+const localPython = path.resolve(
+  import.meta.dir,
+  "../../.venv",
+  process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
+)
+const FONT_TOOLS_PYTHON = process.env.COENX_VIDEO_PYTHON || (existsSync(localPython) ? localPython : "python3")
 
 const WOFF2_TO_TTF_SCRIPT = [
   "import sys",
@@ -42,7 +50,7 @@ async function convertWoff2ToTtf(fontsDirectory: string, files: string[]): Promi
   }).filter((job): job is string => job !== undefined)
   if (!jobs.length) return 0
   return await new Promise((resolve) => {
-    const child = spawn("python3", ["-c", WOFF2_TO_TTF_SCRIPT, ...jobs], { stdio: "ignore" })
+    const child = spawn(FONT_TOOLS_PYTHON, ["-c", WOFF2_TO_TTF_SCRIPT, ...jobs], { stdio: "ignore" })
     const timer = setTimeout(() => child.kill("SIGKILL"), 30_000)
     child.on("error", () => {
       clearTimeout(timer)

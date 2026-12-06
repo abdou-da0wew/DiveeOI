@@ -71,7 +71,7 @@ describe("SVG/ImageMagick standard 3D export", () => {
       ],
     }
     const result = await renderStandardVideo(composition, {
-      outputPath: "standard-gradients.mp4",
+      outputPath: path.join(projectRoot, "standard-gradients.mp4"),
       projectRoot,
       profile: {
         name: "low",
@@ -125,7 +125,7 @@ describe("SVG/ImageMagick standard 3D export", () => {
       ],
     }
     const result = await renderStandardVideo(composition, {
-      outputPath: "standard-path.mp4",
+      outputPath: path.join(projectRoot, "standard-path.mp4"),
       projectRoot,
       profile: {
         name: "low",
@@ -186,7 +186,7 @@ describe("SVG/ImageMagick standard 3D export", () => {
       ],
     }
     const result = await renderStandardVideo(composition, {
-      outputPath: "standard-reusable-clip.mp4",
+      outputPath: path.join(projectRoot, "standard-reusable-clip.mp4"),
       projectRoot,
       profile: {
         name: "low",
@@ -277,7 +277,7 @@ describe("SVG/ImageMagick standard 3D export", () => {
       ],
     }
     const result = await renderStandardVideo(composition, {
-      outputPath: "standard-3d.mp4",
+      outputPath: path.join(projectRoot, "standard-3d.mp4"),
       projectRoot,
       profile: {
         name: "low",

@@ -20,7 +20,7 @@ export interface SoundSettings {
 
 export interface VoiceSettings {
   /** STT engine: on-device vosk or a cloud transcription API. */
-  sttEngine: "local" | "cloud" | "whisper"
+  sttEngine: "local" | "cloud"
   /** Recognizer language ("auto" lets the gateway worker decide). */
   sttLang: "auto" | "en" | "ar"
   /** Speak agent responses live as they stream (gateway supertonic-3 TTS). */
@@ -31,7 +31,7 @@ export interface VoiceSettings {
   ttsSpeed: number
   /** Show live recognized speech directly in the prompt input as it is heard. */
   liveDraft: boolean
-  /** Use GPU acceleration where a feature supports it (whisper STT on CUDA; automatic CPU fallback). */
+  /** Use CUDA for Supertonic TTS when a CUDA-enabled ONNX Runtime is available; otherwise use CPU. */
   gpu: boolean
   /** Domain auto-correction of recognized text (never silent, chip shown). */
   autoCorrect: boolean
@@ -163,7 +163,7 @@ const defaultSettings: Settings = {
     errors: "nope-03",
   },
   voice: {
-    sttEngine: "whisper",
+    sttEngine: "local",
     sttLang: "auto",
     autoSpeak: true,
     ttsVoice: "M1",
@@ -375,8 +375,8 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         },
       },
       voice: {
-        sttEngine: withFallback(() => store.voice?.sttEngine, defaultSettings.voice.sttEngine),
-        setSttEngine(value: "local" | "cloud" | "whisper") {
+        sttEngine: () => (store.voice?.sttEngine === "cloud" ? "cloud" : "local"),
+        setSttEngine(value: "local" | "cloud") {
           setStore("voice", "sttEngine", value)
         },
         sttLang: withFallback(() => store.voice?.sttLang, defaultSettings.voice.sttLang),

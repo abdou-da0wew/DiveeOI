@@ -31,6 +31,12 @@ The package exposes a machine-readable capability matrix from `@diveeoi/coenx-vi
 
 The validation entry point deliberately avoids importing browser runtime modules, so server tool consumers do not need DOM libraries. It compiles the restricted CML subset or parses JSON, then calls the shared composition validator without executing project code or accessing media files.
 
+## Server tool output and permissions
+
+The DiveeOI server's `coenx_video_pack` and `coenx_video_lesson` tools ask for external-directory permission when the output root is outside the active worktree, then request edit permission for the generated `.coenx4` path. The server tools default to `overwrite: false`; an existing container is preserved unless the caller explicitly sets `overwrite: true`. Explicit replacement is written to a temporary file beside the destination and atomically renamed into place, avoiding partial output and symlink-following writes. The lower-level `packCoenx` API retains its compatibility default when `overwrite` is omitted; server tool calls always pass the explicit setting.
+
+`coenx_video_make_audio` uses the main server's authenticated Voice bridge. The model cannot choose a `gatewayUrl`; the bridge targets the configured local gateway, enforces a WAV response contract and byte cap, and requests external-directory/edit permission before saving `renders/<name>.wav`. Existing WAV files are preserved unless `overwrite: true` is explicit. External gateways require the same non-empty `VOICE_BRIDGE_TOKEN` in the main server and gateway environments.
+
 ## Built-in font catalogue
 
 The font library is local and bundled. It contains 16 families and 28 WOFF2 assets:
@@ -81,7 +87,7 @@ The workspace-facing mirror is in .agents/skills/. Bundled resources include the
   stills). New easings: `back-out`, `back-in-out`, `expo-out`, `expo-in-out`,
   `elastic-out`, `bounce-out`, shared by every backend.
 - **Count-up text**: text nodes accept `countFrom/countTo/countDecimals/
-  countPrefix/countSuffix` and animate `textProgress`; all renderers draw the
+countPrefix/countSuffix` and animate `textProgress`; all renderers draw the
   eased, formatted number.
 - **Finishing effects**: `grain` (deterministic per-frame noise) and
   `vignette` (radial edge darkening) join the bounded effect chain on native
@@ -154,3 +160,13 @@ Run the package checks from the workspace:
     bun run lint
 
 The native sidecar can be built with bun run build:native. Its Linux build/runtime needs Cairo, Pango, PangoCairo and Fontconfig development/runtime libraries. Run cargo fmt, test and clippy in native/coenx-video-native. The native frame renderer uses Cairo for vector rasterization and Pango for script shaping; TypeScript evaluates keyframes and streams PNGs to FFmpeg. Verify rendered output with ffprobe and inspect representative frames; a successful process exit alone is not sufficient.
+
+## Current DiveeOI integration status — 2026-12-04
+
+The current findings and measurements are maintained in [`../../docs/research/FEATURE_STATUS_2026-12-04.md`](../../docs/research/FEATURE_STATUS_2026-12-04.md#coenx-video). The live-physics microbenchmark measured a 0.0629 ms/step median for 44 bodies under its documented fixed-step conditions; this is not full-frame render or MP4 export throughput.
+
+The package's renderer and interactive runtime should not be conflated with complete product integration. In particular, packaged-binary render outputs must be verified through the session file-serving path, and the registered `coenx_video_lesson` currently follows generic pack behavior rather than independent retrieval-grounded lesson generation. Renderer tool descriptions are not a substitute for checking the canonical registry.
+
+## Renderer Python dependency
+
+Standard video rendering converts the bundled WOFF2 font assets to TTF for fontconfig/Pango compatibility. Install the pinned, package-local Python dependency with `bun run setup:python` from this package directory. The renderer automatically uses `.venv` when present; `COENX_VIDEO_PYTHON` can override the interpreter for packaged or managed deployments. No system Python packages are installed.

@@ -71,14 +71,15 @@ export const voiceWsRoute = HttpRouter.use((router) =>
     Effect.gen(function* () {
       const url = requestURL(request.url)
       const ticket = url.searchParams.get("ticket") ?? ""
-      if (!VoiceBridge.consumeTicket(ticket)) {
+      const ticketContext = VoiceBridge.consumeTicket(ticket)
+      if (!ticketContext) {
         return HttpServerResponse.text("invalid or expired voice ticket", { status: 401 })
       }
       const headers = request.headers as Record<string, string>
       if (headers["upgrade"]?.toLowerCase() !== "websocket") {
         return HttpServerResponse.text("websocket upgrade required", { status: 400 })
       }
-      return yield* HttpApiProxy.websocket(request, gatewayTarget(url))
+      return yield* HttpApiProxy.websocket(request, VoiceBridge.gatewayWebSocketTarget(ticketContext))
     }),
   ),
 ).pipe(Layer.provide([Socket.layerWebSocketConstructorGlobal, AdaptiveResourceDefaultLayer]))

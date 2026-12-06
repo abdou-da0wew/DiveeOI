@@ -31,8 +31,9 @@ impl Engine {
         styles_dir: &str,
         voice: &str,
         intra_threads: usize,
+        use_gpu: bool,
     ) -> Result<Self> {
-        let tts = load_text_to_speech(environment, onnx_dir, intra_threads)
+        let tts = load_text_to_speech(environment, onnx_dir, intra_threads, use_gpu)
             .context("supertonic-3 ONNX load failed")?;
         let style_path = format!("{styles_dir}/{voice}.json");
         let style = load_voice_style(&[style_path], false).context("voice style load failed")?;
