@@ -1,0 +1,87 @@
+DIVEeOI SCIENTIFIC RESEARCH - REPOSITORY INVENTORY
+Date: 2026-12-04
+Repository: /home/ababado/DiveeOI-ai-learning-update
+Branch: feature/tl-coenx-binary
+HEAD: 0864839
+
+SCOPE
+- Coenx Video
+- Targeted Learning
+- Voice Mode
+- Adaptive Performance
+- Cross-system integration and performance testing
+
+COENX VIDEO
+- packages/coenx-video/src/model/
+- packages/coenx-video/src/compiler/
+- packages/coenx-video/src/authoring/
+- packages/coenx-video/src/render/
+- packages/coenx-video/src/interactive/
+- packages/coenx-video/src/physics/
+- packages/coenx-video/native/coenx-video-native/
+- packages/coenx-video/scripts/bench-live-physics.ts
+- packages/server/src/tool/coenx-video.ts
+- packages/server/src/tool/registry.ts
+- packages/coenx-video/README.md
+
+TARGETED LEARNING
+- packages/learning/src/service.ts
+- packages/learning/src/runtime.ts
+- packages/learning/src/retrieve/hybrid.ts
+- packages/learning/src/retrieve/native-engine.ts
+- packages/learning/src/retrieve/gate.ts
+- packages/learning/src/session/turn.ts
+- packages/learning/src/grounding/verifier.ts
+- packages/learning/src/grounding/turn-state.ts
+- packages/learning/src/grounding/post.ts
+- packages/learning/src/embed/query-encoder.ts
+- packages/learning/src/embed/pipeline.ts
+- packages/learning/src/settings/defaults.ts
+- packages/learning/src/settings/schema.ts
+- packages/server/src/tool/learning/
+- packages/server/src/server/routes/instance/httpapi/handlers/targeted-learning.ts
+
+VOICE MODE
+- packages/voice/src/server.ts
+- packages/voice/src/chunker.ts
+- packages/voice/src/autocorrect.ts
+- packages/voice/src/native.ts
+- packages/learning/native/voice/src/main.rs
+- packages/learning/native/voice/src/stt.rs
+- packages/learning/native/voice/src/tts.rs
+- packages/server/src/voice/bridge.ts
+- packages/server/src/server/routes/instance/httpapi/handlers/voice.ts
+- packages/app/src/components/prompt-input/voice.ts
+- packages/app/src/components/settings-v2/voice.tsx
+- packages/app/src/pages/session/voice-speak-bridge.tsx
+- qa/evidence-2026-12-01/voice-shots/e2e-result.json
+- qa/evidence-2026-12-01/EVIDENCE-NOTES-2026-12-01.md
+
+ADAPTIVE PERFORMANCE
+- packages/db/src/adaptive/detect.ts
+- packages/db/src/adaptive/cgroup.ts
+- packages/db/src/adaptive/profiles.ts
+- packages/db/src/adaptive/service.ts
+- packages/db/src/adaptive/hooks.ts
+- packages/db/src/adaptive/shared.ts
+- packages/db/src/io/pressure.ts
+- packages/db/src/io/governor.ts
+- packages/db/src/database/database.ts
+- packages/db/src/pty/ticket.ts
+- packages/server/src/tool/registry.ts
+- packages/server/src/server/routes/instance/httpapi/websocket-tracker.ts
+- packages/server/src/main.ts
+- packages/server/src/dev/monitor.ts
+- packages/db/test/adaptive/
+
+PERFORMANCE HARNESS
+- packages/app/e2e/performance/
+- packages/app/e2e/performance/README.md
+- packages/app/e2e/performance/benchmark.ts
+- packages/app/e2e/performance/timeline/
+
+WORKTREE BASELINE
+- Tracked files clean before this research package was created.
+- Pre-existing untracked file: packages/app/s18-ui-probe.ts
+- Reports directory was already untracked from the prior audit.
+- No application source files were modified during this research pass.

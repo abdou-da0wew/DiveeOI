@@ -334,3 +334,13 @@ Layer.mergeAll(routes..., uiRoute).pipe(
 ## Memory scheduler must be provisioned exactly once
 
 `MemorySchedulerLive` (memory-scheduler.ts:180) calls `scheduler.start()` at BUILD time (background fiber). Duplicate provisioning = duplicate scheduler loops. Keep memory nodes OUT of the app group (main-era shape: group has domain nodes only); provision `SessionMemoryIntegration` via the boundary provideMerge and `MemoryScheduler` via the handler's own `LayerNode.buildLayer(MemoryScheduler.node)`. The shared memoMap dedupes service tags, but the build-time side effect makes one-instance discipline mandatory.
+
+## 2026-12-04 — feature integration and evidence boundaries
+
+- A tool description is not proof that a tool is registered. Compare declared names with the canonical registry before documenting an integration.
+- A successful render/export function is not proof that the resulting file is reachable through the app's session file endpoint. Verify the output path across packaged and development runtimes.
+- A session's selected book list is not an authorization boundary unless each book tool enforces it server-side. Never rely only on prompt instructions or client filtering.
+- A verifier that catches its own errors and returns `verified: true` is fail-open. Keep verifier status separate from answer correctness and never label citation presence as semantic faithfulness.
+- Changing a profile ref is not enough if the active semaphore/cache was constructed from a previous snapshot. Test adaptation after the service has already created consumers, not only the pure target calculator.
+- Shared WebSocket broadcasts and process-global session mode are unsafe when more than one independent client can use the gateway. Session-scoped routing and server-side ownership checks must be explicit.
+- Report benchmarks with exact hardware, workload, warm-up, sample count, and measured boundary. Do not compare numbers from unmatched environments or call a physics-step measurement an end-to-end video benchmark.

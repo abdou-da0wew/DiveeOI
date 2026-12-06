@@ -1,0 +1,63 @@
+{
+  "book": {
+    "id": "frankenstein-84",
+    "title": "Frankenstein",
+    "source": "https://www.gutenberg.org/files/84/84-0.txt",
+    "chars": 426692
+  },
+  "chunks": 12735,
+  "sections": 2984,
+  "vectorDims": 384,
+  "timings": {
+    "fetch_ms": 3283,
+    "parse_ms": 3305,
+    "chunk_ms": 6011,
+    "model_init_ms": 7839,
+    "embed_ms": 1292945,
+    "store_ms": 1603401,
+    "retrieval_all_ms": 1606996
+  },
+  "embedThroughputChunksPerSec": 9.91,
+  "queries": [
+    {
+      "q": "how does victor create the creature",
+      "kind": "dense-in-book",
+      "ms": 494,
+      "gate": "pass",
+      "top": "“Come, dearest Victor; you alone can console Elizabeth. She weeps continually, and accuses",
+      "n": 5
+    },
+    {
+      "q": "what happens when the creature learns to read",
+      "kind": "dense-in-book",
+      "ms": 305,
+      "gate": "pass",
+      "top": "A mind of moderate capacity which closely pursues one study must infallibly arrive at grea",
+      "n": 5
+    },
+    {
+      "q": "the effects of isolation and loneliness on the mind",
+      "kind": "dense-in-book",
+      "ms": 280,
+      "gate": "pass",
+      "top": "I had begun life with benevolent intentions and thirsted for the moment when I should put ",
+      "n": 5
+    },
+    {
+      "q": "what is the capital of France",
+      "kind": "gate-refusal",
+      "ms": 204,
+      "gate": "pass",
+      "top": "‘By your language, stranger, I suppose you are my countryman; are you French? ’ “‘No; but ",
+      "n": 5
+    },
+    {
+      "q": "Frankenstein",
+      "kind": "bm25",
+      "ms": 4,
+      "gate": "pass",
+      "top": "Listen to me, Frankenstein. You accuse me of murder, and yet you would, with a satisfied c",
+      "n": 5
+    }
+  ]
+}

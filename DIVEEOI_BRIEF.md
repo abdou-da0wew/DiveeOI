@@ -6,7 +6,7 @@
 
 ## 1. One Sentence
 
-DiveeOI is a **self-hosted AI development web app**. You point it at project directories, chat with LLM agents in your browser, and the agents read/write files, run commands, use MCP tools, and stream results back. Core application state is stored locally; Targeted Learning maintains separate book-library and student-memory databases.
+DiveeOI is a **self-hosted AI development workspace**. You point it at project directories, chat with LLM agents in your browser, and the agents read/write files, run commands, use MCP tools, and stream results back. The same workspace includes book-grounded Targeted Learning, code-authored/interactive Coenx media, and an Arabic/English Voice Mode. Core application state is local; feature-owned stores remain separate.
 
 ## 2. Why It Exists
 
@@ -70,6 +70,8 @@ Tokens and cost are computed from the provider's `Usage` plus cached-token accou
 | `llm` | provider core | Schema model, `Protocol` + `Endpoint` + `Auth` + `Framing` decomposition, `Route` composition, provider facades, tool-runtime dispatcher |
 | `memory` | knowledge graph | SQLite indexer + graph scorer (8-factor weighted) + LLM extractor + consolidation scheduler, per-session semaphore |
 | `learning` | grounded learning | Book ingestion/OCR + BGE-M3 embeddings + Rust/TypeScript hybrid retrieval + grounding verifier + separate student memory + offline student trainer |
+| coenx-video | authored video and interactive media | Serializable compositions, standard MP4 export, interactive .coenx4 player, Canvas/SVG, 2D physics, audio, optional Rust/Cairo renderer |
+| voice | speech interface gateway | Vosk partial STT, Faster-Whisper final refinement, Supertonic-3 local TTS, Python workers, WebSocket/session bridge |
 | `sdk` | client | v1 fetch helpers + v2 generated `hey-api` client from `/openapi.json` |
 | `plugin` | extension | `ToolDefinition { args: Zod, description, execute(ctx)->{output,title,metadata,attachments} }` |
 | `effect-drizzle-sqlite` | adapter | `EffectSQLiteSession` nesting via savepoints, plus Drizzle shims |
@@ -205,13 +207,11 @@ DiveeOI's stalling, leaks, and unconstrained queues were fixed as a single syste
 
 **Root cause**: every `SessionPrompt.prompt` that appended a user message eventually did `yield* memory.extractSessionMemory(sessionID, msgs)` inline. One slow extractor LLM turn blocked the loop's next LLM turn by 1-5 minutes. The fix is one word: `Effect.forkDetach(extractSessionMemory(...).catch(logError))` at the two exit points `prompt.ts:1263` (loop break) and `1294` (compaction stop).
 
-**Adaptive loop** (`packages/db/src/adaptive` — detect 114 + profiles 86 + service 68 + hooks 34): cross-platform detection (`/proc/meminfo` on Linux, `sysctl`+`vm_stat` on macOS, `os.freemem` on Windows), 4 profiles `comfortable(700/400/60s/8/200) -> balanced(500/300/30s/4/100) -> constrained(350/200/15s/2/50) -> critical(250/150/8s/1/25)` across 13 targets (`rss/heap/gcInterval/toolConcurrency/LLMStream/SSE/WS/ptyCap+TTL/cacheTTL/sqliteCache/requestTimeout/dbTimeout`), updated every 90s via `forkScoped Effect.forever` with 30% interpolation when the profile does not flip — no thundering herd.
+**Adaptive loop** (`packages/db/src/adaptive`): cross-platform host/cgroup memory and CPU detection; four profile tiers with thresholds `comfortable ≥4,608 MB & 60%`, `balanced ≥3,584 MB & 50%`, `constrained ≥768 MB & 12%`, else `critical`; 90-second polling; immediate demotion at the next sample; one-tier recovery with 15%/0.05 hysteresis; and 0.3 target interpolation when the tier is unchanged. Current code derives 21 targets, including RSS/heap budgets, GC interval, tool/task concurrency, stream and queue bounds, PTY capacity/TTL, caches, timeouts, FTS batches and checkpoints. Exact definitions are in `packages/db/src/adaptive/profiles.ts`; the 2026-12-04 evaluation documents consumers that do not dynamically resize.
 
 **GC + emergency** (`main.ts:29-61`): owns a `ManagedRuntime(AdaptiveResourceDefaultLayer)` and `forever { sleep gcInterval; if rss>1.5*rssTarget -> Bun.gc(true) warn "Emergency GC"; if critical -> warn "degraded"; Bun.gc(true); }`. The 1.5x multiplier is the self-heal. `DevMonitor` mirrors it as `DevMonitorSnapshot{rssMB,heapMB,adaptive{profile,profileChanged,targets,deviation%}}` every 60s on `stderr`.
 
-**Every unbounded queue is now bounded by the live profile** via `useAdaptiveTargets` or `makeAdaptiveLayer`: PTY ticket cache `200-5000/15-120s`, WS tracker `100-1000`, SSE `100-1000`, LLM stream `25-200+throttle`, tool semaphore `1-8 capped cpuCores`, SQLite `cache_size 8-128 mmap*2`, storage `messages({limit,before,after})` + GZIP spill. Binary ceilings `scripts/build.ts --memory-limit=1200 --max-old-space-size=512` sit above adaptive but below OOM. `profiler` (`core 366 + writer 158`) streams `AsyncLocalStorage` call-tree + gauges as JSONL `scope_done/proc/states/snapshot` under `.divee/profiler.jsonl`.
-
-Targets and current verification limits are summarized in `docs/optimization.md`; the old verifier audit was a historical snapshot and has been removed.
+**Adaptive enforcement is not uniformly live.** SQLite explicitly subscribes and updates cache/mmap PRAGMAs. The inspected tool semaphore, PTY cache and already-created I/O semaphores retain their initial capacities; SSE limits apply when streams are created, and WebSocket admission does not evict existing connections on downgrade. Do not state that every active queue or semaphore tracks the live profile until these consumers are corrected. See [`docs/optimization.md`](docs/optimization.md) and the [2026-12-04 feature audit](docs/research/FEATURE_STATUS_2026-12-04.md).
 
 ## 15. Limitations and Sharp Edges
 
@@ -246,3 +246,7 @@ For a reviewer walking a change, add `packages/server/src/config/config.ts:loadI
 ---
 
 **TL;DR**: DiveeOI is a self-hosted Effect + SQLite web app for AI-assisted development. The server owns the project sessions, permissions, tools, and provider boundary; feature-specific stores remain explicit and separate. Targeted Learning adds document ingestion, grounded retrieval, a student-memory database, and an offline multilingual query-student training pipeline. The docs in `docs/` and per-package READMEs are the operator and contributor guides; this brief explains the product and its design.
+
+## 18. Current feature evidence and readiness
+
+The system-level current assessment is [`docs/research/FEATURE_STATUS_2026-12-04.md`](docs/research/FEATURE_STATUS_2026-12-04.md). Coenx Video has a measured physics microbenchmark, but no full export benchmark; Targeted Learning has hybrid retrieval but no labelled retrieval-quality result; Voice Mode has passing unit tests but no successful full browser E2E or WER/MOS report; Adaptive Performance has test coverage and computed targets, but some consumers do not dynamically resize. Preserve these distinctions in product, poster, and release material.

@@ -1,5 +1,8 @@
 # DiveeOI Targeted Learning — Worklog
 
+
+> **Current status supplement — 2026-12-04:** the chronology below records how Targeted Learning was built and must not be read as a current security or quality certification. Current source review identified handler-level book authorization gaps, a book_search path that bypasses selected query-encoder policy, and grounding verification paths that can fail open. No labelled retrieval-quality metrics were found. See [the current feature audit](research/FEATURE_STATUS_2026-12-04.md#targeted-learning).
+
 > **Current source snapshot — 2026-11-06:** Native Rust retrieval is now wired through a persistent NDJSON client with TypeScript fallback; settings expose `auto/native/typescript` engine selection and `auto/student/bge-m3` query-encoder selection. A promoted student manifest is required before auto mode can use a student. The training pipeline now includes broader Arabic/English/French passage-grounded synthetic queries, captured-query augmentation, held-out tag/language evaluation, cross-lingual sample floors with skipped-slice records, selected-book engine evaluation, trace-safe ONNX export, and updated corpus builders. See `packages/learning/README.md` and `packages/learning/RETRIEVAL_V2_PLAN.md` for the maintained implementation docs. The original October 26–29 notes below are historical implementation chronology, not current test results.
 
 

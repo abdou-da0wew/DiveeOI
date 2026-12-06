@@ -33,7 +33,7 @@ createRoutes(corsOptions) = mergeAll(rootApi, eventApi, ptyConnectApi, instanceA
 
 ## Tool registry
 
-`src/tool/registry.ts` (521 lines) builds `State{custom, builtin, lazy, task, read}` per `InstanceState`. Built-ins: `shell/read/glob/grep/edit/write/task/webfetch/todo/websearch/db-export/question/invalid/truncate`; memory: 10 routes; lazy: `skill`, `apply_patch`, optional `lsp`/`plan_exit`; `custom` via `Glob.scanSync("{tool,tools}/*.{js,ts}")` `+ plugin.list()` with `EffectBridge` `ask` pinning and Zod->JSON Schema mapping. **Adaptive:** `Semaphore(maxToolConcurrency)` is created via `useAdaptiveTargets` so it tracks 1(critical)→8(comfortable) capped by `cpuCores`.
+`src/tool/registry.ts` (521 lines) builds `State{custom, builtin, lazy, task, read}` per `InstanceState`. Built-ins: `shell/read/glob/grep/edit/write/task/webfetch/todo/websearch/db-export/question/invalid/truncate`; memory: 10 routes; lazy: `skill`, `apply_patch`, optional `lsp`/`plan_exit`; `custom` via `Glob.scanSync("{tool,tools}/*.{js,ts}")` `+ plugin.list()` with `EffectBridge` `ask` pinning and Zod->JSON Schema mapping. **Adaptive:** `Semaphore(maxToolConcurrency)` is created from the adaptive target snapshot and is capped by detected `cpuCores`; the inspected registry does not recreate/resize that semaphore when later profile targets change. See [`docs/research/FEATURE_STATUS_2026-12-04.md`](../../docs/research/FEATURE_STATUS_2026-12-04.md#adaptive-performance).
 
 `src/tool/shell.ts` (690 lines) owns tree-sitter parsing (`bash` + `powershell` wasm), `Scan{dirs,patterns,always}` via `argPath`, permission via `external_directory + ShellID.ToolID`, `run(...)` streaming through `StreamLimiter + Truncate` with spill to file.
 
@@ -75,3 +75,7 @@ Outbound SSH lives in `src/ssh-client` and `src/ssh`. The raw management router 
 Do not remove host-key verification or replace shell argument quoting with JSON quoting. The SFTP adapter intentionally reports unsupported open/stream/link/temp-directory operations; remote agents should use shell for those operations. See `docs/remote-sessions.md`.
 
 The focused tests can be run without the global server test preload via `bun run test:remote`. The live smoke script is `bun script/remote-ssh-smoke.ts`; configure a trusted target host key in the server account's known_hosts first.
+
+## Voice bridge integration status — 2026-12-04
+
+`src/voice/bridge.ts` lazily starts `packages/voice/src/server.ts` when running under Bun, or connects to an externally managed gateway. The compiled executable path currently refuses to spawn the TypeScript gateway when `process.execPath` is not Bun. The gateway's process-global session mode and global broadcast behavior also mean concurrent clients are not isolated. Review [`docs/research/FEATURE_STATUS_2026-12-04.md`](../../docs/research/FEATURE_STATUS_2026-12-04.md#voice-mode) before exposing the gateway to multiple clients.

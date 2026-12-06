@@ -100,3 +100,15 @@ This remains a lightweight software 3D layer, not a GPU-accelerated renderer or 
 ## Renderer strategy
 
 ImageMagick remains the compatibility rasterizer on the default export route. A pinned Q8 Linux runtime can be installed for release packaging with `bun run vendor:imagemagick`; the installer verifies the official SHA-256 and checks SVG, Pango/RaQM text delegates and shared-library availability. The resolver prefers an explicit `COENX_VIDEO_MAGICK`, then the packaged `bin/magick`, then the system executable. The tested portable GNU/Linux archives still depend on host glibc and `libgomp`, so they are not fully self-contained. The upstream default security policy is permissive; apply a deployment-specific restrictive policy and resource limits before processing untrusted project assets. ImageMagick is not a 3D renderer. For a richer native 2D pipeline, benchmark Skia before committing: it exposes vector paths, effects/shaders, codecs, SVG, text layout/shaping and optional GPU backends, but introduces a significantly heavier native dependency and packaging matrix. Keep Cairo/Pango as the current native baseline until quality, throughput, memory and distribution measurements justify a switch. The future interactive 3D scene graph should be a separate Three.js integration; do not overload the current CPU projection layer or claim the R3F/Three.js port exists yet.
+
+## Current implementation findings — 2026-12-04
+
+The current source/evidence assessment is in [`research/FEATURE_STATUS_2026-12-04.md`](research/FEATURE_STATUS_2026-12-04.md#coenx-video). Important qualifications:
+
+- The fresh 44-body physics test measured a **0.0629 ms/step median** across five runs after warm-up. This is simulation-only; it does not measure player frame time, full export throughput, FFmpeg encoding, or complete user-visible latency.
+- The older `0.0537 → 0.0392 ms/step` low-end result is historical and should not be compared directly with the fresh test without matched hardware and conditions.
+- In the packaged-binary fallback, the resolved render directory can differ from the directory served by the session file endpoint. Verify the final path from the browser/session, not only the renderer's success result.
+- `coenx_video_lesson` currently follows generic CML packing rather than an independently grounded lesson-builder flow. Presence of `bookId`/`passageId` fields alone does not verify them against the retrieval result.
+- Descriptions for `coenx_video_preview` and `coenx_video_reference` must not be treated as evidence of registration; they were not present in the inspected canonical registry.
+
+Full metrics still needed: render/export throughput, frame p50/p95, asset decode cost, peak memory, renderer parity, audio quality, input latency, and device coverage.

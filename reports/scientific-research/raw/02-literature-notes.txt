@@ -1,0 +1,87 @@
+LITERATURE NOTES
+Research date: 2026-12-04
+
+1. BGE-M3
+Chen et al., arXiv:2402.03216 (2024)
+https://arxiv.org/abs/2402.03216
+Model paper describes multilingual support, dense/sparse/multi-vector retrieval, and long input support. DiveeOI's inspected pipeline combines FTS5/BM25 with dense retrieval. Do not claim all BGE-M3 retrieval modes are active unless code confirms them.
+
+2. Reciprocal Rank Fusion
+Cormack, Clarke, Buettcher, SIGIR 2009.
+https://doi.org/10.1145/1571941.1572114
+RRF combines rankings without requiring score calibration. Original experiments reported improvements on their TREC/LETOR tasks. This does not guarantee gains for DiveeOI's corpus.
+
+3. RAGAS
+Es et al., arXiv:2309.15217.
+https://arxiv.org/abs/2309.15217
+Separates retrieval context quality, answer relevance, and faithfulness. Useful as an evaluation framework, not a replacement for human annotation.
+
+4. ARES
+Saad-Falcon et al., arXiv:2311.09476 / NAACL 2024.
+https://arxiv.org/abs/2311.09476
+Evaluates context relevance, answer faithfulness, and answer relevance. Uses small human-labelled sets for judge calibration and prediction-powered inference.
+
+5. Whisper
+Radford et al., ICML 2023.
+https://proceedings.mlr.press/v202/radford23a.html
+Large-scale multilingual weak supervision. Dataset and model size matter; results should be tied to evaluation set and language.
+
+6. Arabic ASR
+Hussein, Watanabe, Ali, 2021.
+https://arxiv.org/abs/2101.08454
+Shows the need for dialect-specific evaluation. WER varies across Arabic datasets/dialects; one MSA test does not establish Egyptian Arabic performance.
+
+7. Faster-Whisper
+SYSTRAN implementation documentation:
+https://github.com/SYSTRAN/faster-whisper
+CTranslate2 inference implementation, published benchmark claims are hardware/version-specific. They are not DiveeOI benchmarks.
+
+8. Vosk
+Alpha Cephei:
+https://alphacephei.com/vosk/
+Offline ASR toolkit with streaming API. Streaming partials are provisional hypotheses and must be scored separately from final transcripts.
+
+9. Supertonic-3
+Supertone model card:
+https://huggingface.co/Supertone/supertonic-3
+Model card reports ~99M parameters across ONNX assets and Arabic among supported languages. Model-card statements are not an independent MOS result.
+
+10. ITU-T P.800.1 and P.808
+https://www.itu.int/ITU-T/recommendations/rec.aspx?lang=en&rec=8860
+https://www.itu.int/ITU-T/recommendations/rec.aspx?lang=en&rec=14665
+MOS terminology and subjective crowdsourced speech-quality evaluation.
+
+11. Self-adaptive software
+Angelopoulos et al., 2018.
+https://doi.org/10.1145/3105748
+Feedback-control and model-predictive adaptation background.
+Daedalus, ICPE 2024:
+https://doi.org/10.1145/3629526.3645042
+Monitoring, capacity models, forecasting, and autoscaling.
+AgileCtrl, ESEC/FSE 2022:
+https://doi.org/10.1145/3540250.3549136
+Adaptation mechanisms and control robustness.
+
+12. Linux PSI
+https://www.kernel.org/doc/html/latest/accounting/psi.html
+Provides CPU, memory, and I/O pressure stall signals. DiveeOI I/O governor reads I/O PSI; adaptive profile detector does not use the full PSI set.
+
+13. Linux cgroup v2
+https://docs.kernel.org/admin-guide/cgroup-v2.html
+memory.current, memory.max, cpu.max semantics and resource accounting.
+
+14. SQLite
+https://www.sqlite.org/pragma.html
+https://www.sqlite.org/mmap.html
+cache_size is a suggested page-cache upper bound; mmap_size has platform and active-use caveats.
+
+15. Rendering performance
+WebKit rendering timeline:
+https://webkit.org/blog/3996/introducing-the-rendering-frames-timeline/
+16.67ms approximate 60FPS frame budget and rendering pipeline stages.
+W3C Long Tasks:
+https://w3c.github.io/longtasks/
+Long tasks can block the UI thread and delay interaction.
+FFmpeg:
+https://www.ffmpeg.org/ffmpeg-all.html
+Encoder settings expose speed/quality trade-offs.

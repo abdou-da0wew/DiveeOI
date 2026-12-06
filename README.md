@@ -17,6 +17,8 @@ DiveeOI keeps the application server and project data under your control. Model 
 | **Remote Sessions** | SSH host discovery, strict host-key checks, encrypted server-side profiles, and per-session remote shell/SFTP contexts |
 | **Memory** | Persistent project knowledge graph, recall, extraction, and consolidation |
 | **Targeted Learning** | Book/document ingestion, Arabic and English OCR support, grounded `@book:` sessions, hybrid retrieval, and separate student memory |
+| **Coenx Video** | Serializable compositions for standard MP4 export and interactive learning/media projects |
+| **Voice Mode** | Arabic/English speech input, streaming transcription, local TTS, draft-first interaction and session bridge |
 | **Retrieval V2** | Optional persistent Rust retrieval engine with a TypeScript fallback, plus an offline query-encoder training/evaluation pipeline |
 | **Operations** | Basic/JWT authentication, adaptive resource controls, JSONL profiling, and deployment-oriented health/API endpoints |
 | **Interface** | SolidJS web app, shared component library, localization, and light/dark themes |
@@ -143,7 +145,9 @@ DiveeOI/
 │   ├── coenx-video/            # Code-authored standard video + interactive lesson engine
 │   ├── learning/               # Targeted Learning, retrieval, ingestion, training
 │   │   ├── native/retrieval/   # Rust BM25 + dense + RRF engine
+│   │   ├── native/voice/       # Rust voice sidecar
 │   │   └── training/           # Offline corpus and student-encoder toolkit
+│   ├── voice/                  # Voice gateway, STT/TTS workers and session bridge
 │   ├── memory/                 # Persistent knowledge graph
 │   ├── llm/                    # Schema-first LLM client and provider routing
 │   ├── sdk/                    # Typed API clients (v1 and generated v2)
@@ -166,6 +170,7 @@ DiveeOI/
 ## Documentation
 
 - [coenx-video architecture and agent skills](docs/coenx-video.md)
+- [Current feature status and scientific research](docs/research/FEATURE_STATUS_2026-12-04.md)
 - [Motion-graphics research archive and licenses](docs/research/motion-graphics/README.md)
 
 | Start here | Use it for |
@@ -173,7 +178,11 @@ DiveeOI/
 | [Documentation index](docs/README.md) | Complete documentation map |
 | [Getting started](docs/getting-started.md) | Install, first run, provider setup |
 | [Architecture](docs/architecture.md) | Runtime shape, package boundaries, request flow, data stores |
-| [Targeted Learning](docs/targeted-learning.md) | Book ingestion, grounded sessions, retrieval, student encoder |
+| [Targeted Learning](docs/targeted-learning.md) | Book ingestion, grounded sessions, retrieval, student encoder and current safety/evaluation caveats |
+| [Coenx Video](docs/coenx-video.md) | Standard MP4 rendering, interactive projects, renderer and lesson-tool integration |
+| [Voice Mode](docs/voice-mode/PLAN.md) | STT/TTS architecture, session bridge, current authentication and E2E status |
+| [Current feature audit](docs/research/FEATURE_STATUS_2026-12-04.md) | Current measurements, computed adaptive targets, source findings and evidence boundaries |
+| [Scientific research package](reports/scientific-research/00-README.md) | Full research report, methods, graphs, references and raw logs |
 | [API reference](docs/api.md) | HTTP surfaces, authentication, streaming, SDK |
 | [Configuration](docs/configuration.md) | Config hierarchy, environment, providers, feature settings |
 | [Security and authentication](docs/security-auth.md) | Basic/JWT modes, accounts, secrets, proxy hardening |
@@ -187,9 +196,11 @@ DiveeOI/
 | [Project lessons](PROJECT_LESSONS.md) | Historical engineering lessons and pitfalls |
 | [Project brief](DIVEEOI_BRIEF.md) | Product goals and design rationale |
 | [Current engineering context](CONTEXT.md) | Current source/runtime state and verification boundaries |
-| [Current release hand-off](RELEASE_HANDOFF_2026-11-06.md) | Source revision, live service snapshot, and release caveats |
+| [Historical release hand-off — 2026-11-06](RELEASE_HANDOFF_2026-11-06.md) | Dated source/runtime snapshot from the November 2026 release; current feature status is in the 2026-12-04 audit |
 
 ### PDF editions
+
+The PDFs below are existing generated overview/architecture editions. This documentation refresh updates the Markdown source-of-truth and research package, not these design/layout-specific PDF snapshots. Use the 2026-12-04 feature audit for the current verified system state until the PDF editions are regenerated from their canonical source files.
 
 - [DiveeOI overview](DiveeOI.pdf)
 - [Technical architecture overview](DiveeOI-technical.pdf)
@@ -201,3 +212,7 @@ DiveeOI/
 Self-hosted does not mean every operation is offline. The server stores project and session data locally, but configured LLM providers receive prompts and context; web tools contact external sites; remote MCP servers receive the inputs sent to their tools. Review provider, MCP, and permission settings before exposing a shared instance. Put public deployments behind TLS termination, keep authentication enabled, and back up the main application database and the separate Targeted Learning data directory.
 
 For operational details, start with [Security and authentication](docs/security-auth.md) and [Deployment](docs/deployment.md).
+
+## Research and verification status
+
+The current source-level and experimental assessment of Coenx Video, Targeted Learning, Voice Mode, and Adaptive Performance is documented in the [2026-12-04 feature status audit](docs/research/FEATURE_STATUS_2026-12-04.md). The complete research package, including the 40-page scientific report, methods, graphs, references, and raw logs, is in [`reports/scientific-research/`](reports/scientific-research/00-README.md). Measured results, computed policy targets, source-audit findings, and unmeasured metrics are explicitly separated; do not treat configured targets as performance benchmarks.

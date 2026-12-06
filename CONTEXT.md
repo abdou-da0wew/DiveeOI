@@ -1,10 +1,10 @@
 # CONTEXT — DiveeOI current engineering hand-off
 
-- **Snapshot:** 2026-11-20
+- **Snapshot:** 2026-12-04
 - **Repository:** `/home/ababado/DiveeOI-ai-learning-update`
-- **Branch:** `dev`
-- **Source baseline:** `51e3c91` (the `dev` revision before this implementation and commit series)
-- **Runtime used for this pass:** Bun `1.4.4`; Node.js runtime available in the workspace
+- **Branch:** `feature/tl-coenx-binary`
+- **Source checkpoint:** `0864839`
+- **Runtime:** repository-local Bun at `~/.bun/bin/bun`; the exact version was not recorded during this documentation refresh
 
 This file is the current source and verification hand-off. `WORKLOG.md` remains chronological, `CHANGELOG.md` records release-facing changes, and `DECISIONS.md` records durable technical choices. Previous deployment observations are historical and remain in the dated release hand-offs; do not infer the current running service version from this checkout.
 
@@ -22,7 +22,7 @@ This file is the current source and verification hand-off. `WORKLOG.md` remains 
 ## Video generation and motion-graphics skill research
 
 - The code-first video engine foundation lives in `packages/coenx-video/`; package architecture and current boundaries are documented in `docs/coenx-video.md`. It has distinct standard MP4 and interactive-project exports. It must not be described as fully product-integrated merely because the package and skill files exist.
-- Project skills are discoverable under `.agents/skills/`, including the core authoring guide, renderer/validation guidance, visual styles, explainer variants, motion inserts, optional object separation, typography, physics, accessibility, and sound design. The server's existing Skill service scans project `.agents/skills/**/SKILL.md`. The database tool registry exposes capability discovery and composition validation; preview/render/export tools, a product authoring UI, and a Targeted Learning route remain future integration work.
+- Project skills are discoverable under .agents/skills/, including the core authoring guide, renderer/validation guidance, visual styles, explainer variants, motion inserts, optional object separation, typography, physics, accessibility, and sound design. The server Skill service scans project skill files. Coenx now has capability/validation/export/pack/lesson/audio/media-check tool paths and an app session side-panel preview/viewer. The current audit still finds no registration for the described coenx_video_preview and coenx_video_reference names, a packaged-binary render output path mismatch with session file serving, and a generic pack implementation behind coenx_video_lesson rather than a separately provenance-verified lesson builder. Targeted Learning and Coenx should not be described as fully end-to-end grounded lesson authoring until that path is fixed.
 - `third_party/motion-graphics/` is a git submodule pinned at `3d83d987d658601d8a1269eb691622bdcd427335` from `Barty-Bart/motion-graphics` (MIT). Original upstream skill/source files are kept unchanged; DiveeOI-specific rewrites live in `.agents/skills/`.
 - `docs/research/motion-graphics/` archives the Awesome Claude page, its downloaded skill and page assets, all 17 full prompt templates, and an additional coenx compatibility map. The page's own FAQ permits copying its prompt templates; the archive retains the source URL/update date rather than inventing an SPDX license. Upstream fonts, icons, SFX and music have separate license/credit notices that must remain with any redistributed assets.
 - Focused Coenx package, DB tool, and Rust native test suites passed; project skill frontmatters and the source archive were checked, the JSON prompt archive contains 17 styles, and the upstream repository is pinned as a submodule. A full workspace typecheck, FFmpeg output render, browser playback E2E, and Targeted Learning-specific route integration were not part of this pass.
@@ -49,3 +49,15 @@ This file is the current source and verification hand-off. `WORKLOG.md` remains 
 - Source changes landed after that verification, including November 4 settings/UI and ingestion work and November 5–6 training/evaluation/SDK changes. Those later commits must not inherit the November 3 test counts by implication.
 - This documentation pass does not claim that the entire test matrix was rerun. Any new focused checks performed during this refresh are recorded in the November 6 worklog entry and release hand-off.
 - Before a production rollout, rebuild from the exact source commit being deployed, run the relevant checks, verify database backups/migrations, and obtain explicit approval before privileged service operations.
+
+## Current feature audit — 2026-12-04
+
+The detailed current status is [`docs/research/FEATURE_STATUS_2026-12-04.md`](docs/research/FEATURE_STATUS_2026-12-04.md); its source package is [`reports/scientific-research/00-README.md`](reports/scientific-research/00-README.md). This section supersedes earlier feature-readiness statements below when they conflict.
+
+- **Coenx Video:** standard MP4 and interactive `.coenx4` paths exist. A fresh 44-body live-physics benchmark measured a 0.0629 ms/step median over five runs; this is not full-frame or MP4 export performance. Packaged output-path and `coenx_video_lesson` integration limitations remain.
+- **Targeted Learning:** FTS5/BM25 + dense retrieval + RRF and separate book/student stores are implemented. Current defaults are `minDenseScore=0.5`, `minFusedScore=0.1`, and `grounding.verify="flag"`. Source review found book-tool session-scope gaps, a teacher-only `book_search` query-encoding path, and fail-open grounding error handling.
+- **Voice:** Vosk partials, Faster-Whisper refinement, Supertonic-3 TTS, draft-first interaction, and Arabic/English support are implemented. `packages/voice` tests pass 18/18, but the Dec 1 browser QA did not complete the gateway WebSocket connection. Global gateway state/broadcasting and gateway authentication boundaries require hardening.
+- **Adaptive resources:** current controller thresholds are 4,608 MB/60%, 3,584 MB/50%, and 768 MB/12%, with a 90-second sampling interval. The inspected 7,165 MB / 2,514 MB available / 8-core HDD host selects `constrained`. Some existing semaphores and caches do not dynamically resize after profile changes.
+- **Working tree at checkpoint:** research and report assets are untracked under `reports/`; `packages/app/s18-ui-probe.ts` is a separate pre-existing untracked file. The documentation refresh does not alter application source or commit/push changes.
+
+Verification counts and their boundaries are recorded in the feature-status audit. Earlier November hand-offs and logs remain historical records, not evidence of current production deployment.

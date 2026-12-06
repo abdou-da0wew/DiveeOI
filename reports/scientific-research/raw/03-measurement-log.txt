@@ -1,0 +1,97 @@
+DIRECT MEASUREMENT LOG
+Date: 2026-12-04
+Repository commit: 0864839
+Branch: feature/tl-coenx-binary
+
+A. ADAPTIVE TESTS
+Command:
+  /home/ababado/.bun/bin/bun test test/adaptive
+CWD:
+  /home/ababado/DiveeOI-ai-learning-update/packages/db
+Runtime:
+  Bun 1.4.5
+Result:
+  8 pass
+  0 fail
+  44 expect() calls
+  2 test files
+Duration:
+  ~1.93s test execution (~3.2s tool duration)
+
+B. COENX LIVE PHYSICS BENCHMARK
+Command:
+  /home/ababado/.bun/bin/bun scripts/bench-live-physics.ts
+CWD:
+  /home/ababado/DiveeOI-ai-learning-update/packages/coenx-video
+Benchmark configuration from source:
+  World 960x540
+  44 bodies (40 dynamic + 4 static boundaries)
+  Fixed dt 1/30s
+  Warm-up 60 steps
+  Measured 900 steps per run
+  Five measured runs after one JIT warm-up run
+Observed:
+  Median 0.0629 ms/step
+  Samples 0.060, 0.062, 0.063, 0.063, 0.066 ms
+  Reported collision events 366
+Duration:
+  ~0.47s tool duration
+
+C. ADAPTIVE DETECTOR SNAPSHOT
+Command:
+  Bun one-line execution of detectSystemResources, computeProfile, computeTargets
+Observed system:
+  totalMemoryMB = 7165
+  availableMemoryMB = 2514
+  cpuCores = 8
+  platform = linux
+  storageHint = hdd
+Computed:
+  profile = constrained
+  rssTargetMB = 1146
+  heapTargetMB = 717
+  gcIntervalMs = 12000
+  maxToolConcurrency = 2
+  maxLLMStreamBuffer = 64
+  maxSSEQueueSize = 400
+  maxWSConnections = 400
+  ptyTicketCapacity = 1500
+  ptyTicketTTLMs = 60000
+  cacheTTLMs = 120000
+  sqliteCacheMB = 48
+  llmRequestTimeoutMs = 60000
+  dbQueryTimeoutMs = 5000
+  maxConcurrentTasks = 1
+  heartbeatIntervalMs = 60000
+  watchdogStallMs = 150000
+  ftsBatchRows = 2000
+  anchorCacheTTLms = 120000
+  anchorCheckpointEveryToolCalls = 8
+  ftsOptimizeDebounceMs = 120000
+  shellMetadataFlushMs = 150
+  todoReminderEveryToolCalls = 20
+
+D. STORAGE CROSS-CHECK
+findmnt root: /dev/sda5 ext4
+lsblk parent device: sda, ROTA=1
+This supports HDD classification for this specific run.
+
+E. ENVIRONMENT
+Node: v22.22.1
+Bun: 1.4.5
+Python reportlab: 5.1.0
+
+F. VOICE PACKAGE TESTS
+Command:
+  /home/ababado/.bun/bin/bun test
+CWD:
+  /home/ababado/DiveeOI-ai-learning-update/packages/voice
+Result:
+  18 pass
+  0 fail
+  40 expect() calls
+  2 test files (autocorrect and chunker)
+Duration:
+  ~62ms test execution
+Interpretation:
+  This validates autocorrection and chunk splitting only. It does not score ASR WER/CER, TTS MOS, WebSocket isolation, or full audio E2E.

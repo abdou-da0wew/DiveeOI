@@ -124,3 +124,10 @@ First tagged release since the fork; everything previously listed under **Unrele
 - Added `db` location-layer test fixtures for the two coenx-video tools (`coenx_video_capabilities`, `coenx_video_validate`) missing from the expected application-tool lists.
 - Turbo strict env mode silently dropped `DIVEEOI_VERSION`/`DIVEEOI_BUMP`/`DIVEEOI_RELEASE`/`DIVEEOI_CHANNEL` from build tasks, so release builds could not pin a version (the binary silently derived it from upstream npm latest); all four are now declared in `globalPassThroughEnv`.
 - The 58 route scenarios missing from the HTTP API exercise registry are formally accepted as documented coverage debt: auth mode passes 194/194 registered scenarios, coverage-mode `--fail-on-missing` remains the enforcement point once the scenarios are written (decision recorded in `TODO.md`).
+
+### Documentation — 2026-12-04
+
+- Added a source-backed feature status audit for Coenx Video, Targeted Learning, Voice Mode, and Adaptive Performance.
+- Refreshed the current adaptive profile thresholds and host-derived target examples; marked older tables and verification as historical where appropriate.
+- Documented integration/security gaps and unmeasured metrics without presenting them as fixed or benchmarked.
+- Linked the complete scientific research package, raw logs, methodology, graphs, and bibliography from the project documentation.

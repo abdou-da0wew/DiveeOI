@@ -1438,3 +1438,14 @@ All build outputs go to `dist/` directories within each package (gitignored). Ca
 ```json
 { ".": "./src/index.ts", "./internal": "./src/internal.ts" }
 ```
+
+## Current subsystem status — 2026-12-04
+
+For the source-backed current state of the four research systems, use [`docs/research/FEATURE_STATUS_2026-12-04.md`](docs/research/FEATURE_STATUS_2026-12-04.md). Key ownership:
+
+- **Coenx Video:** `packages/coenx-video/`; package design in `packages/coenx-video/README.md`; DiveeOI integration in `docs/coenx-video.md`.
+- **Targeted Learning:** `packages/learning/`; runtime and retrieval policy in `docs/targeted-learning.md`; Rust retrieval in `packages/learning/native/retrieval/`.
+- **Voice Mode:** `packages/voice/` plus `packages/learning/native/voice/`; app/session bridge in `packages/server/src/voice/` and `packages/app/`.
+- **Adaptive Performance:** controller in `packages/db/src/adaptive/`, I/O governor in `packages/db/src/io/`, consumers across `packages/db/`, `packages/server/`, and the app.
+
+The feature audit separates measured values, computed targets, source-level risks, historical tests, and metrics that do not yet exist.

@@ -1,7 +1,8 @@
 # Divee Retrieval V2 — architecture, execution status, and promotion plan
 
-- **Reviewed:** 2026-11-06
-- **Status:** Core runtime wiring and offline training/evaluation tooling are implemented. Student quality promotion remains data- and evaluation-dependent.
+- **Original review:** 2026-11-06
+- **Current audit supplement:** 2026-12-04, source checkpoint 0864839 on feature/tl-coenx-binary.
+- **Status:** Core runtime wiring and offline training/evaluation tooling are implemented. Student quality promotion remains data- and evaluation-dependent; the audited host did not have a promoted runtime installed at the expected path, and no local labelled quality result was verified.
 - **Scope:** `packages/learning`; this plan supersedes the original query-encoder rationale in [native/retrieval/QUERY_ENCODER_PLAN.md](native/retrieval/QUERY_ENCODER_PLAN.md).
 
 ## 1. Objective
@@ -158,3 +159,13 @@ Those historical counts are not proof that the full current source HEAD has been
 - Measure p50/p95 latency and steady-state RSS on deployment hardware; keep hardware-specific targets labelled as measurements, not universal guarantees.
 - Promote and install the student only after all gates and operational checks pass.
 - Consider HNSW or other approximate search only if measured library-scale p95 justifies the added dependency and index complexity.
+
+## Current source findings — 2026-12-04
+
+This plan remains the implementation/compatibility contract. The source-level and experimental boundary is recorded in docs/research/FEATURE_STATUS_2026-12-04.md.
+
+- The runtime expects the promoted student under the Targeted Learning model directory's divee-query-student/ path and requires a promotion manifest. A training output or artifact in another directory is not an installed runtime. On the inspected host, the expected directory was absent, so queryEncoder=auto falls back to BGE-M3.
+- The audited book_search tool calls the teacher embed path directly rather than consistently following the selected student/native query-encoder policy. Do not claim the student encoder is active for every search path until this call site is unified or an explicit, tested exception is documented.
+- Book-tool access control is enforced by the calling TypeScript handlers, not the Rust retriever. Every tool accepting explicit book IDs must intersect those IDs with the active session's authorized book set before invoking either retrieval engine.
+- Functional tests and engine --eval support do not prove retrieval quality on the owner's target corpus. No reproducible labelled local query set with Recall@k/MRR/nDCG results was found in the 2026-12-04 audit.
+- The plan's training/promotion ratios are acceptance gates, not achieved measurements. Publish an actual model quality claim only with the held-out dataset identity, sample counts, skipped-slice records, teacher comparison, promotion manifest, and installed runtime verification.

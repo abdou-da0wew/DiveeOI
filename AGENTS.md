@@ -69,3 +69,7 @@ For work involving provider authentication, model catalogues, model selection, C
 ## Active release handoff
 
 For current release readiness, read `RELEASE_HANDOFF_2026-11-06.md` and `CONTEXT.md`; the November 3 hand-off is a historical snapshot. `COMPOSER_INCIDENT_HANDOFF.md` remains the original incident-specific analysis. Do not restart `diveeoi.service` or run privileged deployment commands without explicit user approval.
+
+## Current feature research and verification
+
+Before describing Coenx Video, Targeted Learning, Voice Mode, or Adaptive Performance as complete or production-ready, consult [`docs/research/FEATURE_STATUS_2026-12-04.md`](docs/research/FEATURE_STATUS_2026-12-04.md) and the full [`reports/scientific-research/`](reports/scientific-research/00-README.md) package. Treat `profiles.ts` and setting defaults as source of truth; preserve the distinction between measured, computed, source-audit, historical, and unmeasured evidence.

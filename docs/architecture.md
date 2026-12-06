@@ -373,3 +373,14 @@ The only user-visible stall — blocking `extractSessionMemory` at loop exit/com
 ## Removed Pieces
 
 `AGENTS.md` warns that `@diveeoi/plugin/tui` exists but is dead code, and `src/plugin/tui`, `src/config/tui*`, `src/cli`, tui tests were deleted. Treat any remaining `tui-` references as historical.
+
+## Current feature integrations and verification boundaries
+
+The application architecture now includes four significant feature systems whose integration limits matter as much as their package-level implementation:
+
+- **Coenx Video** is a shared composition engine with separate standard MP4 and interactive player paths. Packaged file serving and the lesson-tool route require end-to-end validation; see [`coenx-video.md`](coenx-video.md).
+- **Targeted Learning** owns separate `books.db` and `student.db` stores, hybrid retrieval, and grounding hooks. Book-tool session scope must be enforced at each server handler; a prompt allow-list alone is not an access boundary.
+- **Voice Mode** is split across the app, main-server bridge, gateway, and Python/Rust workers. The gateway currently contains process-global session mode and broadcast paths, so concurrent session isolation and direct gateway authentication are required before multi-client exposure.
+- **Adaptive Performance** shares target policy across the DB and server, but not every consumer dynamically follows later target changes. See [`optimization.md`](optimization.md) for the current consumer matrix and source-level limitations.
+
+The date-stamped [`feature status audit`](research/FEATURE_STATUS_2026-12-04.md) is the source for current measurements, computed targets, and verification boundaries.

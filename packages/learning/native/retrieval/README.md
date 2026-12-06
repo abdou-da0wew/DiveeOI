@@ -80,3 +80,7 @@ Compaction writes vectors to the additive `chunk_vecs_blob` table. Readers prefe
 - The TypeScript client owns lifecycle, request IDs, timeout/error handling, and fallback. A native failure should not turn into an empty semantic result without a diagnostic.
 
 For the full encoder compatibility and promotion gates, see [Retrieval V2](../../RETRIEVAL_V2_PLAN.md).
+
+## Query scope and quality boundary — 2026-12-04
+
+The current audit is [`../../../../docs/research/FEATURE_STATUS_2026-12-04.md`](../../../../docs/research/FEATURE_STATUS_2026-12-04.md#targeted-learning). The Rust process ranks the books supplied by its TypeScript caller; session authorization remains a caller/handler responsibility and must be enforced before IDs reach native search. Native unit tests do not prove retrieval relevance. No labelled corpus result for Recall@k, MRR@k, or nDCG@k was found.

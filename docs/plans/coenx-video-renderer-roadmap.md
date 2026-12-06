@@ -1,7 +1,8 @@
 # Coenx Video Renderer and AI Tooling Roadmap
 
 **Status:** Active, living implementation plan  
-**Last reconciled:** 2026-11-24  
+**Original last reconciled:** 2026-11-24
+**Current audit supplement:** 2026-12-04 at source checkpoint 0864839 (feature/tl-coenx-binary)
 **Workspace:** `/home/ababado/DiveeOI-ai-learning-update`  
 **Branch:** `dev`  
 **Owner:** Coenx Video engineering  
@@ -11,6 +12,19 @@
 This file is the persistent source of truth for the renderer work. Read it before resuming this project. Keep the status, next action, decision log, and verification record current as implementation proceeds. It is intentionally a roadmap with gates, not a rigid ticket list: fix discovered defects immediately, add required tasks when evidence demands them, and record why the sequence changed.
 
 ---
+
+## Current audit reconciliation — 2026-12-04
+
+The November 24 progress ledger below remains historical. The current integration/evidence assessment is docs/research/FEATURE_STATUS_2026-12-04.md. Current priority is not to add another renderer backend before the existing product paths are verified end to end:
+
+1. Fix and test packaged-binary output path handling through the session file endpoint for both video and audio.
+2. Give coenx_video_lesson a dedicated structured lesson-builder path with retrieval-provenance verification, or document/rename the current generic pack behavior so its guarantee is accurate.
+3. Add canonical registry tests for every described preview/reference/export/lesson tool name.
+4. Add renderer stage timings, backend/fallback metadata, and a shared cross-renderer fixture catalogue.
+5. Measure complete export throughput, frame p50/p95, asset decode, peak memory, visual parity, and audio quality. The current 0.0629 ms/step physics result is not an export benchmark.
+6. Keep the full GPU 3D backend deferred until parity and resource budgets are measured.
+
+The current master TODO is ../../TODO.md under the 2026-12-04 research follow-ups. Do not treat the old Next concrete action block in the progress ledger as the current execution pointer.
 
 ## 1. Mission and non-negotiable outcomes
 

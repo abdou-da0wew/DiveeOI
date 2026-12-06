@@ -46,3 +46,12 @@ For work involving provider authentication, model catalogues, model selection, C
 - The session-header remote dialog only selects a saved profile and working directory; attachment persists the profile reference to session metadata.
 - Keep accessible names on custom SelectV2 controls and connect each TextInputV2 label to the actual input id.
 - Remote browser regressions live in `e2e/smoke/remote-sessions.spec.ts` and `e2e/smoke/remote-session-attach.spec.ts`. Playwright's default backend proxy port is 4097; use `VITE_DIVEEOI_SERVER_HOST` / `VITE_DIVEEOI_SERVER_PORT` in its web server environment.
+
+## Voice and Coenx UI boundaries
+
+- Keep voice transcription draft-first. A partial hypothesis is provisional; only an explicitly accepted final/draft should enter the session prompt flow.
+- Keep manual Hear and interruption behavior accessible; do not silently auto-send speech because STT finalized.
+- Treat WebSocket ticket/session ownership as a server contract. UI state is not authorization, and global gateway broadcasts must not be assumed to be session-private.
+- Standard MP4 preview and interactive Coenx project tabs are separate output types. Verify session-file reachability when changing export/preview behavior.
+
+See docs/research/FEATURE_STATUS_2026-12-04.md for current integration findings.

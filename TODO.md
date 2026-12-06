@@ -14,6 +14,36 @@ say this explicitly — do not inherit the Nov 3 test counts by implication.
 
 ---
 
+## 2026-12-04 research follow-ups — current source audit
+
+The repository-wide TODO below was produced on 2026-11-22 and remains a historical snapshot. The current feature-specific findings below were audited on `feature/tl-coenx-binary` at `0864839`; see [`docs/research/FEATURE_STATUS_2026-12-04.md`](docs/research/FEATURE_STATUS_2026-12-04.md) for evidence and methods.
+
+### Priority 0 — session and data boundaries
+
+- [ ] **Voice gateway isolation:** replace process-global `sessionMode` and `sendToAll()` routing with per-WebSocket/per-session state; test two concurrent sessions and prove transcripts/TTS/state never cross-deliver.
+- [ ] **Voice gateway authentication:** require a session-bound one-time ticket at the gateway's own WebSocket upgrade; bind listen tickets to the authenticated session; require a non-empty bridge secret for `/voice/say`; bind externally managed gateways to loopback or an explicit trusted interface.
+- [ ] **Targeted Learning book scope:** intersect every explicit `bookId`/`bookIds` argument with the active session's authorized/attached book set in `book_search`, `book_read_section`, `book_outline`, and `book_find_term`.
+- [ ] **Grounding fail-closed behavior:** pass actual quoted spans to the verifier; ensure verifier/DB exceptions cannot return `verified: true`; add tests for citation mismatch, unsupported quotes, timeout, and DB failure.
+
+### Priority 1 — correctness and runtime integration
+
+- [ ] **Targeted Learning query path:** route `book_search` through the selected query encoder/native retrieval policy or document and test an intentional exception; verify the expected `divee-query-student/` install path and promotion manifest.
+- [ ] **Voice packaged startup:** remove the Bun-executable-only assumption or ship/spawn a packaged gateway that works with the compiled server binary; add a packaged-binary integration test.
+- [ ] **Voice settings:** wire `autoCorrect`, TTS speed, and voice selection from UI settings to the gateway and test that each setting changes runtime behavior.
+- [ ] **Coenx output path:** make video and audio render outputs resolve under a single session-served directory in development and packaged `$bunfs` builds; test the file endpoint after render completion.
+- [ ] **Coenx lesson builder:** implement a dedicated structured lesson flow that validates retrieved `bookId`/`passageId` provenance, or rename the current generic pack behavior so it does not imply grounded lesson generation.
+- [ ] **Adaptive live resizing:** resize/recreate the I/O governor, tool semaphore, and PTY cache when target profiles change; define behavior for active work during a downgrade.
+- [ ] **Adaptive pressure cache:** key diskstats fallback pressure cache by device and test multi-device sampling; fix NVMe/MMC partition and device-mapper root-device resolution.
+
+### Priority 2 — scientific validation
+
+- [ ] **Coenx benchmark suite:** add deterministic full-render fixtures and report compile/raster/asset/encode time, FPS, frame p50/p95, throughput, memory, and visual parity across supported renderers.
+- [ ] **Targeted Learning corpus:** create a labelled Arabic MSA/Egyptian/English/code-switch query set; report Recall@k, MRR@k, nDCG@k, context precision/recall, answer correctness, faithfulness, and latency for retrieval ablations.
+- [ ] **Voice quality suite:** assemble consented speech clips across dialect/noise conditions and report WER/CER, real-time factor, partial/final latency, TTS MOS, first-audio latency, and barge-in stop latency.
+- [ ] **Adaptive workload experiments:** compare static and adaptive policies under repeatable memory/CPU/I/O pressure; report p50/p95 latency, throughput, resource use, queue depth, and whether profile transitions actually change active consumer limits.
+
+---
+
 ## 1. Ops / release blockers (start here)
 
 - [ ] **Rebuild the production binary from current source and restore the service.**
