@@ -105,7 +105,7 @@ export function CoenxInteractivePanel(props: {
   )
 
   return (
-    <div class="size-full flex flex-col min-w-0">
+    <div class="size-full flex flex-col min-w-0" data-verification-state="DRAFT">
       <div class="h-9 shrink-0 flex items-center gap-1.5 pl-3 pr-2 border-b border-border-weaker-base">
         <svg viewBox="0 0 20 20" fill="none" class="w-3.5 h-3.5 text-text-weak" aria-hidden="true">
           <rect x="3" y="4.5" width="14" height="11" rx="1.75" stroke="currentColor" stroke-width="1.3" />
@@ -115,6 +115,9 @@ export function CoenxInteractivePanel(props: {
         <div class="text-12-regular text-text-weak truncate flex-1" title={props.path}>
           {displayName()}
         </div>
+        <span class="text-10-medium text-text-weak rounded border border-border-weaker-base px-1.5 py-0.5" title="Preview only; verification is pending">
+          DRAFT
+        </span>
         <div class="text-11-regular text-text-weak truncate max-w-40 hidden md:inline" title={language.t("video.interactive.hint")}>
           {language.t("video.interactive.hint")}
         </div>
