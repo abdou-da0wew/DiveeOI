@@ -104,7 +104,7 @@ The current type model does not provide the full `supported` / `experimental` / 
 3. Keep tool names and parameter schemas sourced from the actual registration code, not from old prompt prose or an exported but unused aggregate list.
 4. Keep the 20 project skill mirrors synchronized with `COENX_VIDEO_SKILLS`; update both in the same change when adding/removing a skill.
 5. Update this inventory, tool descriptions, skill guidance, examples and any LSP metadata in the same change as a registry/schema/capability change.
-6. Add automated drift checks for registered names, schema summaries, skill counts and tool references before treating this process as enforced. That CI check is not implemented yet.
+6. Run `packages/server/test/tool/coenx-video-inventory.test.ts` with the server test suite. It checks server definitions against manual registration and `COENX_TOOLS`, DB tool names against this inventory, the 20 workspace skills against the bundled index, and stale server-only tool references. Schema-signature generation and future LSP metadata synchronization still need dedicated coverage.
 
 ## External research and licenses
 
