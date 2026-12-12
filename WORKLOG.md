@@ -707,3 +707,12 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Server `tsgo --noEmit` passed. Combined verifier/path/inventory regression suite: 20 passed, 0 failed, 49 assertions.
 - Updated the canonical docs/evidence to reflect the automated guard. COX-0.4.5 remains open for schema-signature generation and future LSP metadata synchronization; tool-name/docs/skill drift now has automated coverage.
 - Commit: `3c8413a test(coenx): guard tool and skill inventory drift`.
+
+### 2026-12-12 13:12 EET — artifact storage and file path audit
+
+- Completed COX-0.5.4 audit. `FileApi` and its handlers are active; binary reads use the rooted FileSystem service with realpath containment and MIME/base64 output. The app bridge consumes relative `outputPath` metadata and reads through the file endpoint.
+- Server QA/verification inputs now resolve through `resolveCoenxInputPath`, rejecting traversal, outside absolute paths, symlink escapes, missing files, and BunFS paths. Server typecheck passes; combined inventory/verifier/path suite: 24 passed, 0 failed, 56 assertions.
+- DB export/pack use `LocationMutation.resolve` plus permission checks and return workspace-relative resources. Server output tools use the project's `renders/` directory; output-path helper enforces canonical containment in the current protected worktree.
+- No session artifact catalog exists yet. Outputs remain path-based; stable IDs, persisted hash/MIME/size/provenance/retention, virtual mounts, quotas, cleanup and compiled-server isolation tests remain open. The FileApi file-list schema still exposes an absolute host path; remove/virtualize this in the catalog phase.
+- COX-0.5.4 DONE; COX-0.5.8 partial. COX-0.6.3 and COX-0.6.5 DONE. Evidence: `docs/plans/evidence/coenx-phase0-artifact-storage-audit-2026-12-12.md`.
+- Commit: `1882618 fix(coenx): scope media inputs to project root`.
