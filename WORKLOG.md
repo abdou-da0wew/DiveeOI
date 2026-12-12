@@ -739,3 +739,11 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Validation: migration generator `--check` passes; DB typecheck passes; DB migration suite 16/16; new schema test 1/1; Oxlint 0 warnings/errors; Prettier clean.
 - Commit: `5fc19d5 feat(db): add session artifact catalog schema`.
 - Schema only for now. Artifact storage service, atomic staging/finalize, quota reservations, catalog API, app viewer migration and cleanup/recovery remain open.
+
+### 2026-12-12 13:55 EET — artifact storage service
+
+- Implemented `SessionArtifactStore.create/list/read`. Artifact IDs are opaque; storage directories are keyed by a SHA-256 of session ID; virtual paths accept only canonical `/inputs/...` or `/artifacts/...` paths. Files use exclusive staging, mode 0600, fsync and atomic rename before catalog insertion. Failed inserts remove the committed file.
+- Reads require matching session + active artifact ID, resolve storage keys under the private root, require a regular file, and verify both byte count and SHA-256. Integrity mismatch marks the catalog row `corrupt` and fails closed.
+- Added tests for create/list/read, cross-session denial, tamper quarantine and traversal rejection. Catalog schema + store tests: 3 passed, 0 failed, 22 assertions. DB typecheck, migration `--check`, Oxlint 0 warnings/errors and Prettier pass.
+- Commit: `56ae802 feat(db): add session artifact storage service`.
+- Remaining: quota reservations, attachment import, cleanup/recovery, ID-based FileApi and app viewer integration, and Bubblewrap supervisor integration.
