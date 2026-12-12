@@ -52,18 +52,59 @@ Render profiles cap the width/height/fps/frame/node counts, memory held by raste
 
 ## Agent skill discovery
 
-The project-level skill set is stored in `.agents/skills/`. The server's existing skill discovery scans `skills/**/SKILL.md` under `.agents`, so the following are visible as ordinary project skills:
+The project-level skill mirror is stored in `.agents/skills/` and the bundled skill source is `packages/db/src/plugin/skill/bundled/coenx-video/index.ts`. Both currently contain 20 skills:
 
-- `coenx-video` — mandatory video-production entry point and output routing.
-- `coenx-video-styles` — style library and compatibility mapping for 17 named looks.
+- `coenx-video` — production entry point and output routing.
+- `coenx-video-accessibility` — accessible controls, focus and input behavior.
 - `coenx-video-explainer-default`, `coenx-video-explainer-engaging`, `coenx-video-explainer-high-energy` — product/story formats.
-- `coenx-video-motion-broll` — transcript-aligned standalone motion inserts.
+- `coenx-video-fonts` and `coenx-video-typography` — bundled fonts, scripts and type hierarchy.
+- `coenx-video-interactive` and `coenx-video-language` — Canvas/SVG playback and restricted authoring language.
+- `coenx-video-learning` — grounded Targeted Learning lessons.
+- `coenx-video-motion-broll`, `coenx-video-motion-design`, `coenx-video-svg-motion` — motion inserts, design systems and vector animation.
 - `coenx-video-object-separation` — optional local foreground-extraction preparation.
+- `coenx-video-physics` — live 2D/3D simulation constraints.
+- `coenx-video-rendering` and `coenx-video-validation` — renderer selection, validation and delivery gates.
 - `coenx-video-sound-design` — licensed SFX, music, voice and interactive cues.
+- `coenx-video-storyboard` — scene/shot planning.
+- `coenx-video-styles` — style library and compatibility mapping for 17 named looks.
 
-The general agent can discover these skills through the existing Skill service. The canonical DiveeOI tool catalogue registers `coenx_video_capabilities` and `coenx_video_validate` through `packages/db/src/tool/builtins.ts`: the first returns the code-backed per-renderer feature matrix, and the second compiles/validates CML or JSON compositions and returns structured diagnostics. These tools use the canonical `Tool.make` / `Tools.Service.register` architecture; they do not create a parallel tool system. Their package dependencies use the server-safe `@diveeoi/coenx-video/capabilities` and `@diveeoi/coenx-video/validation` subpaths rather than importing browser-only runtime types.
+The 16-family font library is stored in `packages/coenx-video/assets/fonts/` and is embedded into interactive exports. The bundled skill index also embeds the reviewed authoring-language example, style prompt library, style capability map and font resources. Keep the workspace mirror and bundled index synchronized.
 
-The `coenx-video-rendering` skill is available project-locally and as a bundled skill. It requires agents to discover capabilities, validate, and disclose backend limitations. Preview, inspect, export, server API routes, UI authoring surface and Targeted Learning handoff remain separate integration work and must be added through the same canonical tools and permissions path.
+## Tool registries and API inventory
+
+There are currently **two active Coenx tool registration surfaces**. They serve different execution paths and must not be described as one interchangeable registry:
+
+| Execution surface | Registration path | Registered tools |
+|---|---|---|
+| Session-runner built-ins | `packages/db/src/location-layer.ts` composes `BuiltInTools.locationLayer` from `packages/db/src/tool/builtins.ts` | `coenx_video_capabilities`, `coenx_video_validate`, `coenx_video_inspect`, `coenx_video_reference`, `coenx_video_preview`, `coenx_video_export`, `coenx_video_pack`, `coenx_video_validate_container`, `coenx_video_lesson` |
+| Server agent registry | `packages/server/src/tool/registry.ts` explicitly initializes tools from `packages/server/src/tool/coenx-video.ts` | `coenx_video_capabilities`, `coenx_video_validate`, `coenx_video_export`, `coenx_video_pack`, `coenx_video_lesson`, `coenx_video_make_audio`, `coenx_video_check_frame`, `coenx_video_check_video`, `coenx_video_check_audio`, `coenx_video_verify` |
+
+The surfaces share five names (`capabilities`, `validate`, `export`, `pack`, `lesson`) but use separate implementations and schemas. `inspect`, `reference`, `preview` and `validate_container` are session-runner-only. `make_audio`, `check_frame`, `check_video`, `check_audio` and `verify` are server-agent-only. Tool descriptions and skills must only direct an agent to tools available in its execution surface.
+
+The server module also exports a `COENX_TOOLS` array, but the active server registry manually initializes each tool rather than consuming that array. This is a duplicate registration list and a drift risk. The DB built-in layer and server registry are both active; do not delete or merge either surface based only on their overlapping names.
+
+## Capability source of truth
+
+`packages/coenx-video/src/capabilities.ts` is the code-backed feature matrix (`schemaVersion: 1`, composition version 1). It currently declares four available CPU renderers: `static-svg`, `native-cairo`, `interactive-canvas` and `interactive-svg`. Feature support is expressed as `supported`, `partial` or `unsupported` per renderer.
+
+Important current limits:
+
+- 3D is available through deterministic CPU software projection, including perspective camera, lighting, flat/smooth shading, morph targets and physics. It is not GPU 3D.
+- GPU 3D is `planned` and the `gpu-3d` feature is `unsupported` on every current renderer.
+- `filter-effects` is partial on interactive Canvas when the browser lacks the required filter support.
+- Interactive SVG does not support video nodes.
+- CML authoring does not expose `mesh3d`; structured JSON/TypeScript composition authoring does.
+
+The current type model does not provide the full `supported` / `experimental` / `deferred` / `unavailable` lifecycle requested by the canvas-first plan. Renderer records currently use `available`; feature records use `supported` / `partial` / `unsupported`; GPU 3D is separately marked `planned`. Do not infer that a planned or unsupported feature is available from a renderer's `available` status.
+
+## Tool and documentation reconciliation rules
+
+1. Treat `COENX_VIDEO_CAPABILITIES` as the feature-support source of truth; do not restate capabilities in prompts without linking to the relevant matrix entries.
+2. Treat each live registration surface as a separate API contract. Qualify tool names by surface when schemas differ.
+3. Keep tool names and parameter schemas sourced from the actual registration code, not from old prompt prose or an exported but unused aggregate list.
+4. Keep the 20 project skill mirrors synchronized with `COENX_VIDEO_SKILLS`; update both in the same change when adding/removing a skill.
+5. Update this inventory, tool descriptions, skill guidance, examples and any LSP metadata in the same change as a registry/schema/capability change.
+6. Add automated drift checks for registered names, schema summaries, skill counts and tool references before treating this process as enforced. That CI check is not implemented yet.
 
 ## External research and licenses
 

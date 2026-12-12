@@ -691,3 +691,12 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Updated the Phase 0 tracker: COX-0.2 and COX-0.3 are DONE. Phase 0 remains IN_PROGRESS because COX-0.4 canonical registry reconciliation, COX-0.5 workspace/artifact sandbox, and COX-0.6 live app/file-endpoint integration are open.
 - Categorized commits: `7802dff` verifier/hash binding; `7e00050` native typing; `51cae2e` app viewer smoke; `ce2e4c9` restored the preserved inventory evidence after using a fresh commit index. The original worktree changes remain unstaged/uncommitted and protected.
 - Evidence: `docs/plans/evidence/coenx-phase0-verifier-browser-proof-2026-12-12.md`.
+
+### 2026-12-12 12:58 EET — canonical Coenx registry and skills audit
+
+- Inspected both active Coenx registration surfaces: DB session-runner `BuiltInTools.locationLayer` (9 tools) and server agent registry (10 tools). Five names overlap but implementations/schemas are separate. DB-only tools: inspect/reference/preview/validate_container. Server-only tools: make_audio/check_frame/check_video/check_audio/verify.
+- Confirmed `COENX_TOOLS` is exported but not consumed by the active server registry, which manually initializes the same tool set. Recorded this duplicate-list drift risk rather than silently merging registries.
+- Counted 20 workspace skill files and 20 bundled `COENX_VIDEO_SKILLS` entries. Corrected the skill README and `docs/coenx-video.md`, which previously claimed 19 and listed only seven groups.
+- Reconciled `docs/coenx-video.md` with the actual DB/server registries and the source capability matrix. Documented four CPU renderers, thirteen feature records, current CPU software 3D, planned/unsupported GPU 3D, partial Canvas filters, and interactive-SVG video-node limitations.
+- Corrected server-agent capability/validate/export descriptions that referenced DB-only `coenx_video_preview` / `coenx_video_reference`. Server guidance now uses its registered `coenx_video_check_frame` and style skill/docs.
+- COX-0.4.1–0.4.4 DONE. COX-0.4.5 remains open until automated drift checks enforce the recorded reconciliation rules. Evidence: `docs/plans/evidence/coenx-phase0-canonical-tool-inventory-2026-12-12.md`.

@@ -191,7 +191,7 @@ export const CoenxVideoCapabilitiesTool = Tool.define(
   Effect.gen(function* () {
     return {
       description:
-        'Coenx Video capability matrix + environment probe (renderers, nodes, fonts, ffmpeg). Call BEFORE authoring. Workflow: (1) this probe, (2) author CML (topics composition-model/cml/effects/gradients/recipes via coenx_video_reference), (3) coenx_video_validate, (4) preview 2-4 key frames, (5) coenx_video_export with renderer native. The "recipes" reference topic has ready motion-graphics formulas: kinetic typography, animated charts, lower thirds, logo stings, explainers — with per-style palettes and timing.',
+        'Coenx Video capability matrix + environment probe (renderers, nodes, fonts, ffmpeg). Call before authoring. Server-agent workflow: (1) this probe, (2) author CML/JSON using the project Coenx skills, (3) coenx_video_validate, (4) coenx_video_check_frame for representative frames, then (5) coenx_video_export or coenx_video_pack/coenx_video_lesson. This server registry does not expose the session-runner-only preview or reference tools.',
       parameters: ParametersCapabilities,
       execute: (_params: Schema.Schema.Type<typeof ParametersCapabilities>, _ctx: Tool.Context) =>
         Effect.gen(function* () {
@@ -237,7 +237,7 @@ export const CoenxVideoValidateTool = Tool.define(
   Effect.gen(function* () {
     return {
       description:
-        "Compile + validate a Coenx CML project (markup/css/js) WITHOUT rendering. Reports composition summary, validation issues and font-fallback audit (unknown families -> recommended bundled fallback). Iterate here until zero issues, then coenx_video_preview 2-4 key frames to judge the visuals BEFORE spending a render. Never export an unvalidated composition.",
+        'Compile + validate a Coenx CML project (markup/css/js) WITHOUT rendering. Reports composition summary, validation issues and font-fallback audit (unknown families -> recommended bundled fallback). Iterate until zero issues, then use coenx_video_check_frame to inspect representative frames before exporting or packing. Never export an unvalidated composition.',
       parameters: ParametersValidate,
       execute: (params: Schema.Schema.Type<typeof ParametersValidate>, _ctx: Tool.Context) =>
         Effect.gen(function* () {
@@ -294,7 +294,7 @@ export const CoenxVideoExportTool = Tool.define(
   Effect.gen(function* () {
     return {
       description:
-        'Render a Coenx CML project with coenx_video_export: format "coenx4" (interactive container, default, auto-opens in the CoenX side tab) or "mp4" (plain video). Validates first; rejects unbundled fonts. Profiles: low 720p24 fast drafts, balanced 1080p30 default, quality 2160p60 finals. MP4 uses the native Cairo renderer for the best graphics; encodes map profiles to real x264 presets (balanced→faster, quality→medium), so a balanced 5-10s scene renders in well under a minute. Keep finished pieces ≤30s at balanced; draft at low. Motion-graphics formulas per style (kinetic typography, charts, lower thirds, stings, explainers): coenx_video_reference topic "recipes".',
+        'Render a Coenx CML project with coenx_video_export: format coenx4 (interactive container, default, auto-opens in the Coenx side tab) or mp4 (plain video). Validates first; rejects unbundled fonts. Profiles: low 720p24 fast drafts, balanced 1080p30 default, quality 2160p60 finals. MP4 uses the native Cairo renderer; keep finished pieces at or below 30 seconds at balanced. For style guidance, use .agents/skills/coenx-video-styles and docs/research/motion-graphics. coenx_video_reference belongs to the separate session-runner tool surface and is not registered in this server-agent registry.',
       parameters: ParametersExport,
       execute: (
         params: Schema.Schema.Type<typeof ParametersExport>,
