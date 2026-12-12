@@ -19,6 +19,7 @@ import { InstanceState } from "@/effect/instance-state"
 import * as Tool from "./tool"
 import * as VoiceBridge from "@/voice/bridge"
 import { assertExternalDirectoryEffect } from "./external-directory"
+import { resolveCoenxVerificationState, validateCoenxContainerForVerification } from "./coenx-video-verification"
 
 type Meta = { [key: string]: unknown }
 
@@ -747,19 +748,31 @@ export const CoenxVideoVerifyTool = Tool.define(
           if (!existsSync(abs)) return { title: "Missing file", metadata: {}, output: `file not found: ${params.path}` }
           const results: Record<string, unknown> = {}
           let ok = true
+          let verificationPending = false
 
           if (/\.coenx4$/i.test(abs)) {
-            const container = yield* Effect.promise(async () => {
-              try {
-                const mod = await import("@diveeoi/coenx-video/container")
-                const validated = await (mod as any).validateCoenx(abs)
-                return { ok: true as const, validated: validated ?? "ok" }
-              } catch (err) {
-                return { ok: false as const, error: String(err).slice(0, 300) }
+            const container = yield* Effect.promise(() => validateCoenxContainerForVerification(abs))
+            if (container.ok) {
+              results.container = {
+                validation: container.validated,
+                artifactSha256: container.artifactSha256,
+                sourceSha256: container.sourceSha256,
               }
-            })
-            if (container.ok) results.container = container.validated
-            else {
+              results.artifactSha256 = container.artifactSha256
+              results.sourceSha256 = container.sourceSha256
+              const verification = resolveCoenxVerificationState({
+                artifactHash: typeof container.artifactSha256 === "string",
+                sourceHash: typeof container.sourceSha256 === "string",
+                containerStructure: true,
+                engineVersions: false,
+                capabilities: false,
+                testEvidence: false,
+                runtimePlayback: false,
+                appPreview: false,
+              })
+              results.verification = verification
+              verificationPending = verification.status === "VERIFYING"
+            } else {
               results.container = `INVALID: ${container.error}`
               ok = false
             }
@@ -816,10 +829,14 @@ export const CoenxVideoVerifyTool = Tool.define(
           }
 
           results.sizeBytes = statSync(abs).size
-          const verdict = ok ? "VERIFIED-OK" : "VERIFICATION-FAILED"
+          const verdict = !ok ? "VERIFICATION-FAILED" : verificationPending ? "VERIFYING" : "VERIFIED-OK"
           return {
             title: `Verify ${path.basename(abs)}`,
-            metadata: { verdict },
+            metadata: {
+              verdict,
+              ...(typeof results.artifactSha256 === "string" ? { artifactSha256: results.artifactSha256 } : {}),
+              ...(typeof results.sourceSha256 === "string" ? { sourceSha256: results.sourceSha256 } : {}),
+            },
             output: JSON.stringify({ verdict, ...results }, null, 2),
           }
         }).pipe(Effect.orDie),
