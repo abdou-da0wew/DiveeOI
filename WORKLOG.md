@@ -716,3 +716,12 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - No session artifact catalog exists yet. Outputs remain path-based; stable IDs, persisted hash/MIME/size/provenance/retention, virtual mounts, quotas, cleanup and compiled-server isolation tests remain open. The FileApi file-list schema still exposes an absolute host path; remove/virtualize this in the catalog phase.
 - COX-0.5.4 DONE; COX-0.5.8 partial. COX-0.6.3 and COX-0.6.5 DONE. Evidence: `docs/plans/evidence/coenx-phase0-artifact-storage-audit-2026-12-12.md`.
 - Commit: `1882618 fix(coenx): scope media inputs to project root`.
+
+### 2026-12-12 13:30 EET — Bubblewrap prototype and artifact catalog contract
+
+- Added a Bubblewrap 0.11.1 Linux isolation prototype test. It launches unshared namespaces with all capabilities dropped, a read-only `/workspace`, writable `/artifacts`, private `/tmp`, fresh `/proc` and `/dev`, and no host home/device/network visibility. Regression passed: 1 test, 4 assertions; server typecheck, Oxlint and Prettier passed.
+- Important host finding: standalone `unshare -Ur` returned `Operation not permitted`, but the actual Bubblewrap `--unshare-all` invocation succeeded. Probe the exact Bubblewrap invocation, not a generic `unshare` command.
+- Documented runtime fail-closed policy: if Bubblewrap is absent or any required namespace/mount assertion fails, reject process execution with `sandbox_unavailable`; never fall back to host spawn or weaker isolation. This policy is documented, not yet wired into the command runner.
+- Defined the session artifact catalog contract: opaque IDs, session ownership, virtual paths, generated storage keys, SHA-256/MIME/size, source/tool provenance, retention states, immutable finalize protocol, quotas, cleanup/recovery, API shape and migration compatibility. Implementation remains next.
+- COX-0.5.5 and COX-0.5.6 DONE; COX-0.5.10 remains open pending actual app command-runner integration. Evidence in `docs/plans/evidence/coenx-phase0-bubblewrap-prototype-2026-12-12.md` and `docs/plans/evidence/coenx-session-artifact-catalog-contract-2026-12-12.md`.
+- Test commit: `936b2ad test(coenx): prototype bubblewrap isolation`.
