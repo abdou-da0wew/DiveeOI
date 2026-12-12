@@ -679,3 +679,15 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Recorded Coenx packaged-output/lesson-tool gaps, TL book-scope and grounding failure-mode issues, Voice gateway isolation/authentication and packaged-startup issues, and Adaptive consumer-resizing gaps.
 - Current fresh tests: `packages/voice` 18 passed / 40 assertions; adaptive tests 8 passed / 44 assertions. The Coenx physics microbenchmark median was 0.0629 ms/step under the conditions in the feature audit. Other previously completed tests are marked historical and were not rerun during this documentation-only refresh.
 - No application source code was changed. No commit or push was performed. Existing untracked `packages/app/s18-ui-probe.ts` was preserved.
+
+### 2026-12-12 12:42 EET — Coenx verifier, browser proof, and categorized commits
+
+- Fixed the native renderer TypeScript diagnostic in `packages/coenx-video/src/render/native.ts` by explicitly typing the normalized video-node payload as a renderer record. Coenx package typecheck now passes.
+- Re-ran official `tsgo` typechecks for Coenx, server, and app: all pass.
+- Re-ran packed-container browser reader tests (2/2), interactive Canvas/SVG browser runtime tests (2/2), app-side viewer smoke (1/1), and server verifier/path tests (16/16, 34 assertions).
+- Added an app-side viewer smoke test that packs a real `.coenx4`, routes its base64 payload through the app file-read adapter, uses the real browser decoder, and verifies runtime mounting. The SDK response is mocked; live server file-endpoint and compiled-server E2E remain open.
+- Bound verification to an immutable byte-for-byte snapshot. The verifier now records SHA-256 for both the archive and embedded `composition.json`, preserves sanitized diagnostics, and rejects invalid/missing/corrupt content.
+- Added eight required verification gates. Only artifact hash, source hash, and container structure are currently available; engine versions, capabilities, test evidence, runtime playback, and artifact-specific app preview remain pending. The server reports `VERIFYING`, and the app labels its immediate preview `DRAFT`; neither promotes a preview to `VERIFIED`.
+- Updated the Phase 0 tracker: COX-0.2 and COX-0.3 are DONE. Phase 0 remains IN_PROGRESS because COX-0.4 canonical registry reconciliation, COX-0.5 workspace/artifact sandbox, and COX-0.6 live app/file-endpoint integration are open.
+- Categorized commits: `7802dff` verifier/hash binding; `7e00050` native typing; `51cae2e` app viewer smoke; `ce2e4c9` restored the preserved inventory evidence after using a fresh commit index. The original worktree changes remain unstaged/uncommitted and protected.
+- Evidence: `docs/plans/evidence/coenx-phase0-verifier-browser-proof-2026-12-12.md`.
