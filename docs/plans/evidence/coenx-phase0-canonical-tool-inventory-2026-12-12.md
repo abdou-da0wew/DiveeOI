@@ -1,6 +1,6 @@
 # Coenx Phase 0 — canonical tool, skill, and capability inventory
 
-**Captured:** 2026-12-12 12:58 EET
+**Captured:** 2026-12-12 12:50 EET
 **Repository:** `/home/ababado/DiveeOI-ai-learning-update`
 **Branch:** `task/voice-browser-e2e`
 
@@ -88,9 +88,9 @@ The two surfaces share five names: `capabilities`, `validate`, `export`, `pack`,
 - Tool names and schemas come from actual registration code, not stale prompt prose or unused exports.
 - Workspace skill mirrors and bundled `COENX_VIDEO_SKILLS` must be synchronized in the same change.
 - Docs, tool descriptions, skills, examples and any future LSP metadata must be updated together with registry/schema/capability changes.
-- Automated drift checks for tool names, schema summaries, skill counts and stale references are still required; they are not implemented by this audit.
+- `packages/server/test/tool/coenx-video-inventory.test.ts` now enforces server definitions/manual registration/`COENX_TOOLS` alignment, DB registry names vs docs, workspace vs bundled skill names/count, and absence of stale server-only preview/reference instructions. Schema-signature generation and future LSP metadata synchronization still need dedicated coverage.
 
 ## COX-0.4 status
 
 - COX-0.4.1 through COX-0.4.4: inspection, comparison, inventory and stale-reference identification are complete.
-- COX-0.4.5 remains open until automated generation/reconciliation checks enforce the recorded rules.
+- COX-0.4.5 remains open until schema-signature and future LSP metadata generation/reconciliation are covered. The tool-name, registry, docs and skill drift guard is now automated.

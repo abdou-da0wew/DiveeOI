@@ -692,7 +692,7 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Categorized commits: `7802dff` verifier/hash binding; `7e00050` native typing; `51cae2e` app viewer smoke; `ce2e4c9` restored the preserved inventory evidence after using a fresh commit index. The original worktree changes remain unstaged/uncommitted and protected.
 - Evidence: `docs/plans/evidence/coenx-phase0-verifier-browser-proof-2026-12-12.md`.
 
-### 2026-12-12 12:58 EET — canonical Coenx registry and skills audit
+### 2026-12-12 12:50 EET — canonical Coenx registry and skills audit
 
 - Inspected both active Coenx registration surfaces: DB session-runner `BuiltInTools.locationLayer` (9 tools) and server agent registry (10 tools). Five names overlap but implementations/schemas are separate. DB-only tools: inspect/reference/preview/validate_container. Server-only tools: make_audio/check_frame/check_video/check_audio/verify.
 - Confirmed `COENX_TOOLS` is exported but not consumed by the active server registry, which manually initializes the same tool set. Recorded this duplicate-list drift risk rather than silently merging registries.
@@ -700,3 +700,10 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Reconciled `docs/coenx-video.md` with the actual DB/server registries and the source capability matrix. Documented four CPU renderers, thirteen feature records, current CPU software 3D, planned/unsupported GPU 3D, partial Canvas filters, and interactive-SVG video-node limitations.
 - Corrected server-agent capability/validate/export descriptions that referenced DB-only `coenx_video_preview` / `coenx_video_reference`. Server guidance now uses its registered `coenx_video_check_frame` and style skill/docs.
 - COX-0.4.1–0.4.4 DONE. COX-0.4.5 remains open until automated drift checks enforce the recorded reconciliation rules. Evidence: `docs/plans/evidence/coenx-phase0-canonical-tool-inventory-2026-12-12.md`.
+
+### 2026-12-12 12:55 EET — automated inventory drift guard
+
+- Added `packages/server/test/tool/coenx-video-inventory.test.ts` to check server definitions against manual registration and `COENX_TOOLS`, DB tool names against the documented inventory, workspace skill names/count against the bundled index, and stale server-only preview/reference guidance.
+- Server `tsgo --noEmit` passed. Combined verifier/path/inventory regression suite: 20 passed, 0 failed, 49 assertions.
+- Updated the canonical docs/evidence to reflect the automated guard. COX-0.4.5 remains open for schema-signature generation and future LSP metadata synchronization; tool-name/docs/skill drift now has automated coverage.
+- Commit: `3c8413a test(coenx): guard tool and skill inventory drift`.
