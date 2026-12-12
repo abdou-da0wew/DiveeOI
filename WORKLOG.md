@@ -747,3 +747,8 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Added tests for create/list/read, cross-session denial, tamper quarantine and traversal rejection. Catalog schema + store tests: 3 passed, 0 failed, 22 assertions. DB typecheck, migration `--check`, Oxlint 0 warnings/errors and Prettier pass.
 - Commit: `56ae802 feat(db): add session artifact storage service`.
 - Remaining: quota reservations, attachment import, cleanup/recovery, ID-based FileApi and app viewer integration, and Bubblewrap supervisor integration.
+
+### Repository preservation note — 2026-12-12 14:20 EET
+
+- The requested commits are present in `HEAD`. The pre-existing main `.git/index.lock` is zero bytes with mtime 2026-12-08 17:34 EET; no active Git process was found. It was not removed or modified.
+- Because the main index is locked, the newly committed file paths could not be synchronized into that index. `git status` therefore reports staged deletions for some files that are present in `HEAD` and the worktree. Do not interpret those as intentional project deletions; reconcile the stale lock/index before the next normal Git operation. Existing staged/worktree changes were not reset, cleaned, stashed, or overwritten.
