@@ -725,3 +725,9 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Defined the session artifact catalog contract: opaque IDs, session ownership, virtual paths, generated storage keys, SHA-256/MIME/size, source/tool provenance, retention states, immutable finalize protocol, quotas, cleanup/recovery, API shape and migration compatibility. Implementation remains next.
 - COX-0.5.5 and COX-0.5.6 DONE; COX-0.5.10 remains open pending actual app command-runner integration. Evidence in `docs/plans/evidence/coenx-phase0-bubblewrap-prototype-2026-12-12.md` and `docs/plans/evidence/coenx-session-artifact-catalog-contract-2026-12-12.md`.
 - Test commit: `936b2ad test(coenx): prototype bubblewrap isolation`.
+
+### 2026-12-12 13:36 EET — combined Coenx Phase 0 regression
+
+- Re-ran the combined verifier, path containment, inventory drift and Bubblewrap prototype suites after the new sandbox test landed: **25 passed, 0 failed, 60 assertions** across four files.
+- The sandbox test confirms isolated network namespace, hidden host home/devices, read-only workspace and writable artifacts. It is a primitive proof only; actual Bash/PTY command execution is not yet routed through the supervisor.
+- Current next implementation batch: session artifact catalog migration/service and a per-session Bubblewrap supervisor. Do not claim COX-0.5.7/.9/.10/.11/.12 complete until actual app command and FileApi flows use the catalog and isolation.
