@@ -731,3 +731,11 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Re-ran the combined verifier, path containment, inventory drift and Bubblewrap prototype suites after the new sandbox test landed: **25 passed, 0 failed, 60 assertions** across four files.
 - The sandbox test confirms isolated network namespace, hidden host home/devices, read-only workspace and writable artifacts. It is a primitive proof only; actual Bash/PTY command execution is not yet routed through the supervisor.
 - Current next implementation batch: session artifact catalog migration/service and a per-session Bubblewrap supervisor. Do not claim COX-0.5.7/.9/.10/.11/.12 complete until actual app command and FileApi flows use the catalog and isolation.
+
+### 2026-12-12 13:45 EET — initial artifact catalog schema implementation
+
+- Implemented the first persistent `session_artifact` table with additive migration and fresh-install schema bootstrap. Includes session cascade, source-artifact self-reference, unique storage keys, SHA-256/size/path checks, active virtual-path partial uniqueness, retention/listing and same-session hash indexes.
+- Added fresh-database schema test covering all 16 columns, partial unique/index metadata and both foreign keys (1 test, 7 assertions).
+- Validation: migration generator `--check` passes; DB typecheck passes; DB migration suite 16/16; new schema test 1/1; Oxlint 0 warnings/errors; Prettier clean.
+- Commit: `5fc19d5 feat(db): add session artifact catalog schema`.
+- Schema only for now. Artifact storage service, atomic staging/finalize, quota reservations, catalog API, app viewer migration and cleanup/recovery remain open.
