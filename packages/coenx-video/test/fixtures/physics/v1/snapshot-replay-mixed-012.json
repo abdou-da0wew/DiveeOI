@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "id": "snapshot-replay-mixed-012",
+  "category": "snapshot-replay",
+  "description": "Seeded 12-body scene with a deterministic impulse log and five checkpoints",
+  "coordinateSystem": "stage-pixels-y-down",
+  "unitScale": {
+    "pixelsPerMeter": 100
+  },
+  "fixedTimeStepSeconds": 0.016666666666666666,
+  "durationSteps": 240,
+  "gravity": [
+    0,
+    240
+  ],
+  "bodies": [
+    {
+      "id": "replay-00",
+      "shape": "circle",
+      "position": [
+        80,
+        60
+      ],
+      "velocity": [
+        -2.173707091715187,
+        -20.015969324158505
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.03730193071533,
+      "restitution": 0.26560802103485914,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-01",
+      "shape": "box",
+      "position": [
+        134,
+        60
+      ],
+      "velocity": [
+        -29.059821818955243,
+        7.817054318729788
+      ],
+      "size": [
+        21,
+        21
+      ],
+      "mass": 0.802785073290579,
+      "restitution": 0.11384620436001569,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-02",
+      "shape": "circle",
+      "position": [
+        188,
+        60
+      ],
+      "velocity": [
+        -31.864399954210967,
+        25.03171294927597
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "mass": 2.2077026625629514,
+      "restitution": 0.16780676839407532,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-03",
+      "shape": "box",
+      "position": [
+        242,
+        60
+      ],
+      "velocity": [
+        -21.44824496936053,
+        -21.51406016666442
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.7736167705152184,
+      "restitution": 0.22325593628920615,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-04",
+      "shape": "circle",
+      "position": [
+        80,
+        112
+      ],
+      "velocity": [
+        -30.071868516970426,
+        -5.770712168887258
+      ],
+      "size": [
+        21,
+        21
+      ],
+      "mass": 1.6025258634472266,
+      "restitution": 0.2578959230100736,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-05",
+      "shape": "box",
+      "position": [
+        134,
+        112
+      ],
+      "velocity": [
+        24.839692579116672,
+        20.584269353421405
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "mass": 1.6760599367553368,
+      "restitution": 0.21407766556367278,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-06",
+      "shape": "circle",
+      "position": [
+        188,
+        112
+      ],
+      "velocity": [
+        -10.03013270208612,
+        -6.4618028805125505
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.4499330228427425,
+      "restitution": 0.190035692602396,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-07",
+      "shape": "box",
+      "position": [
+        242,
+        112
+      ],
+      "velocity": [
+        -2.694473930168897,
+        8.439130568876863
+      ],
+      "size": [
+        21,
+        21
+      ],
+      "mass": 1.8805086499778554,
+      "restitution": 0.39820540987420827,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-08",
+      "shape": "circle",
+      "position": [
+        80,
+        164
+      ],
+      "velocity": [
+        -8.527936942409724,
+        20.771557663101703
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "mass": 2.056410756194964,
+      "restitution": 0.29868557434529064,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-09",
+      "shape": "box",
+      "position": [
+        134,
+        164
+      ],
+      "velocity": [
+        11.42034514574334,
+        2.5237857771571726
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 2.1821767205838114,
+      "restitution": 0.1514659582870081,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-10",
+      "shape": "circle",
+      "position": [
+        188,
+        164
+      ],
+      "velocity": [
+        -5.490780952386558,
+        -10.695539551088586
+      ],
+      "size": [
+        21,
+        21
+      ],
+      "mass": 1.14899559924379,
+      "restitution": 0.3796125828521326,
+      "friction": 0.5
+    },
+    {
+      "id": "replay-11",
+      "shape": "box",
+      "position": [
+        242,
+        164
+      ],
+      "velocity": [
+        14.28562922636047,
+        17.60209354106337
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "mass": 1.5549129720311612,
+      "restitution": 0.18693836242891848,
+      "friction": 0.5
+    }
+  ],
+  "joints": [],
+  "inputLog": [
+    {
+      "step": 30,
+      "type": "impulse",
+      "bodyId": "replay-00",
+      "impulse": [
+        12,
+        -8
+      ]
+    },
+    {
+      "step": 90,
+      "type": "impulse",
+      "bodyId": "replay-07",
+      "impulse": [
+        -6,
+        15
+      ]
+    },
+    {
+      "step": 150,
+      "type": "impulse",
+      "bodyId": "replay-11",
+      "impulse": [
+        8,
+        4
+      ]
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "snapshot-replay-mixed-012-step-0",
+      "completedSteps": 0
+    },
+    {
+      "id": "snapshot-replay-mixed-012-step-60",
+      "completedSteps": 60
+    },
+    {
+      "id": "snapshot-replay-mixed-012-step-120",
+      "completedSteps": 120
+    },
+    {
+      "id": "snapshot-replay-mixed-012-step-180",
+      "completedSteps": 180
+    },
+    {
+      "id": "snapshot-replay-mixed-012-step-240",
+      "completedSteps": 240
+    }
+  ]
+}

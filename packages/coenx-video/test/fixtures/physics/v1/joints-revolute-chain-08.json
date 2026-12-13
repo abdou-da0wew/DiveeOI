@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "id": "joints-revolute-chain-08",
+  "category": "joints",
+  "description": "Eight-link pendulum chain with revolute joints and angular limits",
+  "coordinateSystem": "stage-pixels-y-down",
+  "unitScale": {
+    "pixelsPerMeter": 100
+  },
+  "fixedTimeStepSeconds": 0.016666666666666666,
+  "durationSteps": 240,
+  "gravity": [
+    0,
+    360
+  ],
+  "bodies": [
+    {
+      "id": "pivot",
+      "shape": "box",
+      "position": [
+        320,
+        100
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        20,
+        20
+      ],
+      "mass": 0,
+      "isStatic": true,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "pendulum-0",
+      "shape": "box",
+      "position": [
+        354,
+        100
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        60,
+        12
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0,
+      "angularVelocity": 0
+    },
+    {
+      "id": "pendulum-1",
+      "shape": "box",
+      "position": [
+        388,
+        108
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        60,
+        12
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0.12,
+      "angularVelocity": 0
+    },
+    {
+      "id": "pendulum-2",
+      "shape": "box",
+      "position": [
+        422,
+        116
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        60,
+        12
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0.24,
+      "angularVelocity": 0
+    },
+    {
+      "id": "pendulum-3",
+      "shape": "box",
+      "position": [
+        456,
+        124
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        60,
+        12
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0.36,
+      "angularVelocity": 0
+    },
+    {
+      "id": "pendulum-4",
+      "shape": "box",
+      "position": [
+        490,
+        132
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        60,
+        12
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0.48,
+      "angularVelocity": 0
+    },
+    {
+      "id": "pendulum-5",
+      "shape": "box",
+      "position": [
+        524,
+        140
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        60,
+        12
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0.6,
+      "angularVelocity": 0
+    },
+    {
+      "id": "pendulum-6",
+      "shape": "box",
+      "position": [
+        558,
+        148
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        60,
+        12
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0.72,
+      "angularVelocity": 0
+    },
+    {
+      "id": "pendulum-7",
+      "shape": "box",
+      "position": [
+        592,
+        156
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        60,
+        12
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0.84,
+      "angularVelocity": 0
+    }
+  ],
+  "joints": [
+    {
+      "id": "hinge-0",
+      "type": "revolute",
+      "bodyA": "pivot",
+      "bodyB": "pendulum-0",
+      "anchorA": [
+        30,
+        0
+      ],
+      "anchorB": [
+        -30,
+        0
+      ],
+      "lowerLimit": -0.75,
+      "upperLimit": 0.75,
+      "motorSpeed": 0,
+      "maxMotorForce": 0
+    },
+    {
+      "id": "hinge-1",
+      "type": "revolute",
+      "bodyA": "pendulum-0",
+      "bodyB": "pendulum-1",
+      "anchorA": [
+        30,
+        0
+      ],
+      "anchorB": [
+        -30,
+        0
+      ],
+      "lowerLimit": -0.75,
+      "upperLimit": 0.75,
+      "motorSpeed": 0,
+      "maxMotorForce": 0
+    },
+    {
+      "id": "hinge-2",
+      "type": "revolute",
+      "bodyA": "pendulum-1",
+      "bodyB": "pendulum-2",
+      "anchorA": [
+        30,
+        0
+      ],
+      "anchorB": [
+        -30,
+        0
+      ],
+      "lowerLimit": -0.75,
+      "upperLimit": 0.75,
+      "motorSpeed": 0,
+      "maxMotorForce": 0
+    },
+    {
+      "id": "hinge-3",
+      "type": "revolute",
+      "bodyA": "pendulum-2",
+      "bodyB": "pendulum-3",
+      "anchorA": [
+        30,
+        0
+      ],
+      "anchorB": [
+        -30,
+        0
+      ],
+      "lowerLimit": -0.75,
+      "upperLimit": 0.75,
+      "motorSpeed": 0,
+      "maxMotorForce": 0
+    },
+    {
+      "id": "hinge-4",
+      "type": "revolute",
+      "bodyA": "pendulum-3",
+      "bodyB": "pendulum-4",
+      "anchorA": [
+        30,
+        0
+      ],
+      "anchorB": [
+        -30,
+        0
+      ],
+      "lowerLimit": -0.75,
+      "upperLimit": 0.75,
+      "motorSpeed": 0,
+      "maxMotorForce": 0
+    },
+    {
+      "id": "hinge-5",
+      "type": "revolute",
+      "bodyA": "pendulum-4",
+      "bodyB": "pendulum-5",
+      "anchorA": [
+        30,
+        0
+      ],
+      "anchorB": [
+        -30,
+        0
+      ],
+      "lowerLimit": -0.75,
+      "upperLimit": 0.75,
+      "motorSpeed": 0,
+      "maxMotorForce": 0
+    },
+    {
+      "id": "hinge-6",
+      "type": "revolute",
+      "bodyA": "pendulum-5",
+      "bodyB": "pendulum-6",
+      "anchorA": [
+        30,
+        0
+      ],
+      "anchorB": [
+        -30,
+        0
+      ],
+      "lowerLimit": -0.75,
+      "upperLimit": 0.75,
+      "motorSpeed": 0,
+      "maxMotorForce": 0
+    },
+    {
+      "id": "hinge-7",
+      "type": "revolute",
+      "bodyA": "pendulum-6",
+      "bodyB": "pendulum-7",
+      "anchorA": [
+        30,
+        0
+      ],
+      "anchorB": [
+        -30,
+        0
+      ],
+      "lowerLimit": -0.75,
+      "upperLimit": 0.75,
+      "motorSpeed": 0,
+      "maxMotorForce": 0
+    }
+  ],
+  "inputLog": [],
+  "snapshots": [
+    {
+      "id": "joints-revolute-chain-08-step-0",
+      "completedSteps": 0
+    },
+    {
+      "id": "joints-revolute-chain-08-step-120",
+      "completedSteps": 120
+    },
+    {
+      "id": "joints-revolute-chain-08-step-240",
+      "completedSteps": 240
+    }
+  ]
+}

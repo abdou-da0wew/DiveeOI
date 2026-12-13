@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "id": "body-count-016",
+  "category": "body-count",
+  "description": "16 separated dynamic bodies for broad-phase scaling",
+  "coordinateSystem": "stage-pixels-y-down",
+  "unitScale": {
+    "pixelsPerMeter": 100
+  },
+  "fixedTimeStepSeconds": 0.016666666666666666,
+  "durationSteps": 120,
+  "gravity": [
+    0,
+    0
+  ],
+  "bodies": [
+    {
+      "id": "body-0000",
+      "shape": "circle",
+      "position": [
+        18,
+        18
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "mass": 0.75,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0001",
+      "shape": "box",
+      "position": [
+        54,
+        18
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0002",
+      "shape": "box",
+      "position": [
+        90,
+        18
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0003",
+      "shape": "circle",
+      "position": [
+        126,
+        18
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "mass": 1.5,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0004",
+      "shape": "box",
+      "position": [
+        18,
+        54
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.75,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0005",
+      "shape": "box",
+      "position": [
+        54,
+        54
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 0.75,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0006",
+      "shape": "circle",
+      "position": [
+        90,
+        54
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0007",
+      "shape": "box",
+      "position": [
+        126,
+        54
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0008",
+      "shape": "box",
+      "position": [
+        18,
+        90
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.5,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0009",
+      "shape": "circle",
+      "position": [
+        54,
+        90
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "mass": 1.75,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0010",
+      "shape": "box",
+      "position": [
+        90,
+        90
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 0.75,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0011",
+      "shape": "box",
+      "position": [
+        126,
+        90
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0012",
+      "shape": "circle",
+      "position": [
+        18,
+        126
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "mass": 1.25,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0013",
+      "shape": "box",
+      "position": [
+        54,
+        126
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.5,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0014",
+      "shape": "box",
+      "position": [
+        90,
+        126
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 1.75,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "body-0015",
+      "shape": "circle",
+      "position": [
+        126,
+        126
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "mass": 0.75,
+      "restitution": 0.05,
+      "friction": 0.5
+    }
+  ],
+  "joints": [],
+  "inputLog": [],
+  "snapshots": [
+    {
+      "id": "body-count-016-step-0",
+      "completedSteps": 0
+    },
+    {
+      "id": "body-count-016-step-60",
+      "completedSteps": 60
+    },
+    {
+      "id": "body-count-016-step-120",
+      "completedSteps": 120
+    }
+  ]
+}

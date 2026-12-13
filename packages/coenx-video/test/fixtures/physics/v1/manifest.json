@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "generator": "@diveeoi/coenx-video/benchmarks/physics/generate-fixtures.ts",
+  "scenarioCount": 8,
+  "scenarios": [
+    {
+      "id": "body-count-016",
+      "category": "body-count",
+      "bodyCount": 16,
+      "jointCount": 0,
+      "sha256": "9fb5d81114e0cbaa3e7ef481ce127aa1ebdb9fcc7d4598b2bd8e854bf8da74fe"
+    },
+    {
+      "id": "body-count-064",
+      "category": "body-count",
+      "bodyCount": 64,
+      "jointCount": 0,
+      "sha256": "ba569a13018297182cf3aa305f582316a428f5ce15c8ae682936d9ed816f52ae"
+    },
+    {
+      "id": "body-count-256",
+      "category": "body-count",
+      "bodyCount": 256,
+      "jointCount": 0,
+      "sha256": "2a1c6cf5bbc8e941e4eb4e80f620aad394fd7aa2559893ae53ccc2aeb0639a07"
+    },
+    {
+      "id": "body-count-512",
+      "category": "body-count",
+      "bodyCount": 512,
+      "jointCount": 0,
+      "sha256": "6d3768695185de6a77354112ebce9a39fd8e7bc6c5545649ee372d2d7427424d"
+    },
+    {
+      "id": "collision-dense-128",
+      "category": "collision-density",
+      "bodyCount": 128,
+      "jointCount": 0,
+      "sha256": "e11f93ad7f5f0f516741180ce369cd8ee96c195fcf610522e842ffd2330a61e8"
+    },
+    {
+      "id": "joints-distance-chain-16",
+      "category": "joints",
+      "bodyCount": 17,
+      "jointCount": 16,
+      "sha256": "1c113a8b9af3cb87abf4d394c3059600998fe3d384f7e4342146f4971a1c7905"
+    },
+    {
+      "id": "joints-revolute-chain-08",
+      "category": "joints",
+      "bodyCount": 9,
+      "jointCount": 8,
+      "sha256": "50e183b5564cf07159ace206fb818bd5d6fa40d41dff362737b98e15549d8b55"
+    },
+    {
+      "id": "snapshot-replay-mixed-012",
+      "category": "snapshot-replay",
+      "bodyCount": 12,
+      "jointCount": 0,
+      "sha256": "812a8a5d53875f11f3661ee60e6987f1d48f63bf684a1567c09b645a39fbd254"
+    }
+  ]
+}
