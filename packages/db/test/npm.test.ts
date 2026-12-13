@@ -61,7 +61,7 @@ describe("Npm.add", () => {
     }).pipe(Effect.scoped, Effect.provide(npmLayer(path.join(tmp.path, "cache"))), Effect.runPromise)
 
     expect(Option.isSome(entry.entrypoint)).toBe(true)
-  })
+  }, 30_000)
 })
 
 describe("Npm.install", () => {

@@ -1003,11 +1003,12 @@ function NewSessionTabItem(props: { ref?: HTMLDivElement; href: string; title: s
 }
 
 function ChannelIndicator() {
+  const channel = import.meta.env.VITE_DIVEEOI_CHANNEL
   return (
     <>
-      {["beta", "dev"].includes(import.meta.env.VITE_DIVEEOI_CHANNEL) && (
+      {(channel === "beta" || channel === "dev") && (
         <div class="bg-icon-interactive-base text-[#FFF] font-medium px-2 rounded-sm uppercase font-mono">
-          {import.meta.env.VITE_DIVEEOI_CHANNEL.toUpperCase()}
+          {channel.toUpperCase()}
         </div>
       )}
     </>

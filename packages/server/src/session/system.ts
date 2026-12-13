@@ -33,6 +33,7 @@ import { Reminders } from "./reminders"
 import { Todo as SessionTodo } from "./todo"
 import { SessionID } from "./schema"
 import { ContextBudget } from "./context-budget"
+import { coenxSandboxBootstrap } from "./sandbox-bootstrap"
 import { IdentityLoader } from "./identity-loader"
 import { SkillMentions } from "./skill-mentions"
 import { BtwCommand } from "./btw-command"
@@ -228,6 +229,7 @@ export const layer = Layer.effect(
         const budgetHint = `<budget:token_budget>${tier}:${budgetInfo.remainingTokens}</budget:token_budget>`
 
         const btwBlock = btwResult.found ? BtwCommand.formatForSystem(btwResult.command) : undefined
+        const coenxSandboxBlock = coenxSandboxBootstrap({ platform: process.platform, remote: ctx.remote })
 
         // Stable first, volatile last. LLMRequestPrep emits these as separate
         // system messages so provider prefix caching (e.g. Anthropic cache_control
@@ -235,6 +237,7 @@ export const layer = Layer.effect(
         // churn: the volatile tail invalidates only itself.
         const stableParts: string[] = [
           ...envParts,
+          ...(coenxSandboxBlock ? [coenxSandboxBlock] : []),
           PROMPT_DIVEEOI,
           ...(identityBlock ? [identityBlock] : []),
           ...(skillsBlock ? [skillsBlock] : []),

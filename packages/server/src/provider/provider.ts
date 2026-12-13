@@ -156,6 +156,7 @@ type CustomDep = {
   config: () => Effect.Effect<ConfigV1.Info>
   env: () => Effect.Effect<Record<string, string | undefined>>
   get: (key: string) => Effect.Effect<string | undefined>
+  set: (key: string, value: string) => Effect.Effect<void>
 }
 
 function selectAzureLanguageModel(sdk: any, modelID: string, useChat: boolean) {
@@ -294,7 +295,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         },
       }
     }),
-    "amazon-bedrock": Effect.fnUntraced(function* () {
+    "amazon-bedrock": () => Effect.gen(function* () {
       const providerConfig = (yield* dep.config()).provider?.["amazon-bedrock"]
       const auth = yield* dep.auth("amazon-bedrock")
       const env = yield* dep.env()
@@ -568,7 +569,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         },
       }
     }),
-    "sap-ai-core": Effect.fnUntraced(function* () {
+    "sap-ai-core": () => Effect.gen(function* () {
       const auth = yield* dep.auth("sap-ai-core")
       // The SAP AI Core SDK reads AICORE_SERVICE_KEY from the real process.env;
       // an auth-store API key is published through Env.set (runtime contract:
@@ -1106,7 +1107,7 @@ export class ModelNotFoundError extends Schema.TaggedErrorClass<ModelNotFoundErr
   providerID: ProviderV2.ID,
   modelID: ModelV2.ID,
   suggestions: Schema.optional(Schema.Array(Schema.String)),
-  cause: Schema.optional(Schema.Defect),
+  cause: Schema.optional(Schema.Defect()),
 }) {
   static isInstance(input: unknown): input is ModelNotFoundError {
     return input instanceof ModelNotFoundError
@@ -1119,7 +1120,7 @@ export function isComposerModelNotFoundError(error: unknown): error is ModelNotF
 
 export class InitError extends Schema.TaggedErrorClass<InitError>()("ProviderInitError", {
   providerID: ProviderV2.ID,
-  cause: Schema.optional(Schema.Defect),
+  cause: Schema.optional(Schema.Defect()),
 }) {
   static isInstance(input: unknown): input is InitError {
     return input instanceof InitError

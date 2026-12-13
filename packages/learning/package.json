@@ -61,7 +61,9 @@
     "./grounding/post": "./src/grounding/post.ts",
     "./ocr": "./src/ocr/index.ts",
     "./ocr/pack": "./src/ocr/pack.ts",
-    "./settings/validate": "./src/settings/validate.ts"
+    "./settings/validate": "./src/settings/validate.ts",
+    "./embed/query-encoder": "./src/embed/query-encoder.ts",
+    "./retrieve/native-engine": "./src/retrieve/native-engine.ts"
   },
   "devDependencies": {
     "@tsconfig/bun": "catalog:",

@@ -52,7 +52,8 @@ export const resetPressureEnv = (): void => {
     clock: () => Date.now(),
     cores: () => Math.max(1, availableParallelism()),
   }
-  cachedPressure = undefined
+  cachedGlobalPressure = undefined
+  cachedDevicePressure.clear()
   diskstatsPrev.clear()
 }
 
@@ -146,7 +147,8 @@ export function pressureLevel(input: {
 // ---------------------------------------------------------------------------
 
 const SAMPLE_TTL_MS = 2_000
-let cachedPressure: IoPressure | undefined
+let cachedGlobalPressure: IoPressure | undefined
+const cachedDevicePressure = new Map<string, IoPressure>()
 const diskstatsPrev = new Map<string, DiskstatsSample>()
 
 async function sampleUncached(deviceMajorMinor: string | undefined): Promise<IoPressure> {
@@ -221,21 +223,34 @@ async function sampleUncached(deviceMajorMinor: string | undefined): Promise<IoP
   return { level: "calm", psiSome10: undefined, psiFull10: undefined, utilizationPct: undefined, load1: undefined, source: "none", sampledAt: now }
 }
 
-/** Cached pressure sample (2s TTL). `deviceMajorMinor` refines the diskstats fallback. */
+/** Cached pressure sample (2s TTL). PSI/loadavg are global; diskstats is per device. */
 export async function sampleIoPressure(deviceMajorMinor?: string): Promise<IoPressure> {
   const now = pressureEnv.clock()
-  if (cachedPressure && now - cachedPressure.sampledAt < SAMPLE_TTL_MS) return cachedPressure
+  const deviceCache = deviceMajorMinor ? cachedDevicePressure.get(deviceMajorMinor) : undefined
+  if (deviceCache && now - deviceCache.sampledAt < SAMPLE_TTL_MS) return deviceCache
+  if (cachedGlobalPressure && now - cachedGlobalPressure.sampledAt < SAMPLE_TTL_MS) return cachedGlobalPressure
+
   const sample = await sampleUncached(deviceMajorMinor)
-  cachedPressure = sample
+  if (sample.source === "diskstats" && deviceMajorMinor) {
+    cachedDevicePressure.set(deviceMajorMinor, sample)
+  } else {
+    // PSI/loadavg are host-wide. Missing per-device data is also a global fallback.
+    cachedGlobalPressure = sample
+  }
   return sample
 }
 
-/** Test seam: pin the next sample. */
-export const primeIoPressure = (pressure: IoPressure): void => {
-  cachedPressure = pressure
+/** Test seam: pin a global sample or one particular device sample. */
+export const primeIoPressure = (pressure: IoPressure, deviceMajorMinor?: string): void => {
+  if (pressure.source === "diskstats" && deviceMajorMinor) {
+    cachedDevicePressure.set(deviceMajorMinor, pressure)
+  } else {
+    cachedGlobalPressure = pressure
+  }
 }
 
 export const clearIoPressureCache = (): void => {
-  cachedPressure = undefined
+  cachedGlobalPressure = undefined
+  cachedDevicePressure.clear()
   diskstatsPrev.clear()
 }

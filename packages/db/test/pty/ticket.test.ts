@@ -1,5 +1,5 @@
 import { describe, expect } from "bun:test"
-import { Effect, Layer } from "effect"
+import { Duration, Effect, Layer } from "effect"
 import { PtyID } from "@diveeoi/db/pty/schema"
 import { PtyTicket } from "@diveeoi/db/pty/ticket"
 import { WorkspaceV2 } from "@diveeoi/db/workspace"
@@ -8,6 +8,7 @@ import { testEffect } from "../lib/effect"
 
 const it = testEffect(Layer.provideMerge(PtyTicket.layer, AdaptiveResourceDefaultLayer))
 const itExpiring = testEffect(Layer.effect(PtyTicket.Service, PtyTicket.make(5)))
+const itConfigurable = testEffect(Layer.effect(PtyTicket.Service, PtyTicket.make(Duration.seconds(60), 3)))
 
 describe("PTY websocket tickets", () => {
   it.live("consumes tickets once", () =>
@@ -55,6 +56,28 @@ describe("PTY websocket tickets", () => {
         false,
       )
       expect(yield* tickets.consume({ ptyID, workspaceID, ticket: issued.ticket })).toBe(true)
+    }),
+  )
+
+
+  itConfigurable.live("resizes ticket capacity without discarding the newest valid ticket", () =>
+    Effect.gen(function* () {
+      const tickets = yield* PtyTicket.Service
+      const scope = { ptyID: PtyID.ascending(), directory: "/tmp/adaptive" }
+      const first = yield* tickets.issue(scope)
+      const second = yield* tickets.issue(scope)
+      const third = yield* tickets.issue(scope)
+
+      yield* tickets.configure(Duration.seconds(30), 1)
+      expect(yield* tickets.consume({ ...scope, ticket: first.ticket })).toBe(false)
+      expect(yield* tickets.consume({ ...scope, ticket: second.ticket })).toBe(false)
+      expect(yield* tickets.consume({ ...scope, ticket: third.ticket })).toBe(true)
+
+      yield* tickets.configure(Duration.seconds(30), 2)
+      const nextA = yield* tickets.issue(scope)
+      const nextB = yield* tickets.issue(scope)
+      expect(yield* tickets.consume({ ...scope, ticket: nextA.ticket })).toBe(true)
+      expect(yield* tickets.consume({ ...scope, ticket: nextB.ticket })).toBe(true)
     }),
   )
 })

@@ -848,3 +848,21 @@ Each Debug Stage = run validation on all 3 platforms, fix regressions, then proc
 ## Current implementation audit — 2026-12-04
 
 This document remains the original adaptive-resource design/rollout plan. Its live-reconfiguration principles describe the intended contract, not proof that every existing resource currently follows profile changes. The source audit found that the I/O governor's existing semaphores, tool registry semaphore, PTY cache, active SSE queues, and already-open WebSocket connections do not all resize on a profile transition. The SQLite connection does subscribe to target changes. Current source thresholds, computed host targets, tests, and limitations are documented in docs/optimization.md and docs/research/FEATURE_STATUS_2026-12-04.md. Do not use the historical thresholds or performance goals in this plan as current configuration or measured results.
+
+
+## Current implementation audit — 2026-12-07
+
+This audit supersedes the 2026-12-04 statement that the I/O governor, tool semaphore and PTY ticket store remain fixed startup snapshots.
+
+Verified in the current working tree:
+- I/O governor semaphores update limits in place on profile changes. Lowering a limit does not interrupt operations already holding permits; queued operations obey the new limit.
+- Tool-registry concurrency subscribes to shared adaptive targets and resizes its existing semaphore.
+- PTY ticket TTL/capacity can be reconfigured without dropping every still-valid ticket.
+- Pressure cache uses a per-device key for diskstats samples while PSI/load-average remains host-wide.
+- Linux root-disk detection follows sysfs parents for NVMe/MMC partitions and device-mapper slaves.
+- Root typecheck passed 16/16 Turbo tasks; DB full tests passed 1,143 tests including new live-resize/device-cache coverage.
+
+Still open:
+- A consumer-by-consumer audit of every long-lived SSE queue, open WebSocket connection and LLM stream buffer is not complete. Do not imply all runtime queues resize.
+- No controlled static-versus-adaptive workload benchmark has been run.
+- Colab execution is blocked by a zero compute-unit balance. Local browser/server startup also hit OS disk wait, so no interactive system-pressure test was completed.

@@ -1,0 +1,24 @@
+diff --git a/dist/internal/effect.js b/dist/internal/effect.js
+index c0a5dd34859113a0eda29ed1b013500cf8b11ec8..5fb3a2d3a4ac6e8c08de67c8b97b9b835b1e61b7 100644
+--- a/dist/internal/effect.js
++++ b/dist/internal/effect.js
+@@ -379,6 +379,9 @@ export class FiberImpl {
+       cb(this._exit);
+       return constVoid;
+     }
++    if (this._observers.length >= 128) {
++      this._observers.shift();
++    }
+     this._observers.push(cb);
+     return () => {
+       const index = this._observers.indexOf(cb);
+@@ -2414,6 +2417,9 @@ class Latch {
+     if (this._isOpen) {
+       return resume(void_);
+     }
++    if (this.waiters.length >= 1024) {
++      this.waiters.shift();
++    }
+     this.waiters.push(resume);
+     return sync(() => {
+       let index = this.waiters.indexOf(resume);

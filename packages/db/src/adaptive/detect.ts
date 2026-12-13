@@ -1,7 +1,8 @@
 // packages/db/src/adaptive/detect.ts
 import { Effect } from "effect"
 import { availableParallelism, freemem, totalmem } from "node:os"
-import { readFile } from "node:fs/promises"
+import { readFile, readdir, realpath } from "node:fs/promises"
+import path from "node:path"
 import { spawn } from "node:child_process"
 import { cgroupMemoryBudget, hierarchyDirectories, minimumFinite, parseCgroupCpuQuota } from "./cgroup"
 
@@ -167,9 +168,83 @@ const readVmStat: Effect.Effect<string, Error, never> = Effect.tryPromise({
   catch: (cause) => new Error("Failed to read vm_stat", { cause }),
 })
 
+export interface SysfsStorageReader {
+  readText: (file: string) => Promise<string>
+  readEntries: (directory: string) => Promise<string[]>
+  realpath: (file: string) => Promise<string>
+}
+
+const defaultSysfsReader: SysfsStorageReader = {
+  readText: (file) => readFile(file, "utf8"),
+  readEntries: async (directory) => (await readdir(directory)).map(String),
+  realpath,
+}
+
+/**
+ * Resolve Linux block devices through sysfs, including partition parents and
+ * device-mapper slaves. Stripping trailing digits is not correct for NVMe,
+ * MMC, or dm devices.
+ */
+export async function resolveBlockDeviceStorageHint(
+  device: string,
+  sysRoot = "/sys",
+  reader: SysfsStorageReader = defaultSysfsReader,
+): Promise<"hdd" | "ssd" | undefined> {
+  const visited = new Set<string>()
+  const sysRootPath = path.resolve(sysRoot)
+
+  const visit = async (deviceName: string): Promise<"hdd" | "ssd" | undefined> => {
+    if (!deviceName || visited.has(deviceName)) return undefined
+    visited.add(deviceName)
+    const classPath = path.join(sysRootPath, "class", "block", deviceName)
+    let resolved: string
+    try {
+      resolved = await reader.realpath(classPath)
+    } catch {
+      return undefined
+    }
+    if (resolved !== sysRootPath && !resolved.startsWith(sysRootPath + path.sep)) return undefined
+
+    let slaves: string[] = []
+    try {
+      slaves = await reader.readEntries(path.join(resolved, "slaves"))
+    } catch {
+      // Ordinary block devices do not expose slaves.
+    }
+    if (slaves.length > 0) {
+      const hints = await Promise.all(slaves.map(visit))
+      if (hints.includes("hdd")) return "hdd"
+      if (hints.length > 0 && hints.every((hint) => hint === "ssd")) return "ssd"
+      return undefined
+    }
+
+    // A partition has no queue/rotational of its own. Walk its sysfs parents
+    // until the whole-disk queue is found.
+    for (let current = resolved; current.startsWith(sysRootPath); current = path.dirname(current)) {
+      try {
+        const value = (await reader.readText(path.join(current, "queue", "rotational"))).trim()
+        if (value === "1") return "hdd"
+        if (value === "0") return "ssd"
+      } catch {
+        // Continue towards the whole-disk parent.
+      }
+      if (current === sysRootPath) break
+    }
+    return undefined
+  }
+
+  let deviceName = path.basename(device.replace(/^\/dev\//, ""))
+  if (device.startsWith("/dev/")) {
+    try {
+      deviceName = path.basename(await reader.realpath(device))
+    } catch {
+      // Try the device name directly in sysfs.
+    }
+  }
+  return visit(deviceName)
+}
+
 const readRootRotational: Effect.Effect<"hdd" | "ssd" | undefined, never, never> = Effect.gen(function* () {
-  // /proc/mounts: `<device> <mountpoint> <fstype> ...`. Find the device backing `/`,
-  // strip partition digits, and read its rotational flag (1 = spinning disk).
   const mounts = yield* Effect.tryPromise({
     try: () => readFile("/proc/mounts", "utf8"),
     catch: () => new Error("no /proc/mounts"),
@@ -178,17 +253,9 @@ const readRootRotational: Effect.Effect<"hdd" | "ssd" | undefined, never, never>
     const fields = entry.split(/\s+/)
     return fields[1] === "/" && fields[0].startsWith("/dev/")
   })
-  const device = line?.split(/\s+/)[0]?.replace(/^\/dev\//, "") ?? ""
-  const disk = device.replace(/(.+?)(\d+)$/, "$1") || device
-  if (!disk) return undefined
-  const raw = yield* Effect.tryPromise({
-    try: () => readFile(`/sys/block/${disk}/queue/rotational`, "utf8"),
-    catch: () => new Error("no rotational file"),
-  }).pipe(Effect.orElseSucceed(() => ""))
-  const value = raw.trim()
-  if (value === "1") return "hdd" as const
-  if (value === "0") return "ssd" as const
-  return undefined
+  const device = line?.split(/\s+/)[0] ?? ""
+  if (!device) return undefined
+  return yield* Effect.promise(() => resolveBlockDeviceStorageHint(device))
 })
 
 const detectInternal = Effect.fn("Adaptive.detect")(function* () {

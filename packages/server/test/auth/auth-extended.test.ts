@@ -256,7 +256,7 @@ describe("UserService extended", () => {
     }),
   )
 
-  it.effect("refresh sessions rotate once and revoke", () =>
+  it.effect("refresh sessions rotate, allow a short concurrent refresh grace window, then revoke", () =>
     Effect.gen(function* () {
       const svc = yield* UserService.Service
       const hash = yield* svc.hashPassword("long-enough-password")
@@ -276,6 +276,7 @@ describe("UserService extended", () => {
       ).toBe(true)
       expect(yield* svc.isRefreshSessionActive("refresh-jti-one-123456", user.id, now + 2)).toBe(false)
       expect(yield* svc.isRefreshSessionActive("refresh-jti-two-123456", user.id, now + 2)).toBe(true)
+      // A second tab can refresh the old cookie during the short grace window.
       expect(
         yield* svc.rotateRefreshSession(
           "refresh-jti-one-123456",
@@ -284,9 +285,23 @@ describe("UserService extended", () => {
           now + 180_000,
           now + 3,
         ),
+      ).toBe(true)
+      expect(yield* svc.isRefreshSessionActive("refresh-jti-three-123456", user.id, now + 4)).toBe(true)
+
+      // Reuse after the grace window is rejected.
+      expect(
+        yield* svc.rotateRefreshSession(
+          "refresh-jti-one-123456",
+          user.id,
+          "refresh-jti-four-123456",
+          now + 240_000,
+          now + 30_002,
+        ),
       ).toBe(false)
-      yield* svc.revokeAllRefreshSessions(user.id, now + 4)
-      expect(yield* svc.isRefreshSessionActive("refresh-jti-two-123456", user.id, now + 5)).toBe(false)
+
+      yield* svc.revokeAllRefreshSessions(user.id, now + 30_003)
+      expect(yield* svc.isRefreshSessionActive("refresh-jti-two-123456", user.id, now + 30_004)).toBe(false)
+      expect(yield* svc.isRefreshSessionActive("refresh-jti-three-123456", user.id, now + 30_004)).toBe(false)
     }),
   )
 })

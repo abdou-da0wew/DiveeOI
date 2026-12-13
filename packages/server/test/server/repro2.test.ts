@@ -69,16 +69,26 @@ function serverFetch(serverPath: ServerPath, input?: { password?: string; userna
   )
 }
 
-function call<A>(effect: () => Promise<{ response: Response; data: A }>) {
-  return Effect.promise(() => effect().then((r) => r))
+function call<A>(effect: () => Promise<{ response?: Response; data: A | undefined }>) {
+  return Effect.promise(async () => {
+    const result = await effect()
+    if (!result.response) throw new Error("SDK request completed without an HTTP response")
+    if (result.data === undefined) throw new Error("SDK request completed without response data")
+    return { response: result.response, data: result.data }
+  })
 }
 
-function firstEvent<A>(subscribe: (signal: AbortSignal) => Promise<{ response: Response; data: A }>) {
+function firstEvent<A>(subscribe: (signal: AbortSignal) => Promise<{ response?: Response; data: A | undefined }>) {
   return Effect.promise(async () => {
     const ac = new AbortController()
-    const result = await subscribe(ac.signal)
-    ac.abort()
-    return result.data
+    try {
+      const result = await subscribe(ac.signal)
+      if (!result.response) throw new Error("SDK stream completed without an HTTP response")
+      if (result.data === undefined) throw new Error("SDK stream completed without response data")
+      return result.data
+    } finally {
+      ac.abort()
+    }
   })
 }
 

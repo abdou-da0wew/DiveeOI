@@ -135,6 +135,16 @@ let adaptiveProfile: string | undefined
 /** Feed the current adaptive resource profile in (governor scales down with it). */
 export const setIoGovernorProfile = (profile: string | undefined): void => {
   adaptiveProfile = profile
+  // Resize already-created fast-storage lanes immediately. Lowering a limit
+  // never interrupts active operations; it only stops issuing new permits
+  // until active work drops below the new budget.
+  for (const [key, semaphore] of laneSemaphores) {
+    const lane = key.slice("lane:".length) as IoLane
+    const nextLimit = limitFor(lane, "ssd")
+    semaphore.setLimit(nextLimit)
+    const record = lanes.get(key)
+    if (record) record.limit = nextLimit
+  }
 }
 
 const limitFor = (lane: IoLane, cls: StorageClass): number => {
@@ -155,17 +165,35 @@ const limitFor = (lane: IoLane, cls: StorageClass): number => {
 
 class Semaphore {
   private active = 0
+  private limit: number
   private readonly waiters: Array<{ resolve: () => void; cancelled: boolean }> = []
 
-  constructor(readonly limit: number) {}
+  constructor(limit: number) {
+    this.limit = Math.max(1, Math.floor(limit))
+  }
 
   get stats() {
-    return { active: this.active, queued: this.waiters.length }
+    return { active: this.active, queued: this.waiters.length, limit: this.limit }
+  }
+
+  setLimit(limit: number): void {
+    this.limit = Math.max(1, Math.floor(limit))
+    this.drain()
+  }
+
+  private drain(): void {
+    while (this.active < this.limit) {
+      const next = this.waiters.shift()
+      if (!next) break
+      if (next.cancelled) continue
+      this.active += 1
+      next.resolve()
+    }
   }
 
   /** Cancellable acquisition — cancelled waiters leave the queue cleanly. */
   acquire(): { promise: Promise<void>; cancel: () => void } {
-    if (this.active < this.limit) {
+    if (this.active < this.limit && this.waiters.length === 0) {
       this.active += 1
       return { promise: Promise.resolve(), cancel: () => {} }
     }
@@ -174,6 +202,7 @@ class Semaphore {
       entry.resolve = resolve
     })
     this.waiters.push(entry)
+    this.drain()
     return {
       promise,
       cancel: () => {
@@ -187,13 +216,7 @@ class Semaphore {
 
   release(): void {
     this.active = Math.max(0, this.active - 1)
-    for (;;) {
-      const next = this.waiters.shift()
-      if (!next) break
-      if (next.cancelled) continue
-      next.resolve()
-      break
-    }
+    this.drain()
   }
 }
 
@@ -202,7 +225,10 @@ const slowSemaphores = new Map<string, Semaphore>()
 
 const semaphoreFor = (key: string, limit: number): Semaphore => {
   const existing = (key.startsWith("slow:") ? slowSemaphores : laneSemaphores).get(key)
-  if (existing) return existing
+  if (existing) {
+    existing.setLimit(limit)
+    return existing
+  }
   const created = new Semaphore(limit)
   ;(key.startsWith("slow:") ? slowSemaphores : laneSemaphores).set(key, created)
   return created
@@ -230,6 +256,8 @@ const recordOf = (slotKey: string, lane: IoLane, limit: number): LaneRecord => {
   if (!record) {
     record = { active: 0, queued: 0, completed: 0, limit, lane }
     lanes.set(slotKey, record)
+  } else {
+    record.limit = limit
   }
   return record
 }

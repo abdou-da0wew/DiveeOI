@@ -198,3 +198,25 @@ Package test log on the Colab disk: /content/package-tests.log. The server packa
   - `idna==3.4`: PYSEC-2024-60 / GHSA-jjg7-2v4v-x38h / CVE-2024-3651 (crafted input CPU exhaustion, initial fix 3.7); PYSEC-2026-215 / GHSA-65pc-fj4g-8rjx / CVE-2026-45409 (incomplete initial fix, fixed 3.15).
   - `setuptools==78.1.0`: PYSEC-2025-49 / GHSA-5rjg-fvgr-3xxf / CVE-2025-47273 (PackageIndex path traversal, fixed 78.1.1); PYSEC-2026-3447 / GHSA-h35f-9h28-mq5c / CVE-2026-59890 (sdist MANIFEST exclusion bypass, fixed 83.0.0); GHSA-xmj3-9gf7-h52w (Windows legacy wheel install path escape, fixed 84.1.0). Raw JSON has duplicate source rows for some IDs; do not count those as distinct vulnerabilities.
 - Interpretation: the above advisories are conditional on a user resolving the training requirements with uv and the broad PyTorch CPU extra index; they do not affect application runtime and were absent from the project's documented pip resolution. Under that uv mode, constrain the CPU index to the Torch package rather than applying it as a globally higher-priority index. No requirements or index configuration files were modified.
+
+
+## 2026-12-07 current-tree verification
+
+- Root monorepo typecheck: bun run typecheck --concurrency=1 — exit 0, 16/16 Turbo tasks across 17 workspaces. Turbo 2.9.14 emitted a non-fatal warning parsing Bun 1.4.5 bun.lock workspace metadata; the workspace list was still resolved and all tasks passed.
+- Frozen install: bun install --frozen-lockfile --offline — exit 0, no lockfile changes.
+- Bun audit: bun audit --json — exit 0, 0 advisories.
+- Test suites: DB 1,143 passed; Learning 334 passed / 1 skipped; Memory 14 passed; Coenx 169 passed; UI 83 passed; Voice 37 passed. Coenx native MP4 tests 8/8 passed. DB migration/location subset 18/18 passed.
+- Voice standalone executable: packaged Bun binary launched from a staged voice-data directory; /healthz returned ok and unauthenticated internal audio-render POST returned 401.
+- Webhook network policy: a local HTTP server confirmed the request used the explicitly pinned IP, retained the URL hostname/port in Host, delivered the expected body and returned the expected response. Earlier helper smoke also rejected private/reserved and mixed DNS answers.
+- Colab account: 0.00 compute units, no active sessions. External model-training and quality benchmarks not run.
+- Local browser E2E: server and Vite child processes entered uninterruptible D state before listening; stopped. Full getUserMedia-to-session-to-LLM-to-audio playback remains unverified.
+- Current-target production build not yet run at the time of this record. No commit/push/merge performed.
+
+
+## 2026-12-07 SDK and root build gate
+
+- packages/sdk standalone build: exit 0. @hey-api/openapi-ts 0.99.0 generated the v2 client; current SSE return type was already fixed by the generator and the idempotent script accepted it; compatibility alias now exports generated FileSystemEntryEncoded as LocationFileSystemEntry. SDK tsc passed and openapi.json was cleaned.
+- Root low-memory current-target build was not completed. Initial attempt failed because the SDK script expected a legacy SSE signature. That patch was fixed. Retry got past plugin and http-recorder (2 successful/cached tasks), then stalled in generate-openapi.ts in Linux D-state during global storage saturation (I/O PSI ~83% some / ~72% full; CPU iowait 76%). Turbo was stopped. No app/server production bundle claim is made.
+
+
+- Two further low-memory single-concurrency root build attempts after the SDK patch fix reproduced the same host-level blocker almost immediately: packages/server/script/generate-openapi.ts entered Linux D-state; I/O PSI remained above 55% (earlier CPU iowait peak ~76%). Both Turbo runs were stopped. No app/server bundle result. The standalone SDK build passed after its generated output/compatibility alias changes; root typecheck was not rerun after this last codegen (SDK tsc did pass).

@@ -1,5 +1,9 @@
 import { LayerNode } from "@diveeoi/db/effect/layer-node"
-import { defaultLayer as AdaptiveResourceDefaultLayer, useAdaptiveTargets } from "@diveeoi/db/adaptive"
+import {
+  defaultLayer as AdaptiveResourceDefaultLayer,
+  makeAdaptiveSemaphore,
+  sharedAdaptive,
+} from "@diveeoi/db/adaptive"
 import { httpClient } from "@diveeoi/db/effect/layer-node-platform"
 import { LogLevel } from "effect"
 import { Ripgrep } from "@diveeoi/db/ripgrep"
@@ -21,7 +25,19 @@ import { TodoWriteTool } from "./todo"
 import { WebFetchTool } from "./webfetch"
 import { WriteTool } from "./write"
 import { InvalidTool } from "./invalid"
-import { CoenxVideoCapabilitiesTool, CoenxVideoValidateTool, CoenxVideoExportTool, CoenxVideoPackTool, CoenxVideoLessonTool, CoenxVideoMakeAudioTool, CoenxVideoCheckFrameTool, CoenxVideoCheckVideoTool, CoenxVideoCheckAudioTool, CoenxVideoVerifyTool } from "./coenx-video"
+import {
+  CoenxVideoCapabilitiesTool,
+  CoenxVideoValidateTool,
+  CoenxVideoExportTool,
+  CoenxVideoPackTool,
+  CoenxVideoLessonTool,
+  CoenxVideoMakeAudioTool,
+  CoenxVideoCheckFrameTool,
+  CoenxVideoCheckVideoTool,
+  CoenxVideoCheckAudioTool,
+  CoenxVideoVerifyTool,
+} from "./coenx-video"
+import { CoenxSandboxExecTool } from "./coenx-sandbox"
 import { RichUITool } from "./rich-ui"
 
 import * as Tool from "./tool"
@@ -104,7 +120,8 @@ export const layer = Layer.effect(
     const agents = yield* Agent.Service
     const truncate = yield* Truncate.Service
     const flags = yield* RuntimeFlags.Service
-    const toolSemaphore = yield* useAdaptiveTargets(({ maxToolConcurrency }) => Semaphore.make(maxToolConcurrency))
+    const adaptive = yield* sharedAdaptive
+    const toolSemaphore = yield* makeAdaptiveSemaphore(adaptive, (targets) => targets.maxToolConcurrency)
 
     const invalid = yield* InvalidTool
     const task = yield* TaskTool
@@ -129,6 +146,7 @@ export const layer = Layer.effect(
     const coenxCheckVideo = yield* Tool.init(yield* CoenxVideoCheckVideoTool)
     const coenxCheckAudio = yield* Tool.init(yield* CoenxVideoCheckAudioTool)
     const coenxVerify = yield* Tool.init(yield* CoenxVideoVerifyTool)
+    const coenxSandboxExec = yield* Tool.init(yield* CoenxSandboxExecTool)
     const shell = yield* ShellTool
     const globtool = yield* GlobTool
     const writetool = yield* WriteTool
@@ -332,6 +350,7 @@ export const layer = Layer.effect(
           coenxCheckVideo,
           coenxCheckAudio,
           coenxVerify,
+          coenxSandboxExec,
           // Background task management - the agent can create, inspect and steer the
           // tasks the user schedules.
           tool.taskCreate,

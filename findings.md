@@ -2,6 +2,40 @@
 
 Rolling findings from the repository-wide audit requested on 2026-12-05. Source references are relative to this checkout. “Confirmed” means the behavior is directly visible in the current source. “Conditional” means impact depends on deployment, threat model, or whether the service is shared. These are source-audit results unless a record explicitly says a runtime probe reproduced them.
 
+## Current reconciliation — 2026-12-07
+
+This section supersedes stale status statements in the original rolling entries wherever noted. Source fixes and test evidence are not equivalent to a full deployment/browser integration test.
+
+| Finding | Current status | Evidence/remaining boundary |
+|---|---|---|
+| F-04 task webhooks | Mitigated in source and socket-smoke tested | Public/reserved DNS rejection, address pinning at connect time, redirects blocked, timeout and bounded response. |
+| F-13 HTTP request | Mitigated in source | Timeout covers body read; streamed 64 KiB response cap, 1 MiB request-body cap, header limits and redirect refusal. Standalone policy helpers pass; full server test harness still pending. |
+| F-16 task hooks | Mitigated in source | Output-match patterns are individually dispatched; timeout failures dispatch on_timeout. |
+| F-17 NVENC detection | Mitigated in source | FFmpeg must both advertise NVENC and successfully initialize a one-frame encode; otherwise CPU fallback. |
+| F-24 adaptive tool concurrency | Partially mitigated | Tool semaphore, PTY ticket store and I/O lanes resize live. Other long-lived queues/connections still need a full audit. |
+| F-25 Voice settings | Source wiring mitigated | STT engine/language, correction, auto-speak, voice and speed reach gateway code. Browser microphone/LLM/playback E2E remains open. |
+| F-26 packaged Voice | Linux companion packaging smoke passed | Gateway executable and voice-data layout build and launch; cross-target Rust sidecars and full main-server launch remain unverified. |
+| F-27 grounding | Mitigated in source/tests | Missing DB/verifier failures fail closed; extracted final-answer quotes are matched to cited text. |
+| F-32 Coenx lesson | Partially mitigated | Attached-book/current-turn chunk/book membership enforced; full structured lesson builder remains open. |
+| F-33 Coenx output | Partially mitigated | Silent global fallback removed; invalid virtual/out-of-worktree path fails closed. Real packaged worktree/file-endpoint test remains open. |
+| F-34/F-35/F-36 retrieval and quote verification | Mitigated in source/tests | book_search shares selected encoder/engine/settings; defaults aligned; final-answer quoted spans reach verifier. Student promotion and quality metrics remain open under Retrieval V2. |
+| F-37 Voice bridge auth | Mitigated in source/tests | Empty/missing bridge secret is rejected; packaged gateway smoke returned 401 without auth. |
+| F-38 Python runtime inference | Mitigated in source | Voice source launches native Rust workers; no Python STT/TTS subprocess path remains. |
+| F-39/F-40 adaptive pressure/device detection | Mitigated in source/tests | Per-device diskstats cache; sysfs parent/partition/mapper resolution. |
+| F-41 adaptive consumers | Partially mitigated | I/O lanes, tool semaphore and PTY tickets resize live. Full long-lived queue coverage and stress benchmark remain open. |
+| F-42 workspace typecheck | Resolved for current workspace | Root Turbo typecheck passed 16/16 tasks across 17 packages. Turbo emits a non-fatal bun.lock parser warning. |
+| F-43 Bun dependency advisories | Mitigated for the current JS/TS lock | Bun audit returned zero advisories after frozen/offline install. Rust/Go advisory review remains separate (F-47/F-50/F-54–57). |
+| F-44 MCP SDK | Updated, security review still open | SDK is now 1.32.0; the local patch is for session recovery/callTool types, not a demonstrated redirect/OAuth-issuer fix. |
+| F-45/F-46 | Dependency versions updated | DOMPurify 3.5.0 and cross-spawn 7.1.1 are locked; current Bun audit reports zero advisories. |
+| F-47/F-50 | Open | Rust yanked/unmaintained lockfile entries and Go module advisories have not been re-audited in this checkout. |
+| F-48 Python worker provisioning | Mitigated for runtime inference | Voice no longer invokes a Python worker. The ignored .venv is not required by the native inference path; training Python environments remain separate. |
+| F-49 Bun/Effect documentation | Updated | README, PROJECT_GUIDE and AGENTS now state Bun 1.4.5 and Effect beta.103. |
+| F-51 archive processing | Dependency upgraded; hard resource cap still requires review | tar resolves to 8.1.4; do not treat the version upgrade as proof of a cumulative archive-size/entry cap. |
+| F-52/F-53 | Open | Training Python requirements and reproducibility/lock controls remain to be completed. |
+| F-54–F-57 | Open | Strict Clippy and native Voice/Retrieval Rust coverage remain outstanding. |
+
+The package-level test counts and current-target build/browser/Colab boundaries are recorded in docs/research/FEATURE_STATUS_2026-12-07.md. No commit, push or merge has been performed.
+
 ## Security and privacy
 
 ### F-01 — Authenticated prompt file parts bypass read permission and project-root checks — High [MITIGATED 2026-12-06]
@@ -24,7 +58,7 @@ The gateway still uses one process-wide active `sessionMode` and therefore suppo
 
 Evidence: [ticket/session/channel checks](packages/voice/src/access.ts), [main-server ticket consumption](packages/server/src/server/routes/instance/httpapi/handlers/voice.ts#L69-L85), [gateway upgrade](packages/voice/src/server.ts#L597-L612) and [session-listen checks](packages/voice/src/server.ts#L843-L869), [private channel routing](packages/voice/src/access.ts#L89-L107), [client session-error handling](packages/app/src/components/prompt-input/voice.ts#L188-L200), [bridge test](packages/server/src/voice/bridge.test.ts) and [gateway access tests](packages/voice/src/access.test.ts).
 
-### F-04 — Task webhook hooks can make unrestricted server-side POST requests — Medium
+### F-04 — Task webhook hooks can make unrestricted server-side POST requests — Medium [MITIGATED 2026-12-07]
 
 **Confirmed source behavior; requires a task configured with a webhook action.** Hook payloads are passed directly to fetch. There is no host allowlist, request timeout, response-size bound, or redirect restriction in this call. An authenticated task creator can target loopback, private-network, or cloud metadata services reachable by the server; recurring tasks can repeat the request. Response text is fully read before the returned string is sliced.
 
@@ -80,7 +114,7 @@ Evidence: [trusted session context](packages/server/src/session/tools.ts#L51-L63
 
 Evidence: [default learner ID](packages/learning/src/memory/service.ts#L24-L30), [student DB initialization](packages/learning/src/memory/service.ts#L96-L105), [default list/profile reads and writes](packages/learning/src/memory/service.ts#L121-L127), [write identity fallback](packages/learning/src/memory/service.ts#L151-L172), [prompt profile](packages/learning/src/memory/service.ts#L198-L215), [tool calls](packages/server/src/tool/learning/memory-tools.ts#L20-L59).
 
-### F-13 — HTTP request tool timeout ends before response body reading, and body is unbounded — Medium denial-of-service risk
+### F-13 — HTTP request tool timeout ends before response body reading, and body is unbounded — Medium denial-of-service risk [MITIGATED 2026-12-07]
 
 **Confirmed source behavior; tool permission/host reachability still applies.** The abort timer is cleared as soon as fetch returns response headers. response.text() then reads the complete body before the 64 KiB display truncation. A slow or very large response can therefore exceed the advertised timeout and consume substantial memory.
 
@@ -100,13 +134,13 @@ Evidence: [development auth default](packages/api/src/auth.ts#L31-L55), [server 
 
 ## Correctness and feature-completeness gaps
 
-### F-16 — Task hook schema advertises triggers the runner never dispatches — Medium
+### F-16 — Task hook schema advertises triggers the runner never dispatches — Medium [MITIGATED IN SOURCE 2026-12-07]
 
 **Confirmed logic gap.** The schema accepts on_timeout and on_output_match, and carries a pattern field, but the runner dispatches only on_complete and on_fail. There is no observed timeout or output-match path, so those configured hooks are inert.
 
 Evidence: [accepted trigger schema](packages/api/src/groups/task.ts#L38-L44), [only complete/fail dispatch](packages/server/src/task/runner.ts#L190-L200).
 
-### F-17 — Coenx hardware encoder detection checks FFmpeg build support, not an available GPU — Medium
+### F-17 — Coenx hardware encoder detection checks FFmpeg build support, not an available GPU — Medium [MITIGATED IN SOURCE 2026-12-07]
 
 **Confirmed and reproduced in the CPU-only Colab environment.** The probe selects NVENC when h264_nvenc appears in ffmpeg -encoders. That proves the encoder was compiled in, not that CUDA/NVENC hardware is accessible. The test VM's FFmpeg advertised NVENC but failed with “Cannot load libcuda.so.1”, causing native renders to fail instead of falling back to libx264. DIVEEOI_GPU=off forces software encoding.
 
@@ -148,25 +182,25 @@ Evidence: [edit tool TODOs](packages/db/src/tool/edit.ts#L83-L88), [write tool T
 
 Evidence: [V2 shell parity TODOs](packages/db/src/tool/bash.ts#L76-L105).
 
-### F-24 — Adaptive tool concurrency is created once and does not track later profile changes — Low/Medium performance logic gap
+### F-24 — Adaptive tool concurrency is created once and does not track later profile changes — Low/Medium performance logic gap [PARTIALLY MITIGATED 2026-12-07]
 
 **Confirmed source wiring; user-visible impact depends on adaptive profile changes.** Registry creation calls useAdaptiveTargets once to create a semaphore. Since the semaphore is long-lived, later adaptive target changes do not resize that permit count, even though the adaptive service supports reading current targets.
 
 Evidence: [tool semaphore construction](packages/server/src/tool/registry.ts#L99-L108), [adaptive target helpers](packages/db/src/adaptive/hooks.ts#L6-L29).
 
-### F-25 — Voice settings do not fully reach the session voice path — Low/Medium feature mismatch
+### F-25 — Voice settings do not fully reach the session voice path — Low/Medium feature mismatch [SOURCE WIRING MITIGATED 2026-12-07]
 
 **Source-audit result.** The prompt-input session voice request hard-codes autoCorrect true and does not send the configured speed/steps values, while settings expose autocorrect and TTS speed. The setting can therefore appear to have no effect on this path.
 
 Evidence: [session voice request](packages/app/src/components/prompt-input/voice.ts#L255-L279), [settings controls](packages/app/src/components/settings-v2/voice.tsx#L34-L100).
 
-### F-26 — Packaged server cannot auto-start the bundled voice gateway — Medium packaging gap
+### F-26 — Packaged server cannot auto-start the bundled voice gateway — Medium packaging gap [LINUX PACKAGING SMOKE PASSED 2026-12-07; CROSS-TARGET PENDING]
 
 **Confirmed source incompatibility; packaged runtime check pending.** Gateway startup requires process.execPath to contain “bun” and requires a TypeScript gateway source file. The packaged server executable is a compiled binary and does not satisfy the Bun-path check. Without an externally configured gateway, voice startup will fail in the standalone package.
 
 Evidence: [gateway spawn guard](packages/server/src/voice/bridge.ts#L65-L84).
 
-### F-27 — Targeted Learning grounding is advisory and fails open on missing verifier/data — Medium feature-integrity gap
+### F-27 — Targeted Learning grounding is advisory and fails open on missing verifier/data — Medium feature-integrity gap [MITIGATED IN SOURCE/TESTS 2026-12-07]
 
 **Confirmed source behavior.** If the book DB is unavailable, verification returns verified=true. Answers without citations up to 240 characters are also marked verified. The verifier checks citation existence/retrieval, quoted-span substring and numeric figures, but does not evaluate semantic entailment. Default flag mode can annotate but does not block unsupported answers. A separate prompt path catches import/verifier errors and treats the answer as verified.
 
@@ -194,87 +228,87 @@ Evidence: [TUI API registration](packages/server/src/server/routes/instance/http
 
 Evidence: [server pack permission flow](packages/server/src/tool/coenx-video.ts#L350-L405), [side-effect-free output-root resolution](packages/server/src/tool/coenx-video.ts#L89-L105), [atomic container write](packages/coenx-video/src/container/pack.ts#L230-L255), [overwrite regression](packages/coenx-video/test/container.test.ts#L97-L144), [normal write approval](packages/server/src/tool/write.ts#L59-L70).
 
-### F-32 — The server's `coenx_video_lesson` name maps to a generic pack alias, not the grounded lesson builder — Medium feature and contract mismatch
+### F-32 — The server's `coenx_video_lesson` name maps to a generic pack alias, not the grounded lesson builder — Medium feature and contract mismatch [PARTIALLY MITIGATED 2026-12-07]
 
 **Confirmed for the server ToolRegistry path.** Its lesson alias reuses the generic CML packer: it strips `lesson`, `bookId`, and `chunkId` before packing, then returns those values only as tool-result metadata. It does not create the lesson/questions/citations contract or write those fields into the container manifest. A separate DB/V2 implementation under the same tool name builds the structured interactive lesson and requires citations, so behavior differs by tool assembly path.
 
 Evidence: [server registry selects local lesson alias](packages/server/src/tool/registry.ts#L122-L131), [server pack parameters and discarded fields](packages/server/src/tool/coenx-video.ts#L307-L350), [full DB/V2 lesson schema and composition](packages/db/src/tool/coenx-video-lesson.ts#L37-L86), [V2 packing and permission check](packages/db/src/tool/coenx-video-lesson.ts#L139-L190).
 
-### F-33 — Packaged Coenx output fallback places artifacts outside the instance tree — Medium, packaged-binary path
+### F-33 — Packaged Coenx output fallback places artifacts outside the instance tree — Medium, packaged-binary path [PARTIALLY MITIGATED 2026-12-07]
 
 **Source-confirmed path mismatch; packaged UI retrieval not runtime-probed yet.** When the instance directory is a `/$bunfs...` path, Coenx writes under `$HOME/.local/share/diveeoi/renders/renders/` and reports a relative path from the virtual instance directory. The file-content route resolves requested paths against the instance directory and rejects paths escaping it. The artifact therefore is not addressable through the normal instance file route in that packaged-binary case, even though the tool reports success.
 
 Evidence: [fallback root and virtual path handling](packages/server/src/tool/coenx-video.ts#L78-L101), [reported instance-relative path](packages/server/src/tool/coenx-video.ts#L125-L147), [file route containment check](packages/server/src/server/routes/instance/httpapi/handlers/file.ts#L96-L100).
 
-### F-34 — `book_search` bypasses the selected Targeted Learning query encoder and retrieval settings — Medium retrieval consistency gap
+### F-34 — `book_search` bypasses the selected Targeted Learning query encoder and retrieval settings — Medium retrieval consistency gap [MITIGATED IN SOURCE/TESTS 2026-12-07]
 
 **Confirmed source difference; quality impact not measured.** The standalone `book_search` tool invokes the teacher `embed()` service directly and hardcodes top-k, rewrite, weighting, and gate values. The main Targeted Learning turn flow prepares the configured query encoder and obtains encoder-specific gate thresholds. Search through the tool can therefore use different model/calibration and retrieval behavior from session grounding.
 
 Evidence: [tool embedding and fixed retrieval inputs](packages/server/src/tool/learning/book-search.ts#L50-L90), [session encoder selection](packages/learning/src/session/turn.ts#L207-L243).
 
-### F-35 — Targeted Learning defaults contradict the documented recalibrated fallback thresholds — Medium retrieval quality risk
+### F-35 — Targeted Learning defaults contradict the documented recalibrated fallback thresholds — Medium retrieval quality risk [MITIGATED IN SOURCE/TESTS 2026-12-07]
 
 **Confirmed configuration mismatch; measured quality impact remains unknown.** The turn flow's comments describe teacher fallback thresholds of 0.7 dense and 0.030 fused, but it reads values from `withDefaults(input.settings)` before those fallbacks. The settings schema and defaults currently supply 0.5 and 0.1, so those lower defaults win unless the selected encoder provides its own thresholds. `book_search` independently hardcodes the same 0.5/0.1 pair.
 
 Evidence: [turn gate selection](packages/learning/src/session/turn.ts#L263-L277), [settings defaults](packages/learning/src/settings/defaults.ts#L86-L90), [settings schema defaults](packages/learning/src/settings/schema.ts#L551-L569), [book-search gate](packages/server/src/tool/learning/book-search.ts#L76-L87).
 
-### F-36 — Grounding's quoted-span verifier receives no quoted span on the final answer path — Medium verification gap
+### F-36 — Grounding's quoted-span verifier receives no quoted span on the final answer path — Medium verification gap [MITIGATED IN SOURCE/TESTS 2026-12-07]
 
 **Confirmed source behavior.** The post-processor constructs each `Citation` with only its chunk ID. The verifier initializes `quotedSpanMatches` to true and checks text only when `citation.quotedSpan` exists. Thus the final-answer flow never exercises the quoted-span check; chunk existence, retrieval membership, and numeric checks still run, but the quoted text itself is not validated.
 
 Evidence: [citation construction](packages/learning/src/grounding/post.ts#L90-L96), [conditional quoted-span check and result](packages/learning/src/grounding/verifier.ts#L95-L128).
 
-### F-37 — Voice bridge ingestion is unauthenticated when `VOICE_BRIDGE_TOKEN` is unset — Medium, reachable gateway only
+### F-37 — Voice bridge ingestion is unauthenticated when `VOICE_BRIDGE_TOKEN` is unset — Medium, reachable gateway only [MITIGATED IN SOURCE 2026-12-07]
 
 **Confirmed source behavior; network exposure depends on the gateway bind address and deployment.** `/voice/say` checks the shared token only when the configured token is non-empty. The source comment calls the unset mode “localhost open”; the main server generates a token for a gateway it spawns, while externally managed gateways require the operator to set the same token. Do not expose an externally managed gateway with this variable unset.
 
 Evidence: [optional token check](packages/voice/src/server.ts#L540-L545), [token setup and external-gateway contract](packages/server/src/voice/bridge.ts#L35-L40).
 
-### F-38 — Voice's Whisper refinement still launches a Python worker with the native backend — Medium deployment completeness gap
+### F-38 — Voice's Whisper refinement still launches a Python worker with the native backend — Medium deployment completeness gap [MITIGATED IN SOURCE 2026-12-07]
 
 **Confirmed source behavior.** Selecting the Whisper STT engine starts `python/stt_whisper_worker.py` regardless of whether the native Rust voice backend is active; the native backend is used for Vosk partials and TTS. A deployment that installs only the native binary and Rust runtime will not have the advertised Whisper refinement path available.
 
 Evidence: [Whisper worker spawn](packages/voice/src/server.ts#L214-L223), [native/Python TTS selection](packages/voice/src/server.ts#L386-L395), [Whisper engine dispatch](packages/voice/src/server.ts#L590-L607).
 
-### F-39 — Adaptive I/O pressure cache reuses one device's sample for every device — Low/Medium performance correctness gap
+### F-39 — Adaptive I/O pressure cache reuses one device's sample for every device — Low/Medium performance correctness gap [MITIGATED IN SOURCE/TESTS 2026-12-07]
 
 **Confirmed source behavior; most visible when Linux PSI is unavailable and diskstats is used.** `sampleIoPressure(deviceMajorMinor)` returns one module-global cached sample without keying it by device. A recent sample for one device can therefore be returned to a request for another device during the two-second TTL, even though the fallback sampler accepts a device selector.
 
 Evidence: [global cache](packages/db/src/io/pressure.ts#L148-L150), [device-insensitive cache lookup and write](packages/db/src/io/pressure.ts#L224-L231).
 
-### F-40 — Linux root rotational-device detection strips NVMe/MMC partition names incorrectly — Low adaptive-profile accuracy gap
+### F-40 — Linux root rotational-device detection strips NVMe/MMC partition names incorrectly — Low adaptive-profile accuracy gap [MITIGATED IN SOURCE/TESTS 2026-12-07]
 
 **Source-confirmed edge case, not reproduced on the Colab VM.** The parser removes trailing digits from a root block-device name. For `/dev/nvme0n1p2` it produces `nvme0n1p`, and for `/dev/mmcblk0p2` it produces `mmcblk0p`; those are not `/sys/block` device directory names. Device-mapper roots are not resolved to their backing device either. Disk type can remain unknown or be misclassified on those systems.
 
 Evidence: [root-device selection and partition stripping](packages/db/src/adaptive/detect.ts#L170-L186).
 
-### F-41 — Adaptive resource targets are startup snapshots for several long-lived consumers — Low/Medium profile-change mismatch
+### F-41 — Adaptive resource targets are startup snapshots for several long-lived consumers — Low/Medium profile-change mismatch [PARTIALLY MITIGATED 2026-12-07]
 
 **Confirmed source behavior.** `makeAdaptiveLayer` reads targets once at layer initialization. The PTY ticket cache therefore keeps its original TTL/capacity. Each SSE connection creates a queue using the current target, but an already-open queue does not resize. WebSocket admission checks the current cap for new connections and leaves existing connections open when the cap falls. Tool concurrency is similarly initialized once in the registry (F-24).
 
 Evidence: [startup-only adaptive layer](packages/db/src/adaptive/hooks.ts#L19-L29), [PTY cache construction](packages/db/src/pty/ticket.ts#L42-L61), [per-connection SSE queue](packages/server/src/server/routes/instance/httpapi/handlers/event.ts#L26-L38), [WebSocket admission check](packages/server/src/server/routes/instance/httpapi/websocket-tracker.ts#L17-L33), [tool semaphore](packages/server/src/tool/registry.ts#L99-L108).
 
-### F-42 — Repository-wide typecheck is red on the tested commit — High release-blocking correctness signal
+### F-42 — Repository-wide typecheck is red on the tested commit — High release-blocking correctness signal [RESOLVED FOR CURRENT WORKSPACE 2026-12-07]
 
 **Reproduced in the clean Colab clone.** `bun turbo typecheck --concurrency=1 --continue=always` passed 14 of 15 tasks and failed `@diveeoi/server#typecheck` with 41 diagnostics across 10 files, including 10 production-source diagnostics. This is a verification/build blocker even where current Bun transpilation succeeds; the detailed file list and tool output are in [records.md](records.md#typecheck).
 
-### F-43 — Bun dependency audit reports 252 advisories, including production critical and high findings — Critical upstream advisories; application reachability varies
+### F-43 — Bun dependency audit reports 252 advisories, including production critical and high findings — Critical upstream advisories; application reachability varies [CURRENT BUN AUDIT CLEAN 2026-12-07]
 
 **Reproduced against the frozen Bun dependency tree in Colab; exploitability and runtime reachability were not assessed.** `bun audit --json` reported 252 advisory records across 44 package names. `bun audit --production --json` reported 224 across 36 package names: 5 critical, 96 high, 101 moderate, and 22 low. Critical production advisories affect resolved `cross-spawn@7.0.6`, `proxy-addr@2.0.7`, `seroval@1.3.2` (two records), and `tar@7.5.17`; a sixth critical record affects dev-only `shell-quote@1.8.4`. The full package/version/advisory-ID inventory is in [records.md](records.md#bun-dependency-audit). These are dependency-level alerts; each needs reachability and fix-version triage before assigning application impact.
 
-### F-44 — MCP client SDK permits credential-bearing cross-origin redirects and attacker-selected OAuth issuers — High, conditional on untrusted remote MCP servers
+### F-44 — MCP client SDK permits credential-bearing cross-origin redirects and attacker-selected OAuth issuers — High, conditional on untrusted remote MCP servers [SDK UPDATED; SECURITY REVIEW OPEN 2026-12-07]
 
 **Confirmed vulnerable dependency and matching application call paths; exploitability requires a malicious/compromised remote MCP server and credentials in the flow.** The lock resolves `@modelcontextprotocol/sdk@1.29.0`. The server constructs `StreamableHTTPClientTransport` and `SSEClientTransport` with configured custom headers and an OAuth provider, and its explicit OAuth-authentication flow also connects a streamable HTTP transport with that provider. GitHub advisories GHSA-6prh-2h8m-c8cw and GHSA-6qxp-vccf-f47h cover these SDK client features and versions; a remote MCP server can redirect requests so custom headers/body or stored OAuth credentials reach a different origin. This applies when operators connect to an MCP server they do not fully trust while secrets or tokens are available. Upgrade to a fixed SDK release and/or constrain redirects and issuer trust. The separate SDK advisories for MCP server-side transports and experimental task ownership were not attributed here because this repository imports and uses client transports.
 
 Evidence: [remote client transports and custom headers](packages/server/src/mcp/index.ts#L238-L273), [OAuth-authenticated transport](packages/server/src/mcp/index.ts#L735-L778), [cross-origin redirect advisory](https://github.com/advisories/GHSA-6prh-2h8m-c8cw), [OAuth credential destination advisory](https://github.com/advisories/GHSA-6qxp-vccf-f47h).
 
-### F-45 — DOMPurify 3.3.1 is in a published XSS-affected range at the Markdown sanitization boundary — Moderate dependency risk; exact UI exploitability not reproduced
+### F-45 — DOMPurify 3.3.1 is in a published XSS-affected range at the Markdown sanitization boundary — Moderate dependency risk; exact UI exploitability not reproduced [DEPENDENCY UPDATED 2026-12-07]
 
 **Confirmed vulnerable resolved version and direct sanitizer use; exploitability through the app's exact insertion context remains conditional.** `@diveeoi/ui` pins `dompurify@3.3.1`, and Markdown output is passed through it before later being assigned as HTML. GHSA-v2wj-7wpq-c8vv lists versions through 3.3.1 as affected by an attribute-sanitization bypass involving raw-text elements, and fixes it in 3.3.2. The audited Markdown path returns a sanitized string and inserts it into a normal container; the advisory describes exploitation when output is embedded in an unprotected raw-text context. I did not reproduce the advisory payload through the app's actual container, so this is a security dependency finding and an urgent upgrade candidate, not a confirmed app-level XSS exploit.
 
 Evidence: [resolved DOMPurify version](packages/ui/package.json#L64-L68), [Markdown sanitizer and config](packages/ui/src/components/markdown.tsx#L73-L89), [sanitization before insertion](packages/ui/src/components/markdown.tsx#L493-L496), [rendered HTML insertion](packages/ui/src/components/markdown.tsx#L620-L635), [affected-version advisory](https://github.com/advisories/GHSA-v2wj-7wpq-c8vv).
 
-### F-46 — `cross-spawn@7.0.6` has a Windows batch-argument command-injection advisory — Critical upstream, conditional application exposure
+### F-46 — `cross-spawn@7.0.6` has a Windows batch-argument command-injection advisory — Critical upstream, conditional application exposure [DEPENDENCY UPDATED 2026-12-07]
 
 **Confirmed vulnerable package, with affected behavior restricted to Windows and batch-file execution.** `cross-spawn@7.0.6` is resolved directly and is used by the shared process spawner and server process utility. GHSA-ghv9-86vm-4v8m says versions before 7.1.0 can mishandle crafted arguments when an untrusted argument is passed to a non-`node_modules/.bin` `.bat`/`.cmd` command on Windows. Most ordinary Unix execution is outside the advisory, and the shell execution path passes a shell option, which the advisory excludes. The generic process and configured MCP/LSP command paths can launch arbitrary command names, but this audit did not prove a remotely attacker-controlled argument reaches an affected Windows batch file. Upgrade to 7.1.0 or ensure commands/arguments crossing that boundary are trusted and validated.
 
@@ -286,13 +320,13 @@ Evidence: [resolved package version](package.json#L72-L80), [shared cross-spawn 
 
 Evidence: [Rust audit outputs and lockfile mapping](records.md#rust-dependency-audit).
 
-### F-48 — Voice's default Python worker environment is ignored and not reproducibly provisioned — Medium packaging gap
+### F-48 — Voice's default Python worker environment is ignored and not reproducibly provisioned — Medium packaging gap [RUNTIME PYTHON PATH REMOVED 2026-12-07]
 
 **Confirmed source/configuration gap.** The gateway defaults `VOICE_PYTHON` to `packages/voice/.venv/bin/python`, but `.venv` is gitignored and the repository has no checked-in voice `requirements.txt`, Python lockfile, or setup script that creates this environment. The README says workers require a supplied Python environment and dependencies but does not provision them. A fresh checkout therefore cannot rely on the default interpreter path; operators must separately create/install the environment and fetch models, or configure `VOICE_PYTHON`. Native backend mode still launches the Python Faster-Whisper refinement worker (F-38), so building the Rust sidecar does not remove this requirement.
 
 Evidence: [default interpreter and worker launcher](packages/voice/src/server.ts#L40-L43), [Python subprocess start](packages/voice/src/server.ts#L80-L98), [worker environment setup note](packages/voice/README.md#L16-L22), [voice Python files tracked without a dependency manifest](packages/voice/package.json#L1-L20), [Faster-Whisper dispatch](packages/voice/src/server.ts#L214-L223).
 
-### F-49 — Repository documents Bun 1.3.14 while its package manager pin is Bun 1.4.5 — Low toolchain reproducibility gap
+### F-49 — Repository documents Bun 1.3.14 while its package manager pin is Bun 1.4.5 — Low toolchain reproducibility gap [DOCUMENTATION UPDATED 2026-12-07]
 
 **Confirmed documentation/configuration mismatch.** The root `package.json` declares `"packageManager": "bun@1.4.5"`, while the root README, PROJECT_GUIDE, and AGENTS guide say Bun 1.3.14 is the pin. The audit VM and local shell used Bun 1.4.5, following the manifest. Contributors and CI setups following the docs may install or run a different Bun version than the repository declares.
 
@@ -304,7 +338,7 @@ Evidence: [package-manager pin](package.json#L1-L8), [README runtime claim](READ
 
 Evidence: [Go module pins](packages/mcp/built-in/diveeoi-mcp/go.mod#L1-L17), [source-aware scan details](records.md#go-tests-and-vulnerability-scan), [MCP transport advisory](https://pkg.go.dev/vuln/GO-2026-6911), [PRECIS panic advisory](https://pkg.go.dev/vuln/GO-2026-6629), [normalization loop advisory](https://pkg.go.dev/vuln/GO-2026-5970).
 
-### F-51 — Dynamic provider package installation uses vulnerable `tar` without an archive-size bound — High, conditional supply-chain denial of service
+### F-51 — Dynamic provider package installation uses vulnerable `tar` without an archive-size bound — High, conditional supply-chain denial of service [TAR DEPENDENCY UPDATED; RESOURCE-CAP REVIEW OPEN 2026-12-07]
 
 **Confirmed package version and code path; requires installing a malicious or compromised provider package.** The production dependency tree resolves `tar@7.5.17` through `@npmcli/arborist`. When a provider's `model.api.npm` value is not in the bundled loader map, the server calls `Npm.add`, which reifies a package using Arborist and then imports its entry point. The upstream GHSA-23hp-3jrh-7fpw advisory affects this tar version and describes a decompression/parse denial of service because extraction has no hard upper bound on total decompressed bytes or entry count. `ignoreScripts: true` prevents lifecycle scripts but does not bound archive parsing/extraction. An attacker must be able to get a malicious non-bundled provider package installed/selected, so this is a high conditional risk rather than unauthenticated remote code execution.
 

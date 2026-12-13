@@ -2,6 +2,10 @@
 
 > **Status refresh — 2026-10-30:** Core package and server integration code exist. The earlier Phase 8 typecheck/test results are historical; current workspace verification is incomplete. Phase 9 and the integration status below distinguish implemented source from runtime checks still pending. See `CONTEXT.md` for the current workspace verification status.
 
+## Current implementation status — 2026-12-07
+
+Core memory implementation, daily scheduled consolidation, and transactional index merging are present in source. The Memory package typecheck passes and its full suite passes 14 tests. Server-level integration test source now covers prompt context, CRUD/link/retrieve, manual extraction, scheduling, maintenance and all eight tools; running that test in the full Server harness remains pending. See MEMORY_SERVER_INTEGRATION_PLAN.md for the detailed verification boundary.
+
 ## Package: `@diveeoi/memory`
 
 ### Core Philosophy
@@ -238,7 +242,7 @@ const sessionMemory = yield* memory.getSessionMemory(sessionId)
 ### Batch 3: Integration (sequential)
 - [x] Session binding + auto-load (context is loaded lazily during prompt assembly)
 - [x] LLM Extractor
-- [x] Consolidation service and manual consolidation tool. **Daily scheduled maintenance is not wired**; the server scheduler currently performs daily extraction, not `ConsolidationService.runMaintenance()`.
+- [x] Consolidation service and manual tool. Daily scheduled maintenance is wired after the daily extraction pass through SessionMemoryIntegration.runConsolidationMaintenance(), gated by consolidation.enabled. Current integration evidence and remaining runtime checks are in MEMORY_SERVER_INTEGRATION_PLAN.md.
 
 ### Batch 4: Server Integration — implemented in source, runtime verification pending
 - [x] Server memory integration layer (`packages/server/src/session/memory.ts`, provided by the app layer)

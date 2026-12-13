@@ -32,7 +32,7 @@
 | Layer | Technology |
 |---|---|
 | Language | TypeScript 5.8 (strict mode) |
-| Runtime | Bun 1.3.14 (primary), Node ≥22 (secondary) |
+| Runtime | Bun 1.4.5 (primary), Node ≥22 (secondary) |
 | Monorepo | Bun workspaces + Turbo 2.8 |
 | Server HTTP | Effect-TS HttpRouter / HttpApi (unstable) |
 | Server DI | Effect-TS Context / Layer / Service system |
@@ -50,7 +50,7 @@
 
 ### Package Manager
 
-`bun` (v1.3.14) with exact version resolution via `bunfig.toml`:
+`bun` (v1.4.5) with exact version resolution via `bunfig.toml`:
 
 ```toml
 [install]
@@ -64,14 +64,14 @@ Several dependencies are patched (in `patches/`):
 - `@tanstack/solid-virtual@3.13.28` — virtualizer patch
 - `@pierre/trees@1.0.0-beta.4` — file-tree patch
 - `@modelcontextprotocol/sdk@1.29.0` — MCP SDK patch
-- `effect@4.0.0-beta.74` — Effect-TS patch
+- `effect@4.0.0-beta.103` — Effect-TS patch
 - `@ff-labs/fff-bun@0.9.4` — file-system abstraction patch
 - `@ai-sdk/xai@3.0.82`, `@ai-sdk/google@3.0.73` — AI SDK provider patches
 
 ### Catalog Dependencies
 
 The root `package.json` defines a `catalog` section that pins shared dependency versions across all workspace packages:
-- **Effect ecosystem**: `effect@4.0.0-beta.74`, `@effect/opentelemetry`, `@effect/platform-node`
+- **Effect ecosystem**: `effect@4.0.0-beta.103`, `@effect/opentelemetry`, `@effect/platform-node`
 - **SQLite**: `drizzle-orm@1.0.0-rc.2`, `drizzle-kit@1.0.0-rc.2`
 - **AI**: `ai@6.0.168` (Vercel AI SDK)
 - **Frontend**: `solid-js@1.9.10`, `vite@7.1.4`, `tailwindcss@4.1.11`
@@ -93,7 +93,7 @@ DiveeOI/
 ├── .gitignore
 ├── patches/                # Patched dependencies
 │   ├── solid-js@1.9.10.patch
-│   ├── effect@4.0.0-beta.74.patch
+│   ├── effect@4.0.0-beta.103.patch
 │   ├── @modelcontextprotocol/sdk@1.29.0.patch
 │   └── ...
 └── packages/

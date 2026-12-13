@@ -30,6 +30,7 @@ export const Citation = Schema.Struct({
   sourceHash: Schema.optional(Schema.String),
   page: Schema.optional(Schema.Number),
   quotedSpan: Schema.optional(Schema.String),
+  quotedSpans: Schema.optional(Schema.Array(Schema.String)),
 })
 export type Citation = Schema.Schema.Type<typeof Citation>
 
@@ -95,20 +96,21 @@ export const verify = (input: VerifyInput): Effect.Effect<{ results: VerifiedCit
       const chunkText = input.chunksByText.get(citation.chunkId)
       const chunkExists = chunkText !== undefined
       const chunkWasRetrievedThisTurn = input.retrievedChunkIds.has(citation.chunkId)
-      let quotedSpanMatches = true
-      if (citation.quotedSpan && chunkText) {
-        // Lexical overlap check (plan §9.6). Normalize whitespace AND case
-        // before compare — chunk text may be capitalized differently from
-        // what the LLM quoted.
-        const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase()
-        quotedSpanMatches = norm(chunkText).includes(norm(citation.quotedSpan))
-      }
-      // Numeric-claim grounding (TODO #4). Figures asserted by the quotedSpan and by the
-      // answer segment this citation annotates must appear in the chunk. Without chunk
-      // text the check is inconclusive — chunkExists already fails the citation.
+      // Lexical quote verification uses the actual spans extracted from the model's
+      // answer. Normalize whitespace and case, but never silently accept a missing span.
+      const quotedSpans = [
+        ...(citation.quotedSpan ? [citation.quotedSpan] : []),
+        ...(citation.quotedSpans ?? []),
+      ]
+      const norm = (value: string) => value.replace(/\s+/g, " ").trim().toLowerCase()
+      const quotedSpanMatches =
+        chunkText !== undefined && quotedSpans.every((span) => norm(span).length > 0 && norm(chunkText).includes(norm(span)))
+
+      // Numeric claims in both the quoted passages and the prose annotated by
+      // this citation must be present in the source chunk.
       const segment = segments.get(citation.chunkId)
       const claimedFigures = [
-        ...(citation.quotedSpan ? extractClaimFigures(citation.quotedSpan) : []),
+        ...quotedSpans.flatMap((span) => extractClaimFigures(span)),
         ...(segment ? extractClaimFigures(segment) : []),
       ]
       let numericClaimsGrounded = true

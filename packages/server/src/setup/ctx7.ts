@@ -9,7 +9,10 @@ export const getCtx7Defs = Effect.fn("Setup.Ctx7.defs")(function* () {
   if (process.env.DIVEEOI_CTX7_DISABLED === "1") return [] as Tool.Def[]
 
   const cfg = yield* Config.Service
-  const config = yield* cfg.get()
+  // ToolRegistry is constructed by the process-wide HTTP server layer, before
+  // any workspace request can provide InstanceRef. Context7 is a global built-in
+  // integration, so its enablement and API key must come from global config.
+  const config = yield* cfg.getGlobal()
   const builtin = config.builtin?.ctx7
 
   if (builtin?.enabled === false) return [] as Tool.Def[]

@@ -310,3 +310,80 @@ describe("disable switch", () => {
     expect(logs.some((line) => line.includes("governor off"))).toBe(true)
   })
 })
+
+describe("live profile resizing", () => {
+  test("existing SSD lanes enforce a lower profile without interrupting active work", async () => {
+    const sysRoot = hddSysRoot()
+    mockStorageEnv(sysRoot)
+    let active = 0
+    let maxActive = 0
+    let releaseFirst!: () => void
+    const firstGate = new Promise<void>((resolve) => {
+      releaseFirst = resolve
+    })
+    let started = 0
+
+    const run = () =>
+      withIoLane("copy", { src: "/ssd/a", dst: "/ssd/b", deferOnSaturated: false }, async () => {
+        active += 1
+        started += 1
+        maxActive = Math.max(maxActive, active)
+        if (started === 1) await firstGate
+        else await new Promise((resolve) => setTimeout(resolve, 10))
+        active -= 1
+      })
+
+    const first = run()
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    const second = run()
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    expect(started).toBe(2)
+
+    setIoGovernorProfile("critical")
+    const third = run()
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(started).toBe(2)
+
+    releaseFirst()
+    await Promise.all([first, second, third])
+    expect(maxActive).toBe(2)
+    const status = await ioGovernorStatus()
+    expect(status.lanes.find((lane) => lane.slotKey === "lane:copy")?.limit).toBe(1)
+    rmSync(sysRoot, { recursive: true, force: true })
+  })
+
+  test("raising the profile drains queued work immediately", async () => {
+    const sysRoot = hddSysRoot()
+    mockStorageEnv(sysRoot)
+    setIoGovernorProfile("critical")
+    let active = 0
+    let maxActive = 0
+    let releaseFirst!: () => void
+    const firstGate = new Promise<void>((resolve) => {
+      releaseFirst = resolve
+    })
+
+    const run = (hold = false) =>
+      withIoLane("copy", { src: "/ssd/a", dst: "/ssd/b", deferOnSaturated: false }, async () => {
+        active += 1
+        maxActive = Math.max(maxActive, active)
+        if (hold) await firstGate
+        else await new Promise((resolve) => setTimeout(resolve, 10))
+        active -= 1
+      })
+
+    const first = run(true)
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    const second = run()
+    const third = run()
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    setIoGovernorProfile(undefined)
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    expect(maxActive).toBe(2)
+    releaseFirst()
+    await Promise.all([first, second, third])
+    const status = await ioGovernorStatus()
+    expect(status.lanes.find((lane) => lane.slotKey === "lane:copy")?.limit).toBe(2)
+    rmSync(sysRoot, { recursive: true, force: true })
+  })
+})

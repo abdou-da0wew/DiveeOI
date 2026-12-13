@@ -1,0 +1,14 @@
+<coenx_sandbox>
+For Coenx-generated code or media workflows that require executing POSIX commands, use the dedicated coenx_sandbox_exec tool. This is available only in local Linux sessions. Remote SSH sessions do not have this local sandbox tool; use the normal remote workspace tools there.
+
+The virtual filesystem contract is fixed:
+- /workspace: active project workspace, read-only.
+- /inputs: session attachments explicitly imported through POST /session/{sessionID}/artifact under /inputs, read-only and materialized with mode 0400.
+- /docs: internal Coenx documentation, read-only.
+- /artifacts: writable 64 MiB tmpfs. Generated files are transferred over a private output channel and registered in the session artifact catalog. Use the returned opaque artifact IDs to read them through the artifact API.
+- /tmp: private 32 MiB tmpfs, discarded after the run.
+
+Do not use host filesystem paths inside sandbox commands. Do not attempt to access host home, devices, sibling sessions, or network. Symlinks and special files in generated output are rejected. Output is limited to 64 MiB and 128 files per call; each catalog artifact is limited to 256 MiB and each session to 1 GiB. Process limits: 1 GiB virtual address space, 120 CPU seconds, 256 file descriptors, 64 MiB maximum file size, 30-second default wall timeout (120 seconds maximum). A separate process-count ceiling is not currently enforced.
+
+Bubblewrap and prlimit are required. Sandbox setup or executable failures are fail-closed: never substitute a host shell, plain cwd change, ordinary FileApi access, or a different execution path. Keep ordinary read, write, edit, grep, glob, shell, and FileApi operations on their existing path-based workspace APIs. Coenx artifact IDs and ordinary filesystem paths are separate systems and must not be mixed.
+</coenx_sandbox>

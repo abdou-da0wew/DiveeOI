@@ -85,8 +85,8 @@ export const DEFAULTS: SettingsTree = {
 
   gate: {
     enabled: true,
-    minDenseScore: 0.5,
-    minFusedScore: 0.1,
+    minDenseScore: 0.7,
+    minFusedScore: 0.03,
     allowSmallTalk: true,
     refusalMessages: {
       en: "This isn't covered in the selected book(s).",

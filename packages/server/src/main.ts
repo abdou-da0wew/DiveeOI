@@ -1,6 +1,7 @@
 import { Effect, Layer, ManagedRuntime, Ref } from "effect"
 import { Features } from "./features"
 import { waitForParentExit } from "./server/restart"
+import * as VoiceBridge from "./voice/bridge"
 
 // When spawned by an in-process restart, wait for the old process to release
 // the listen port before anything tries to bind it.
@@ -25,7 +26,11 @@ if (cliExit !== null) process.exit(cliExit)
 
 const port = parseInt(process.env.PORT || "4097", 10)
 const host = process.env.HOST || "0.0.0.0"
-const cors = process.env.CORS ? process.env.CORS.split(",").map((s: string) => s.trim()).filter(Boolean) : undefined
+const cors = process.env.CORS
+  ? process.env.CORS.split(",")
+      .map((s: string) => s.trim())
+      .filter(Boolean)
+  : undefined
 
 try {
   const server = await Server.listen({ port, hostname: host, cors })
@@ -93,9 +98,7 @@ try {
 
           // Only force a full collection when the machine itself is short on
           // memory AND this process is a meaningful part of the pressure.
-          const hostLow =
-            system !== null &&
-            system.availableMemoryMB < Math.max(768, system.totalMemoryMB * 0.2)
+          const hostLow = system !== null && system.availableMemoryMB < Math.max(768, system.totalMemoryMB * 0.2)
           if (hostLow && rssMB > rssTargetMB) {
             if (typeof Bun !== "undefined" && Bun.gc) Bun.gc(true)
             yield* Effect.logWarning("Emergency GC", { rssMB: Math.round(rssMB), target: rssTargetMB, profile })
@@ -115,13 +118,37 @@ try {
     }),
   )
 
-  const shutdown = async () => {
-    console.log("\nShutting down...")
-    await server.stop(true)
-    process.exit(0)
+  let shutdownPromise: Promise<void> | null = null
+  const shutdown = (): Promise<void> => {
+    if (shutdownPromise) return shutdownPromise
+
+    shutdownPromise = (async () => {
+      console.log("\nShutting down...")
+      let exitCode = 0
+
+      try {
+        await server.stop(true)
+      } catch (error) {
+        exitCode = 1
+        console.error("Failed to stop the HTTP server cleanly:", error)
+      }
+
+      // The voice gateway is a child owned by this process. Always terminate
+      // it, even when HTTP shutdown fails, and never run teardown twice.
+      try {
+        await VoiceBridge.shutdown()
+      } catch (error) {
+        exitCode = 1
+        console.error("Failed to stop the voice gateway cleanly:", error)
+      }
+
+      process.exit(exitCode)
+    })()
+
+    return shutdownPromise
   }
-  process.on("SIGINT", shutdown)
-  process.on("SIGTERM", shutdown)
+  process.on("SIGINT", () => void shutdown())
+  process.on("SIGTERM", () => void shutdown())
 } catch (err) {
   console.error("Failed to start server:", err)
   process.exit(1)

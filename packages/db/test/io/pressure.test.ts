@@ -176,3 +176,48 @@ describe("sampling", () => {
     expect(pressure.level).toBe("calm")
   })
 })
+
+test("diskstats cache is isolated per device", async () => {
+  clearIoPressureCache()
+  let now = 0
+  let diskstats = [
+    "8 0 sda 0 0 0 0 0 0 0 0 0 100 0",
+    "8 16 sdb 0 0 0 0 0 0 0 0 0 100 0",
+  ].join("\n")
+  configurePressureEnv({
+    clock: () => now,
+    cores: () => 1,
+    readFile: async (file) => {
+      if (file === "/proc/pressure/io") throw new Error("PSI unavailable")
+      if (file === "/proc/diskstats") return diskstats
+      if (file === "/proc/loadavg") return "0.1 0.1 0.1 1/100 10"
+      throw new Error("unexpected path")
+    },
+  })
+
+  const firstA = await sampleIoPressure("8:0")
+  expect(firstA.source).toBe("diskstats")
+  expect(firstA.utilizationPct).toBeUndefined()
+
+  now = 2_500
+  diskstats = [
+    "8 0 sda 0 0 0 0 0 0 0 0 0 2100 0",
+    "8 16 sdb 0 0 0 0 0 0 0 0 0 105 0",
+  ].join("\n")
+  const busyA = await sampleIoPressure("8:0")
+  expect(busyA.source).toBe("diskstats")
+  expect(busyA.utilizationPct).toBe(80)
+
+  // Device B has no previous sample. It must not inherit A's cached 80%.
+  const firstB = await sampleIoPressure("8:16")
+  expect(firstB.source).toBe("diskstats")
+  expect(firstB.utilizationPct).toBeUndefined()
+
+  now = 5_000
+  diskstats = [
+    "8 0 sda 0 0 0 0 0 0 0 0 0 2200 0",
+    "8 16 sdb 0 0 0 0 0 0 0 0 0 1605 0",
+  ].join("\n")
+  const busyB = await sampleIoPressure("8:16")
+  expect(busyB.utilizationPct).toBe(60)
+})

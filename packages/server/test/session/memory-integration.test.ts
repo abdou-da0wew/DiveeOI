@@ -10,6 +10,11 @@ import {
 import { CreateNodeInput, MemoryNodeID, RecallOptions } from "@diveeoi/memory/schema"
 import { SessionMemoryIntegration } from "../../src/session/memory"
 import { MemoryScheduler } from "../../src/session/memory-scheduler"
+
+const successValue = <A, E>(exit: Exit.Exit<A, E>): A => {
+  if (Exit.isFailure(exit)) throw new Error("Expected a successful tool result")
+  return exit.value
+}
 import * as MemoryTools from "../../src/tool/memory"
 import { Agent } from "../../src/agent/agent"
 import { Truncate } from "../../src/tool/truncate"
@@ -180,7 +185,7 @@ describe("memory integration (enabled)", () => {
             confidence: 0.9,
           })
           expect(Exit.isSuccess(createExit)).toBe(true)
-          const createdNode = JSON.parse((createExit.value as any).output)
+          const createdNode = JSON.parse((successValue(createExit) as any).output)
           expect(createdNode.title).toBe("Tool-created fact")
 
           // create: duplicate content → duplicate report, not a second row
@@ -192,7 +197,7 @@ describe("memory integration (enabled)", () => {
             sessionId,
           })
           expect(Exit.isSuccess(dupExit)).toBe(true)
-          expect(JSON.parse((dupExit.value as any).output).duplicate).toBe(true)
+          expect(JSON.parse((successValue(dupExit) as any).output).duplicate).toBe(true)
 
           // create: invalid (no tags) → rejected before reaching the service
           const invalidExit = yield* runTool(MemoryTools.MemoryCreateTool as any, {
@@ -217,8 +222,8 @@ describe("memory integration (enabled)", () => {
             targetId: createdNode.id,
           })
           expect(Exit.isSuccess(linkMissing)).toBe(true)
-          expect((linkMissing.value as any).output).toContain("Error")
-          expect((linkMissing.value as any).title).toContain("failed")
+          expect((successValue(linkMissing) as any).output).toContain("Error")
+          expect((successValue(linkMissing) as any).title).toContain("failed")
 
           // retrieve: valid query + invalid bounds
           const retrieveOk = yield* runTool(MemoryTools.MemoryRetrieveTool as any, {
@@ -247,7 +252,7 @@ describe("memory integration (enabled)", () => {
             content: "nope",
           })
           expect(Exit.isSuccess(updateMissing)).toBe(true)
-          expect((updateMissing.value as any).output).toContain("Error")
+          expect((successValue(updateMissing) as any).output).toContain("Error")
 
           // delete: missing node (real deletion of the created node happens last)
           const deleteMissing = yield* runTool(MemoryTools.MemoryDeleteTool as any, {
@@ -255,7 +260,7 @@ describe("memory integration (enabled)", () => {
             confirm: true,
           })
           expect(Exit.isSuccess(deleteMissing)).toBe(true)
-          expect((deleteMissing.value as any).output).toContain("Error")
+          expect((successValue(deleteMissing) as any).output).toContain("Error")
 
           // stats: empty + seeded views over the same DB
           const statsOk = yield* runTool(MemoryTools.MemoryStatsTool as any, {})
@@ -296,13 +301,13 @@ describe("memory integration (enabled)", () => {
             scope: "global",
           })
           expect(Exit.isSuccess(toggleOff)).toBe(true)
-          expect((toggleOff.value as any).metadata.enabled).toBe(false)
+          expect((successValue(toggleOff) as any).metadata.enabled).toBe(false)
           const toggleOn = yield* runTool(MemoryTools.MemoryToggleTool as any, {
             action: "enable",
             scope: "global",
           })
           expect(Exit.isSuccess(toggleOn)).toBe(true)
-          expect((toggleOn.value as any).metadata.enabled).toBe(true)
+          expect((successValue(toggleOn) as any).metadata.enabled).toBe(true)
 
           // delete: the tool-created node for real
           const deleteOk = yield* runTool(MemoryTools.MemoryDeleteTool as any, {

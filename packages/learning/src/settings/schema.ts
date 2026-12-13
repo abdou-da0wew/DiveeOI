@@ -555,7 +555,7 @@ export const GateSettings = Schema.Struct({
     min: 0,
     max: 1,
     applies: "live",
-    default: 0.5,
+    default: 0.7,
     advanced: true,
   }),
   minFusedScore: Number_({
@@ -565,7 +565,7 @@ export const GateSettings = Schema.Struct({
     min: 0,
     max: 1,
     applies: "live",
-    default: 0.1,
+    default: 0.03,
     advanced: true,
   }),
   allowSmallTalk: Boolean_({

@@ -20,12 +20,7 @@ import * as VoiceBridge from "@/voice/bridge"
  *   proxy exists for UI assets and diagnostics.
  */
 
-const gatewayTarget = (requestURL: URL): URL => {
-  const target = new URL(process.env.VOICE_GATEWAY_URL ?? "http://127.0.0.1:4747")
-  target.pathname = requestURL.pathname
-  target.search = requestURL.search
-  return target
-}
+const gatewayTarget = (requestURL: URL): URL => VoiceBridge.gatewayHttpTarget(requestURL)
 
 function requestURL(url: string): URL {
   return new URL(url, "http://voice.internal")
@@ -37,9 +32,7 @@ export const voiceListenRoute = HttpRouter.use((router) =>
       if (!Features.flags.voice) {
         return HttpServerResponse.jsonUnsafe({ error: "voice feature disabled" }, { status: 404 })
       }
-      const body = (yield* request.json) as
-        | { sessionID?: unknown; lang?: unknown; on?: unknown }
-        | undefined
+      const body = (yield* request.json) as { sessionID?: unknown; lang?: unknown; on?: unknown } | undefined
       const sessionID = typeof body?.sessionID === "string" ? body.sessionID : ""
       const lang = body?.lang === "ar" ? ("ar" as const) : ("en" as const)
       const on = body?.on !== false

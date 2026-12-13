@@ -1,4 +1,4 @@
-import { Context, Effect, Layer, Random, Schema, Stream, Schedule } from "effect"
+import { Context, Duration, Effect, Layer, Random, Schema, Stream, Schedule } from "effect"
 import * as Cause from "effect/Cause"
 import * as Option from "effect/Option"
 import { Auth, type Auth as AuthDef } from "./auth"
@@ -58,8 +58,9 @@ const withStreamRetry = (
       const stream = yield* Effect.retry(
         Effect.sync(streamFactory),
         Schedule.recurs(STREAM_MAX_RETRIES).pipe(
-          Schedule.addDelay((attempt) => streamRetryDelayMs(attempt)),
-          
+          Schedule.addDelay((metadata) =>
+            Effect.map(streamRetryDelayMs(metadata.output), (delay) => Duration.millis(delay)),
+          ),
         )
       )
       return stream

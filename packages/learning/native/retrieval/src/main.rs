@@ -297,19 +297,16 @@ fn normalize(input: &str) -> String {
 /// the whole lexical leg and the BM25 fallback loses its safety net. Stopwords are dropped and
 /// the remaining terms are OR-joined; BM25 ranking still favours the rarer, meaningful ones.
 const FTS_STOPWORDS: [&str; 54] = [
-    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being", "to", "of", "in",
-    "on", "for", "and", "or", "do", "does", "did", "how", "what", "when", "where", "which",
-    "who", "why", "can", "could", "should", "would", "you", "your", "we", "they", "it", "its",
-    "في", "من", "على", "الى", "الي", "عن", "هو", "هي", "ما", "هل", "كيف", "ماذا", "هذا", "هذه",
-    "ان", "أن", "مع",
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being", "to", "of", "in", "on",
+    "for", "and", "or", "do", "does", "did", "how", "what", "when", "where", "which", "who", "why",
+    "can", "could", "should", "would", "you", "your", "we", "they", "it", "its", "في", "من", "على",
+    "الى", "الي", "عن", "هو", "هي", "ما", "هل", "كيف", "ماذا", "هذا", "هذه", "ان", "أن", "مع",
 ];
 
 fn fts_expression(query: &str) -> String {
     normalize(query)
         .split_whitespace()
-        .filter(|term| {
-            !term.is_empty() && !FTS_STOPWORDS.contains(&term.to_lowercase().as_str())
-        })
+        .filter(|term| !term.is_empty() && !FTS_STOPWORDS.contains(&term.to_lowercase().as_str()))
         .map(|term| format!("\"{}\"", term.replace('"', "")))
         .collect::<Vec<_>>()
         .join(" OR ")
@@ -983,7 +980,8 @@ fn default_model_dir() -> Option<PathBuf> {
     candidate.is_dir().then_some(candidate)
 }
 
-const BASE64_ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const BASE64_ALPHABET: &[u8; 64] =
+    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 fn encode_base64(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
@@ -1112,10 +1110,7 @@ fn friendly_error(kind: &str, detail: &str) -> serde_json::Value {
             "The book search index is unavailable right now. Please try again in a moment.",
             "فهرس البحث في الكتب غير متاح حاليًا. حاول مرة أخرى بعد قليل.",
         ),
-        "bad_request" => (
-            "The search request was invalid.",
-            "طلب البحث غير صالح.",
-        ),
+        "bad_request" => ("The search request was invalid.", "طلب البحث غير صالح."),
         _ => (
             "The book search could not be completed. Please try again in a moment.",
             "تعذّر إكمال البحث في الكتب. حاول مرة أخرى بعد قليل.",
@@ -1150,7 +1145,13 @@ fn classify_search_error(detail: &str) -> &'static str {
 
 /// One NDJSON request -> one NDJSON response. Never panics on bad input: the caller is a
 /// long-lived chat process and a malformed line must not take the engine down.
-fn handle_line(db: *mut Sqlite3, line: &str, embedder: &mut Option<StudentEmbedder>, cfg: &EmbedderConfig, degraded_since: &mut Option<Instant>) -> String {
+fn handle_line(
+    db: *mut Sqlite3,
+    line: &str,
+    embedder: &mut Option<StudentEmbedder>,
+    cfg: &EmbedderConfig,
+    degraded_since: &mut Option<Instant>,
+) -> String {
     let request: ServeRequest = match serde_json::from_str(line) {
         Ok(request) => request,
         Err(error) => {
@@ -1188,7 +1189,9 @@ fn handle_line(db: *mut Sqlite3, line: &str, embedder: &mut Option<StudentEmbedd
                 "best_fused_score": best_fused,
                 "elapsed_ms": started.elapsed().as_secs_f64() * 1000.0,
             });
-            if let (serde_json::Value::Object(meta), Some(target)) = (&encoder_meta, response.as_object_mut()) {
+            if let (serde_json::Value::Object(meta), Some(target)) =
+                (&encoder_meta, response.as_object_mut())
+            {
                 for (key, value) in meta {
                     target.insert(key.clone(), value.clone());
                 }
@@ -1213,7 +1216,10 @@ fn serve(args: &Args) -> Result<(), String> {
     let db = open_db(&args.db)?;
     let cfg = EmbedderConfig::resolve(args);
     if cfg.disabled {
-        eprintln!("student encoder disabled ({}); BM25-only fallback", cfg.disabled_reason);
+        eprintln!(
+            "student encoder disabled ({}); BM25-only fallback",
+            cfg.disabled_reason
+        );
     } else if let Some(dir) = &cfg.model_dir {
         eprintln!(
             "student encoder enabled (dir={}); CUDA when usable, CPU INT8 otherwise",
@@ -1372,7 +1378,9 @@ fn main() {
                 let meta = attach_vector(&mut args, &mut embedder, &cfg, &mut degraded_since);
                 let hits = search(&args)?;
                 let mut response = serde_json::json!({ "hits": hits });
-                if let (serde_json::Value::Object(meta), Some(target)) = (&meta, response.as_object_mut()) {
+                if let (serde_json::Value::Object(meta), Some(target)) =
+                    (&meta, response.as_object_mut())
+                {
                     for (key, value) in meta {
                         target.insert(key.clone(), value.clone());
                     }
@@ -1588,12 +1596,22 @@ mod tests {
             "{{\"id\":7,\"query\":\"heart chambers\",\"books\":[\"book\"],\"vector_base64\":\"{}\",\"limit\":1}}",
             encode_vector(&[1.0, 0.0, 0.0])
         );
-        let response: serde_json::Value =
-            serde_json::from_str(&handle_line(db, &request, &mut None, &EmbedderConfig::disabled("test"), &mut None))
-                .expect("json response");
-        let malformed: serde_json::Value =
-            serde_json::from_str(&handle_line(db, "not json", &mut None, &EmbedderConfig::disabled("test"), &mut None))
-                .expect("json error");
+        let response: serde_json::Value = serde_json::from_str(&handle_line(
+            db,
+            &request,
+            &mut None,
+            &EmbedderConfig::disabled("test"),
+            &mut None,
+        ))
+        .expect("json response");
+        let malformed: serde_json::Value = serde_json::from_str(&handle_line(
+            db,
+            "not json",
+            &mut None,
+            &EmbedderConfig::disabled("test"),
+            &mut None,
+        ))
+        .expect("json error");
         unsafe {
             sqlite3_close(db);
         }
@@ -1646,9 +1664,13 @@ mod tests {
             &mut None,
         ))
         .expect("json error response");
-        let malformed: serde_json::Value = serde_json::from_str(
-            &handle_line(db, "}}not json{{", &mut None, &EmbedderConfig::disabled("test"), &mut None),
-        )
+        let malformed: serde_json::Value = serde_json::from_str(&handle_line(
+            db,
+            "}}not json{{",
+            &mut None,
+            &EmbedderConfig::disabled("test"),
+            &mut None,
+        ))
         .expect("json error response");
         unsafe {
             sqlite3_close(db);
@@ -1659,7 +1681,10 @@ mod tests {
             assert!(payload["error_kind"].is_string(), "error_kind required");
             assert!(payload["error_ar"].is_string(), "arabic message required");
             let message = payload["error"].as_str().unwrap_or_default();
-            assert!(!message.contains("sqlite"), "raw driver text must not lead the message");
+            assert!(
+                !message.contains("sqlite"),
+                "raw driver text must not lead the message"
+            );
         }
         assert_eq!(response["error_kind"], "bad_request");
         assert_eq!(response["id"], 3);
@@ -1672,15 +1697,23 @@ mod tests {
 
     #[test]
     fn fts_terms_are_quoted() {
-        assert_eq!(fts_expression("heart, chambers!"), "\"heart\" OR \"chambers\"");
+        assert_eq!(
+            fts_expression("heart, chambers!"),
+            "\"heart\" OR \"chambers\""
+        );
     }
 
     #[test]
     fn natural_language_queries_keep_or_semantics() {
         // One unmatched content word must not blank the lexical leg: terms are OR-joined and
         // question-word stopwords are dropped (case-insensitively — normalize keeps casing).
-        let expression = fts_expression("How do you determine the nature of the solutions of a quadratic equation?");
-        assert_eq!(expression, "\"determine\" OR \"nature\" OR \"solutions\" OR \"quadratic\" OR \"equation\"");
+        let expression = fts_expression(
+            "How do you determine the nature of the solutions of a quadratic equation?",
+        );
+        assert_eq!(
+            expression,
+            "\"determine\" OR \"nature\" OR \"solutions\" OR \"quadratic\" OR \"equation\""
+        );
     }
 
     #[test]

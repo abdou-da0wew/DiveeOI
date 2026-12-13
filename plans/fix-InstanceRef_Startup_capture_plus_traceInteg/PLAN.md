@@ -1,5 +1,13 @@
 # Fix: InstanceRef Startup Capture + Tracer Integration
 
+## Status refresh — 2026-12-07
+
+The startup-capture bug, Tracer integration and HTTP trace middleware are implemented. SessionPrompt.loop preserves the request's existing InstanceRef and uses the lazy ensureInstanceRef boundary for non-HTTP paths. The remaining synthetic project.id = startup fallback in InstanceState.context was removed: a genuinely missing reference now logs and fails explicitly instead of inventing a project and risking session/event data corruption. This is intentionally stricter than the proposed fallback design because the source audit found that all current non-HTTP entry paths already carry an InstanceRef.
+
+Still open: add a focused regression test for the missing-reference failure, and make EventV2Bridge log a diagnostic rather than silently dropping events with invalid location metadata. The full root typecheck passes; these two behavior checks have not been run as dedicated tests.
+
+---
+
 ## Problem Analysis
 
 ### Root Cause

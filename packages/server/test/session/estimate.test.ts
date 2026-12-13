@@ -6,7 +6,7 @@ import { estimateHistoryTokens, estimateMessageTokens, MEDIA_TOKEN_ESTIMATES } f
 import { truncateAtBoundary } from "@/session/memory"
 import type { SessionV1 } from "@diveeoi/db/v1/session"
 
-const msg = (parts: SessionV1.WithParts["parts"]): SessionV1.WithParts =>
+const msg = (parts: unknown[]): SessionV1.WithParts =>
   ({ info: { role: "user", id: "m" }, parts }) as unknown as SessionV1.WithParts
 
 describe("estimateMessageTokens", () => {
