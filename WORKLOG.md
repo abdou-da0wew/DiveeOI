@@ -851,3 +851,12 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Verified full typecheck (16 successful tasks), frozen-lockfile dry run, generated Coenx API manifest check, and the focused server regression suite (17 passed, 221 assertions).
 - Closed COX-0.5.12 by invoking `coenx_sandbox_exec` through the compiled packaged server using a local OpenAI-compatible test provider. The sandbox command exited 0; a 29-byte artifact was imported and read back by opaque ID with matching SHA-256; cross-session list/read isolation passed (empty list, HTTP 400 on foreign read). Full details are recorded in `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
 - Phase 0 now has 40/40 checked tasks; Phase 1 has 8/8 specification tasks checked. Phase 2 is active. The 64-process/run sandbox ceiling remains an explicit security/release blocker.
+
+### 2026-12-13 — Phase 2.1 deterministic physics fixtures
+
+- Created versioned engine-independent fixture schema, deterministic seeded generator, structural validator, content-hashed manifest and checked-in JSON corpus under `packages/coenx-video/test/fixtures/physics/v1/`.
+- Eight fixtures cover 16/64/256/512 body counts, 128 dense mixed-shape collisions, a 16-distance-joint chain, an 8-revolute-joint chain, and a 12-body seeded impulse/snapshot-replay scenario with five checkpoints.
+- Added a current `LivePhysicsWorld` replay adapter. It refuses joint fixtures rather than silently ignoring unsupported joints; replay tests compare checkpoint hashes across identical runs.
+- Verification: fixture generator `--check` passed; 7 fixture/replay tests passed (38 assertions); Coenx video package typecheck passed; Prettier check passed.
+- Pinned isolated benchmark dependencies under `packages/coenx-video/benchmarks/physics/`: `@dimforge/rapier2d-deterministic-compat@0.21.0`, `@dimforge/rapier3d-deterministic-compat@0.21.0`, and `box2d3-wasm@5.2.0`. No engine has been selected; engine benchmarking and wrapper revision verification remain open.
+- Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`.

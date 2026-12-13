@@ -138,7 +138,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 **Phase status:** IN_PROGRESS
 
-- [ ] COX-2.1 Build reproducible fixtures for body counts, collision-heavy scenes, joints, snapshots, and deterministic replay.
+- [x] COX-2.1 Build reproducible fixtures for body counts, collision-heavy scenes, joints, snapshots, and deterministic replay. Eight engine-independent fixtures v1 are generated with seeded inputs, fixed 1/60 s stepping, stable insertion order, distance/revolute joints and named snapshot checkpoints. Validation: 7 tests / 38 assertions, deterministic replay hashes, package typecheck and formatting pass. Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`.
 - [ ] COX-2.2 Benchmark the current solver, Rapier 2D WASM, Box2D 3.1 WASM, and Rapier 3D WASM.
 - [ ] COX-2.3 Measure cold start, bundle size, memory, p50/p95/p99 step latency, and snapshot/replay overhead.
 - [ ] COX-2.4 Compare browser, Bun, packaged browser, and MP4 bake parity.

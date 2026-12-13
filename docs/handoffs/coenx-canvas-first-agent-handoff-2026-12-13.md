@@ -80,13 +80,13 @@ The server runtime still uses a manual `Tool.init` list. `COENX_TOOLS` is the ex
 ## 4. Phase/task status
 
 There are 101 stable COX subtasks:
-- 48 checked;
-- 49 open;
+- 49 checked;
+- 48 open;
 - 4 intentionally deferred.
 
 Phase 0: 40 checked, 0 open (DONE).  
 Phase 1: 8 checked, 0 open (DONE as specification deliverables).  
-Phase 2: 0 checked, 6 open (IN_PROGRESS).  
+Phase 2: 1 checked, 5 open (IN_PROGRESS).  
 Phases 3–7 and 9 remain open. Phase 8 contains four intentionally deferred extension/advanced-3D tasks.
 
 ### COX-0.5.12 — packaged sandbox/artifact parity — PASS
@@ -105,7 +105,7 @@ Full evidence, packaged binary hash/build ID, and request/session proof: `docs/p
 
 ### Remaining Phase 2–9 tasks
 
-- Phase 2: COX-2.1 through COX-2.6 — reproducible fixtures, benchmark current/Rapier2D/Box2D3.1/Rapier3D, measure cold start/bundle/memory/p50-p99/snapshot costs, compare browser/Bun/packaged browser/MP4, verify dependency/license/determinism policy, then select one canonical 2D engine.
+- Phase 2: COX-2.1 DONE (eight engine-independent fixtures v1 with deterministic generation, structural validation and replay hash tests). Open COX-2.2–2.6: benchmark current/Rapier2D/Box2D3.1/Rapier3D, measure cold start/bundle/memory/p50-p99/snapshot costs, compare browser/Bun/packaged browser/MP4, verify dependency/license/determinism policy, then select one canonical 2D engine.
 - Phase 3: COX-3.1 through COX-3.5 — schema migration v1, hierarchy/prefabs, constraints/physics/verification metadata, shared CML/builder output, legacy fixture migrations.
 - Phase 4: COX-4.1 through COX-4.7 — WebGL2 default, complete Canvas2D fallback, all visuals in one visible canvas, centralized input/focus routing, semantic/text bridges, hit testing/coordinate mapping/latency, shader cache/context-loss/resource governor/parity tests.
 - Phase 5: COX-5.1 through COX-5.6 — canonical physics adapter, fixed 60 Hz stepping/event order, input log/snapshots/seek/replay hashes, scene mapping, overload policy and browser/MP4 deterministic parity.
@@ -262,7 +262,7 @@ Use the raw `.git` archive as authoritative: this repository is shallow, and a b
 
 ## 9. Recommended next execution
 
-1. Start Phase 2 with COX-2.1. Build a deterministic fixture corpus covering body-count scaling, collision-heavy scenes, joints, snapshots and replay. Fixtures must remain independent of the engine choice.
+1. COX-2.1 is complete. Start COX-2.2 with comparable adapters over the checked-in fixture corpus. Keep candidate engines isolated under `packages/coenx-video/benchmarks/physics/`; do not add them to production runtime dependencies before measured selection.
 2. Benchmark the same fixtures against the current solver, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM. Capture cold start, bundle size, memory, p50/p95/p99 step latency, snapshot/replay overhead, plus browser/Bun/packaged-browser/MP4 parity.
 3. Complete COX-2.5 dependency/license/determinism/upgrade review before COX-2.6 selects one canonical 2D adapter. Record measured rejections; do not choose by reputation alone.
 4. Keep the 64-process/run sandbox ceiling visible as a separate security/release blocker.

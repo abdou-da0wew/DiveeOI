@@ -89,7 +89,7 @@ The tracker has 101 subtasks:
 |---|---:|---:|---:|
 | Phase 0 — existing work and infrastructure | 40 | 0 | 0 |
 | Phase 1 — approved contracts/specs | 8 | 0 | 0 |
-| Phase 2 — physics selection spike | 0 | 6 | 0 |
+| Phase 2 — physics selection spike | 1 | 5 | 0 |
 | Phase 3 — schema and scene graph v2 | 0 | 5 | 0 |
 | Phase 4 — Canvas-first runtime | 0 | 7 | 0 |
 | Phase 5 — physics integration/replay | 0 | 6 | 0 |
@@ -97,7 +97,7 @@ The tracker has 101 subtasks:
 | Phase 7 — verification and publication | 0 | 7 | 0 |
 | Phase 8 — deferred extension/3D scope | 0 | 0 | 4 |
 | Phase 9 — performance/docs rollout/release | 0 | 6 | 0 |
-| **Total** | **48** | **49** | **4** |
+| **Total** | **49** | **48** | **4** |
 
 The four Phase 8 items are deliberately deferred, not forgotten. Phase 0 and Phase 1 are complete. Phase 2 is now active; Phases 3–7 and 9 remain open.
 
@@ -107,7 +107,7 @@ The compiled Linux server was driven through a real model-issued `coenx_sandbox_
 
 ### Phase 2 — Physics selection spike
 
-- **COX-2.1** Build reproducible fixtures for body counts, collision-heavy scenes, joints, snapshots and deterministic replay.
+- **COX-2.1 DONE** — eight engine-independent JSON fixtures v1, seeded generation, validator, stable IDs, fixed 1/60 s step and replay checkpoint hashes. Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`. Current solver explicitly rejects joint fixtures because it has no joint model.
 - **COX-2.2** Benchmark current solver, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM.
 - **COX-2.3** Measure cold start, bundle size, memory, p50/p95/p99 step latency and snapshot/replay overhead.
 - **COX-2.4** Compare browser, Bun, packaged browser and MP4 bake parity.
@@ -282,7 +282,7 @@ DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install
 ## 9. Current execution order
 
 1. Phase 0 and Phase 1 are closed. Keep their evidence and avoid reopening completed acceptance criteria without a regression.
-2. Phase 2 is active. Start with COX-2.1: deterministic, repeatable physics fixtures covering body counts, collision-heavy scenes, joints, snapshots and replay. Fixtures must be independent of whichever engine is later selected.
+2. COX-2.1 is complete and committed when the fixture/evidence change lands. Next is COX-2.2: run the same fixtures through current TypeScript, Rapier 2D deterministic WASM, Box2D 3.1 WASM and Rapier 3D deterministic WASM adapters.
 3. Benchmark the current solver, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM against the same fixture corpus. Measure cold start, bundle size, memory, p50/p95/p99 step latency, snapshot/replay overhead, and browser/Bun/packaged-browser/MP4 parity.
 4. Verify current dependency versions, license terms, determinism promises and upgrade policy before selecting one canonical 2D engine. Do not choose by reputation or documentation alone; record measured rejection reasons.
 5. Keep the process-count ceiling (64 processes/run target) as a security/release blocker until implemented and adversarially tested. The packaged parity E2E does not prove it.
