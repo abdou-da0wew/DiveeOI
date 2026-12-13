@@ -56,7 +56,6 @@ export interface CoenxPackOptions {
   projectRoot: string
   outputPath: string
   renderer?: "canvas" | "svg"
-  meta?: Record<string, string>
   /** When false, refuse to replace an existing output file. */
   overwrite?: boolean
 }
@@ -233,8 +232,7 @@ main{width:min(100%,1280px)}h1{font-size:clamp(18px,3vw,28px);font-weight:600;ma
       renderer,
       media: mediaEntries.map((entry) => entry.name),
       fonts: fontFiles,
-      ...(options.meta ? { meta: options.meta } : {}),
-    } as CoenxManifest & { meta?: Record<string, string> }
+    }
 
     const zip = createZip([
       { name: "coenx.json", data: JSON.stringify(manifest, null, 2) },

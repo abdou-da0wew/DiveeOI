@@ -4,6 +4,23 @@ import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core"
 import { SessionTable } from "./sql"
 import type { SessionArtifact } from "./artifact"
 
+export const SessionArtifactReservationTable = sqliteTable(
+  "session_artifact_reservation",
+  {
+    id: text().primaryKey(),
+    session_id: text()
+      .notNull()
+      .references(() => SessionTable.id, { onDelete: "cascade" }),
+    reserved_bytes: integer().notNull(),
+    created_at: integer().notNull(),
+    expires_at: integer().notNull(),
+  },
+  (table) => [
+    check("session_artifact_reservation_bytes_check", sql`${table.reserved_bytes} > 0`),
+    index("session_artifact_reservation_session_expiry_idx").on(table.session_id, table.expires_at),
+  ],
+)
+
 export const SessionArtifactTable = sqliteTable(
   "session_artifact",
   {

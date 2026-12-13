@@ -1,9 +1,9 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "4b01be9d-7791-45d2-9ef6-8186e164c9d5",
+  "id": "a3f1079e-f0b4-44ad-93e9-f697976efd78",
   "prevIds": [
-    "b6bcba3b-0839-4ff5-8f9c-fc575f1d7e93"
+    "4b01be9d-7791-45d2-9ef6-8186e164c9d5"
   ],
   "ddl": [
     {
@@ -12,6 +12,10 @@
     },
     {
       "name": "data_migration",
+      "entityType": "tables"
+    },
+    {
+      "name": "session_artifact_reservation",
       "entityType": "tables"
     },
     {
@@ -233,6 +237,56 @@
       "name": "time_completed",
       "entityType": "columns",
       "table": "data_migration"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "session_artifact_reservation"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "session_id",
+      "entityType": "columns",
+      "table": "session_artifact_reservation"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "reserved_bytes",
+      "entityType": "columns",
+      "table": "session_artifact_reservation"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "table": "session_artifact_reservation"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "expires_at",
+      "entityType": "columns",
+      "table": "session_artifact_reservation"
     },
     {
       "type": "text",
@@ -2960,6 +3014,21 @@
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
+      "name": "fk_session_artifact_reservation_session_id_session_id_fk",
+      "entityType": "fks",
+      "table": "session_artifact_reservation"
+    },
+    {
+      "columns": [
+        "session_id"
+      ],
+      "tableTo": "session",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "nameExplicit": false,
       "name": "fk_session_artifact_session_id_session_id_fk",
       "entityType": "fks",
       "table": "session_artifact"
@@ -3397,6 +3466,15 @@
         "id"
       ],
       "nameExplicit": false,
+      "name": "session_artifact_reservation_pk",
+      "table": "session_artifact_reservation",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
       "name": "session_artifact_pk",
       "table": "session_artifact",
       "entityType": "pks"
@@ -3607,6 +3685,24 @@
       "name": "session_share_pk",
       "table": "session_share",
       "entityType": "pks"
+    },
+    {
+      "columns": [
+        {
+          "value": "session_id",
+          "isExpression": false
+        },
+        {
+          "value": "expires_at",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "session_artifact_reservation_session_expiry_idx",
+      "entityType": "indexes",
+      "table": "session_artifact_reservation"
     },
     {
       "columns": [
@@ -4193,6 +4289,12 @@
       "name": "agent_task_session_id_unique",
       "entityType": "uniques",
       "table": "agent_task"
+    },
+    {
+      "value": "\"reserved_bytes\" > 0",
+      "name": "session_artifact_reservation_bytes_check",
+      "entityType": "checks",
+      "table": "session_artifact_reservation"
     },
     {
       "value": "\"size_bytes\" >= 0",

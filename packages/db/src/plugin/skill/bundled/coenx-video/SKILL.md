@@ -168,7 +168,6 @@ The .js source currently uses JavaScript object-literal syntax as a declarative 
 
 Use the focused skill for the task rather than loading every guide at once: coenx-video-language, coenx-video-interactive, coenx-video-svg-motion, coenx-video-motion-design, coenx-video-typography, coenx-video-fonts, coenx-video-accessibility, coenx-video-learning, coenx-video-physics, coenx-video-storyboard and coenx-video-validation. The source-derived explainer, B-roll, object-separation, sound-design and visual-style skills are also bundled with DiveeOI.
 
-
 ## 16. AI capability discovery and source validation
 
 The canonical DiveeOI tool catalogue now exposes `coenx_video_capabilities` and `coenx_video_validate`. Load the `coenx-video-rendering` skill when the task depends on backend support or visual-feature compatibility.
@@ -180,3 +179,30 @@ Call `coenx_video_validate` with the complete CML or serialized JSON composition
 Current capability boundary: reusable paths, node-local clipping (nonzero/evenodd), reusable alpha masks, gradient spread/transform/paint resources, and the bounded effect chain (blur, drop-shadow, color-adjust) exist in the structured model and current renderers. CML exposes them through `<defs>` resources and node `clip`/`mask`/`filter` attributes; mesh3d stays JSON-only. Luminance masks and GPU 3D are not implemented. Current 3D uses CPU software projection. GPU 3D remains planned; never claim that a GPU path is active. The future browser Three.js/WebGL2 and native Rust/wgpu implementations must share a scene contract and preserve the deterministic CPU fallback.
 
 Preview, inspect, export and reference tools are registered separately from the capability/validation pair; check the live tool definitions before promising them.
+
+## 17. Isolated Coenx command execution
+
+Use `coenx_sandbox_exec` only when the Coenx workflow needs a POSIX command inside the isolated execution environment. This tool exists on the server-agent registry; it is not a replacement for the ordinary shell, read/edit/write tools, or FileApi, and it does not change their path-based behavior.
+
+The virtual filesystem contract is fixed:
+
+- `/workspace`: active local project tree, read-only.
+- `/inputs`: session attachments explicitly imported into the artifact catalog, read-only.
+- `/docs`: internal Coenx documentation mount, read-only.
+- `/artifacts`: writable 64 MiB temporary filesystem. Exported files are transferred through the private output channel and registered in the session artifact catalog.
+- `/tmp`: private 32 MiB temporary filesystem, discarded after the command.
+
+Use only these virtual paths. Never request, print, or infer host filesystem paths. The tool returns opaque artifact IDs, virtual paths, hashes, MIME types and byte sizes. Read generated files through the session artifact API, not the ordinary FileApi.
+
+The command is subject to a 30 second default wall timeout (120 seconds maximum), a 1 GiB virtual address-space limit, 120 CPU seconds, 256 open file descriptors and a 64 MiB maximum file size. Output import is limited to 64 MiB and 128 files per invocation; the artifact catalog independently enforces a 1 GiB per-session quota. Network access, host home, host devices and sibling sessions are not mounted. Linux Bubblewrap and prlimit are required. If either is unavailable or namespace setup fails, execution must fail closed; never fall back to host spawn or a plain cwd change.
+
+This tool is independent of the normal filesystem tools by design. Continue using normal workspace tools for ordinary file operations.\n\n
+## Generated server-agent API reference
+
+For the exact server-agent tool inventory, parameter schemas and descriptions, use docs/coenx-video-api-reference.generated.md. The authoritative machine-readable schema signatures are in docs/coenx-api-schema-manifest.json; editor completion, hover and signature metadata are in docs/coenx-api-lsp-manifest.json.
+
+These manifests describe the server-agent registry. The session-runner DB registry is a separate surface with different tools and sometimes different schemas. Do not call a tool just because it appears in the other surface's inventory.
+
+The files are generated from the active COENX_TOOLS registration list and Tool.define declarations. Do not edit generated files by hand. To regenerate or verify them, run bun script/coenx-api-manifest.ts or bun script/coenx-api-manifest.ts --check from packages/server.
+
+The schema-derived request templates live in docs/coenx-api-usage-examples.generated.md. They are deliberately non-executable scaffolds, include only required fields, and carry the schema SHA-256 they were generated from. Replace every placeholder and validate before invoking a tool.

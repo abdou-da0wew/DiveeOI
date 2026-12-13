@@ -98,7 +98,7 @@ export type Event =
 export type QuestionReplied = {
   sessionID: string
   requestID: string
-  answers: Array<QuestionAnswer>
+  answers: Arrays7
 }
 
 export type QuestionRejected = {
@@ -106,7 +106,7 @@ export type QuestionRejected = {
   requestID: string
 }
 
-export type OAuth = {
+export type OAuthEncoded = {
   type: "oauth"
   refresh: string
   access: string
@@ -115,7 +115,7 @@ export type OAuth = {
   enterpriseUrl?: string
 }
 
-export type ApiAuth = {
+export type ApiAuthEncoded = {
   type: "api"
   key: string
   metadata?: {
@@ -123,30 +123,48 @@ export type ApiAuth = {
   }
 }
 
-export type WellKnownAuth = {
+export type WellKnownAuthEncoded = {
   type: "wellknown"
   key: string
   token: string
 }
 
-export type Auth = OAuth | ApiAuth | WellKnownAuth
+export type Auth = OAuthEncoded | ApiAuthEncoded | WellKnownAuthEncoded
 
-export type EffectHttpApiErrorBadRequest = {
+export type EffectHttpApiErrorBadRequestEncoded = {
   _tag: "BadRequest"
 }
 
-export type InvalidRequestError = {
+export type InvalidRequestErrorEncoded = {
   _tag: "InvalidRequestError"
   message: string
   kind?: string
   field?: string
 }
 
-export type MoveSessionError = {
+export type MoveSessionErrorEncoded = {
   name: "MoveSessionError"
   data: {
     message: string
   }
+}
+
+export type Objects = {
+  id: string
+}
+
+export type Objects1 = {
+  plugin: string
+  stage?: "install" | "compatibility" | "entry" | "register"
+  message: string
+}
+
+export type Objects2 = {
+  [key: string]: unknown
+}
+
+export type Objects3 = {
+  [key: string]: unknown
 }
 
 export type SnapshotFileDiff = {
@@ -220,7 +238,22 @@ export type Session = {
   }
 }
 
-export type OutputFormatText = {
+export type Objects4 = {
+  sessionID: string
+  info: Session
+}
+
+export type Objects5 = {
+  sessionID: string
+  info: Session
+}
+
+export type Objects6 = {
+  sessionID: string
+  info: Session
+}
+
+export type OutputFormatTextEncoded = {
   type: "text"
 }
 
@@ -228,13 +261,13 @@ export type JsonSchema = {
   [key: string]: unknown
 }
 
-export type OutputFormatJsonSchema = {
+export type OutputFormatJsonSchemaEncoded = {
   type: "json_schema"
   schema: JsonSchema
   retryCount?: number
 }
 
-export type OutputFormat = OutputFormatText | OutputFormatJsonSchema
+export type OutputFormat = OutputFormatTextEncoded | OutputFormatJsonSchemaEncoded
 
 export type UserMessage = {
   id: string
@@ -330,6 +363,16 @@ export type ApiError = {
   }
 }
 
+export type Union =
+  | ProviderAuthError
+  | UnknownError
+  | MessageOutputLengthError
+  | MessageAbortedError
+  | StructuredOutputError
+  | ContextOverflowError
+  | ContentFilterError
+  | ApiError
+
 export type AssistantMessage = {
   id: string
   sessionID: string
@@ -338,15 +381,7 @@ export type AssistantMessage = {
     created: number
     completed?: number
   }
-  error?:
-    | ProviderAuthError
-    | UnknownError
-    | MessageOutputLengthError
-    | MessageAbortedError
-    | StructuredOutputError
-    | ContextOverflowError
-    | ContentFilterError
-    | ApiError
+  error?: Union
   parentID: string
   modelID: string
   providerID: string
@@ -374,6 +409,16 @@ export type AssistantMessage = {
 }
 
 export type Message = UserMessage | AssistantMessage
+
+export type Objects7 = {
+  sessionID: string
+  info: Message
+}
+
+export type Objects8 = {
+  sessionID: string
+  messageID: string
+}
 
 export type TextPart = {
   id: string
@@ -638,21 +683,554 @@ export type Part =
   | RetryPart
   | CompactionPart
 
-export type Prompt = {
+export type Objects9 = {
+  sessionID: string
+  part: Part
+  time: number
+}
+
+export type Objects10 = {
+  sessionID: string
+  messageID: string
+  partID: string
+}
+
+export type Objects11 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  agent: string
+}
+
+export type Objects13 = {
+  id: string
+  providerID: string
+  variant?: string
+}
+
+export type Objects12 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  model: Objects13
+}
+
+export type Objects14 = {
+  timestamp: number
+  sessionID: string
+  location: LocationRefEncoded
+  subdirectory?: string
+}
+
+export type Union1 = Array<PromptFileAttachmentEncoded>
+
+export type Union2 = Array<PromptAgentAttachmentEncoded>
+
+export type PromptEncoded = {
   text: string
-  files?: Array<PromptFileAttachment>
-  agents?: Array<PromptAgentAttachment>
+  files?: Union1
+  agents?: Union2
+}
+
+export type Objects15 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  prompt: PromptEncoded
+  delivery: "steer" | "queue"
+}
+
+export type Objects16 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  prompt: PromptEncoded
+  delivery: "steer" | "queue"
+}
+
+export type Objects17 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  prompt: PromptEncoded
+  timeCreated: number
+}
+
+export type Objects18 = {
+  timestamp: number
+  sessionID: string
+}
+
+export type Objects19 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  text: string
+}
+
+export type Objects20 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  text: string
+}
+
+export type Objects21 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  callID: string
+  command: string
+}
+
+export type Objects22 = {
+  timestamp: number
+  sessionID: string
+  callID: string
+  output: string
+}
+
+export type Objects23 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  agent: string
+  model: Objects13
+  snapshot?: string
+}
+
+export type Objects24 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  finish: string
+  cost: number
+  tokens: {
+    input: number
+    output: number
+    reasoning: number
+    cache: {
+      read: number
+      write: number
+    }
+  }
+  snapshot?: string
+}
+
+export type Objects25 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  error: SessionErrorUnknown
+}
+
+export type Objects26 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  textID: string
+}
+
+export type Objects27 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  textID: string
+  delta: string
+}
+
+export type Objects28 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  textID: string
+  text: string
+}
+
+export type Objects30 = {
+  [key: string]: {
+    [key: string]: unknown
+  }
+}
+
+export type Objects29 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  reasoningID: string
+  providerMetadata?: Objects30
+}
+
+export type Objects31 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  reasoningID: string
+  delta: string
+}
+
+export type Objects32 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  reasoningID: string
+  text: string
+  providerMetadata?: Objects30
+}
+
+export type Objects33 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  callID: string
+  name: string
+}
+
+export type Objects34 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  callID: string
+  delta: string
+}
+
+export type Objects35 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  callID: string
+  text: string
+}
+
+export type Objects36 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  callID: string
+  tool: string
+  input: {
+    [key: string]: unknown
+  }
+  provider: {
+    executed: boolean
+    metadata?: Objects30
+  }
+}
+
+export type Union3 = ToolTextContent | ToolFileContent
+
+export type Objects37 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  callID: string
+  structured: {
+    [key: string]: unknown
+  }
+  content: Array<Union3>
+}
+
+export type Union4 = Array<string>
+
+export type Objects38 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  callID: string
+  structured: {
+    [key: string]: unknown
+  }
+  content: Array<Union3>
+  outputPaths?: Union4
+  result?: unknown
+  provider: {
+    executed: boolean
+    metadata?: Objects30
+  }
+}
+
+export type Objects39 = {
+  timestamp: number
+  sessionID: string
+  assistantMessageID: string
+  callID: string
+  error: SessionErrorUnknown
+  result?: unknown
+  provider: {
+    executed: boolean
+    metadata?: Objects30
+  }
+}
+
+export type Objects40 = {
+  timestamp: number
+  sessionID: string
+  attempt: number
+  error: SessionNextRetryError
+}
+
+export type Objects41 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  reason: "auto" | "manual"
+}
+
+export type Objects42 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  text: string
+}
+
+export type Objects43 = {
+  timestamp: number
+  sessionID: string
+  messageID: string
+  reason: "auto" | "manual"
+  text: string
+  recent: string
+}
+
+export type Objects44 = {
+  sessionID: string
+  messageID: string
+  partID: string
+  field: string
+  delta: string
+}
+
+export type Objects45 = {
+  [key: string]: unknown
+}
+
+export type SnapshotFileDiff1 = {
+  file?: string
+  patch?: string
+  additions: number
+  deletions: number
+  status?: "added" | "deleted" | "modified"
+}
+
+export type Objects46 = {
+  sessionID: string
+  diff: Array<SnapshotFileDiff1>
+}
+
+export type Objects47 = {
+  sessionID?: string
+  error?: Union
+}
+
+export type Objects48 = {
+  [key: string]: unknown
+}
+
+export type Objects49 = {
+  text: string
+}
+
+export type Objects50 = {
+  command:
+    | "session.list"
+    | "session.new"
+    | "session.share"
+    | "session.interrupt"
+    | "session.compact"
+    | "session.page.up"
+    | "session.page.down"
+    | "session.line.up"
+    | "session.line.down"
+    | "session.half.page.up"
+    | "session.half.page.down"
+    | "session.first"
+    | "session.last"
+    | "prompt.clear"
+    | "prompt.submit"
+    | "agent.cycle"
+    | string
+}
+
+export type Objects51 = {
+  title?: string
+  message: string
+  variant: "info" | "success" | "warning" | "error"
+  duration?: number
+}
+
+export type Objects52 = {
+  /**
+   * Session ID to navigate to
+   */
+  sessionID: string
+}
+
+export type Objects53 = {
+  server: string
+}
+
+export type Objects54 = {
+  mcpName: string
+  url: string
+}
+
+export type Arrays = Array<string>
+
+export type Union5 = Array<string>
+
+export type Union6 = {
+  [key: string]: unknown
+}
+
+export type Union7 = PermissionV2Source
+
+export type Objects55 = {
+  id: string
+  sessionID: string
+  action: string
+  resources: Arrays
+  save?: Union5
+  metadata?: Union6
+  source?: PermissionV2Source
+}
+
+export type Objects56 = {
+  sessionID: string
+  requestID: string
+  reply: PermissionV2Reply
+}
+
+export type Objects58 = {
+  [key: string]: unknown
+}
+
+export type Union8 = {
+  messageID: string
+  callID: string
+}
+
+export type Objects57 = {
+  id: string
+  sessionID: string
+  permission: string
+  patterns: Arrays
+  metadata: Objects58
+  always: Arrays
+  tool?: Union8
+}
+
+export type Objects59 = {
+  sessionID: string
+  requestID: string
+  reply: "once" | "always" | "reject"
+}
+
+export type Objects60 = {
+  name: string
+  sessionID: string
+  arguments: string
+  messageID: string
+}
+
+export type Objects62 = {
+  url?: string
+  override?: string
+  color?: string
+}
+
+export type Objects63 = {
+  /**
+   * Startup script to run when creating a new workspace (worktree)
+   */
+  start?: string
+}
+
+export type Objects64 = {
+  created: number
+  updated: number
+  initialized?: number
+}
+
+export type Objects61 = {
+  id: string
+  worktree: string
+  vcs?: "git"
+  name?: string
+  icon?: Objects62
+  commands?: Objects63
+  time: Objects64
+  sandboxes: Arrays
+}
+
+export type Objects65 = {
+  file: string
+  event: "add" | "change" | "unlink"
+}
+
+export type Objects66 = {
+  branch?: string
+}
+
+export type Objects67 = {
+  [key: string]: unknown
+}
+
+export type Objects68 = {
+  projectID: string
+}
+
+export type Objects69 = {
+  file: string
 }
 
 export type Pty = {
   id: string
   title: string
   command: string
-  args: Array<string>
+  args: Arrays
   cwd: string
   status: "running" | "exited"
   pid: number
   exitCode?: number
+}
+
+export type Objects70 = {
+  info: Pty
+}
+
+export type Objects71 = {
+  info: Pty
+}
+
+export type Objects72 = {
+  id: string
+  exitCode: number
+}
+
+export type Objects73 = {
+  id: string
+}
+
+export type Arrays5 = Array<QuestionV2Info>
+
+export type Union9 = QuestionV2Tool
+
+export type Objects74 = {
+  id: string
+  sessionID: string
+  questions: Arrays5
+  tool?: QuestionV2Tool
+}
+
+export type Objects75 = {
+  sessionID: string
+  requestID: string
+  answers: Array<QuestionV2Answer>
+}
+
+export type Objects76 = {
+  sessionID: string
+  requestID: string
 }
 
 export type Todo = {
@@ -668,6 +1246,37 @@ export type Todo = {
    * Priority level of the task: high, medium, low
    */
   priority: string
+}
+
+export type Objects77 = {
+  sessionID: string
+  todos: Array<Todo>
+}
+
+export type Objects78 = {
+  sessionID: string
+  reminders: Array<{
+    id: string
+    text: string
+    createdBy: string
+    priority: string
+    tags: Array<string>
+    done: boolean
+    createdAt: number | "Infinity" | "-Infinity" | "NaN"
+  }>
+}
+
+export type Objects79 = {
+  sessionID: string
+  anchorID: string
+  epoch: number | "Infinity" | "-Infinity" | "NaN"
+  degraded: boolean
+}
+
+export type Objects80 = {
+  taskID: string
+  status: string
+  sessionID: string
 }
 
 export type QuestionOption = {
@@ -698,12 +1307,44 @@ export type QuestionInfo = {
   custom?: boolean
 }
 
+export type Arrays6 = Array<QuestionInfo>
+
 export type QuestionTool = {
   messageID: string
   callID: string
 }
 
+export type Union10 = QuestionTool
+
+export type Objects81 = {
+  id: string
+  sessionID: string
+  questions: Arrays6
+  tool?: QuestionTool
+}
+
 export type QuestionAnswer = Array<string>
+
+export type Arrays7 = Array<QuestionAnswer>
+
+export type Objects82 = {
+  sessionID: string
+  requestID: string
+  answers: Arrays7
+}
+
+export type Objects83 = {
+  sessionID: string
+  requestID: string
+}
+
+export type Objects84 = {
+  [key: string]: unknown
+}
+
+export type Objects85 = {
+  [key: string]: unknown
+}
 
 export type SessionStatus =
   | {
@@ -727,6 +1368,41 @@ export type SessionStatus =
       type: "busy"
     }
 
+export type Objects86 = {
+  sessionID: string
+  status: SessionStatus
+}
+
+export type Objects87 = {
+  sessionID: string
+}
+
+export type Objects88 = {
+  sessionID: string
+}
+
+export type Objects89 = {
+  name: string
+}
+
+export type Objects90 = {
+  message: string
+}
+
+export type Objects91 = {
+  workspaceID: string
+  status: "connected" | "connecting" | "disconnected" | "error"
+}
+
+export type Objects92 = {
+  name: string
+  branch?: string
+}
+
+export type Objects93 = {
+  message: string
+}
+
 export type GlobalEvent = {
   directory: string
   project?: string
@@ -735,926 +1411,442 @@ export type GlobalEvent = {
     | {
         id: string
         type: "plugin.added"
-        properties: {
-          id: string
-        }
+        properties: Objects
       }
     | {
         id: string
         type: "plugin.failed"
-        properties: {
-          plugin: string
-          stage?: "install" | "compatibility" | "entry" | "register"
-          message: string
-        }
+        properties: Objects1
       }
     | {
         id: string
         type: "integration.updated"
-        properties: {
-          [key: string]: unknown
-        }
+        properties: Objects2
       }
     | {
         id: string
         type: "catalog.updated"
-        properties: {
-          [key: string]: unknown
-        }
+        properties: Objects3
       }
     | {
         id: string
         type: "session.created"
-        properties: {
-          sessionID: string
-          info: Session
-        }
+        properties: Objects4
       }
     | {
         id: string
         type: "session.updated"
-        properties: {
-          sessionID: string
-          info: Session
-        }
+        properties: Objects5
       }
     | {
         id: string
         type: "session.deleted"
-        properties: {
-          sessionID: string
-          info: Session
-        }
+        properties: Objects6
       }
     | {
         id: string
         type: "message.updated"
-        properties: {
-          sessionID: string
-          info: Message
-        }
+        properties: Objects7
       }
     | {
         id: string
         type: "message.removed"
-        properties: {
-          sessionID: string
-          messageID: string
-        }
+        properties: Objects8
       }
     | {
         id: string
         type: "message.part.updated"
-        properties: {
-          sessionID: string
-          part: Part
-          time: number
-        }
+        properties: Objects9
       }
     | {
         id: string
         type: "message.part.removed"
-        properties: {
-          sessionID: string
-          messageID: string
-          partID: string
-        }
+        properties: Objects10
       }
     | {
         id: string
         type: "session.next.agent.switched"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          agent: string
-        }
+        properties: Objects11
       }
     | {
         id: string
         type: "session.next.model.switched"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          model: {
-            id: string
-            providerID: string
-            variant?: string
-          }
-        }
+        properties: Objects12
       }
     | {
         id: string
         type: "session.next.moved"
-        properties: {
-          timestamp: number
-          sessionID: string
-          location: LocationRef
-          subdirectory?: string
-        }
+        properties: Objects14
       }
     | {
         id: string
         type: "session.next.prompted"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          prompt: Prompt
-          delivery: "steer" | "queue"
-        }
+        properties: Objects15
       }
     | {
         id: string
         type: "session.next.prompt.admitted"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          prompt: Prompt
-          delivery: "steer" | "queue"
-        }
+        properties: Objects16
       }
     | {
         id: string
         type: "session.next.prompt.promoted"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          prompt: Prompt
-          timeCreated: number
-        }
+        properties: Objects17
       }
     | {
         id: string
         type: "session.next.interrupt.requested"
-        properties: {
-          timestamp: number
-          sessionID: string
-        }
+        properties: Objects18
       }
     | {
         id: string
         type: "session.next.context.updated"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          text: string
-        }
+        properties: Objects19
       }
     | {
         id: string
         type: "session.next.synthetic"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          text: string
-        }
+        properties: Objects20
       }
     | {
         id: string
         type: "session.next.shell.started"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          callID: string
-          command: string
-        }
+        properties: Objects21
       }
     | {
         id: string
         type: "session.next.shell.ended"
-        properties: {
-          timestamp: number
-          sessionID: string
-          callID: string
-          output: string
-        }
+        properties: Objects22
       }
     | {
         id: string
         type: "session.next.step.started"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          agent: string
-          model: {
-            id: string
-            providerID: string
-            variant?: string
-          }
-          snapshot?: string
-        }
+        properties: Objects23
       }
     | {
         id: string
         type: "session.next.step.ended"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          finish: string
-          cost: number
-          tokens: {
-            input: number
-            output: number
-            reasoning: number
-            cache: {
-              read: number
-              write: number
-            }
-          }
-          snapshot?: string
-        }
+        properties: Objects24
       }
     | {
         id: string
         type: "session.next.step.failed"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          error: SessionErrorUnknown
-        }
+        properties: Objects25
       }
     | {
         id: string
         type: "session.next.text.started"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          textID: string
-        }
+        properties: Objects26
       }
     | {
         id: string
         type: "session.next.text.delta"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          textID: string
-          delta: string
-        }
+        properties: Objects27
       }
     | {
         id: string
         type: "session.next.text.ended"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          textID: string
-          text: string
-        }
+        properties: Objects28
       }
     | {
         id: string
         type: "session.next.reasoning.started"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          reasoningID: string
-          providerMetadata?: {
-            [key: string]: {
-              [key: string]: unknown
-            }
-          }
-        }
+        properties: Objects29
       }
     | {
         id: string
         type: "session.next.reasoning.delta"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          reasoningID: string
-          delta: string
-        }
+        properties: Objects31
       }
     | {
         id: string
         type: "session.next.reasoning.ended"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          reasoningID: string
-          text: string
-          providerMetadata?: {
-            [key: string]: {
-              [key: string]: unknown
-            }
-          }
-        }
+        properties: Objects32
       }
     | {
         id: string
         type: "session.next.tool.input.started"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          callID: string
-          name: string
-        }
+        properties: Objects33
       }
     | {
         id: string
         type: "session.next.tool.input.delta"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          callID: string
-          delta: string
-        }
+        properties: Objects34
       }
     | {
         id: string
         type: "session.next.tool.input.ended"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          callID: string
-          text: string
-        }
+        properties: Objects35
       }
     | {
         id: string
         type: "session.next.tool.called"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          callID: string
-          tool: string
-          input: {
-            [key: string]: unknown
-          }
-          provider: {
-            executed: boolean
-            metadata?: {
-              [key: string]: {
-                [key: string]: unknown
-              }
-            }
-          }
-        }
+        properties: Objects36
       }
     | {
         id: string
         type: "session.next.tool.progress"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          callID: string
-          structured: {
-            [key: string]: unknown
-          }
-          content: Array<ToolTextContent | ToolFileContent>
-        }
+        properties: Objects37
       }
     | {
         id: string
         type: "session.next.tool.success"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          callID: string
-          structured: {
-            [key: string]: unknown
-          }
-          content: Array<ToolTextContent | ToolFileContent>
-          outputPaths?: Array<string>
-          result?: unknown
-          provider: {
-            executed: boolean
-            metadata?: {
-              [key: string]: {
-                [key: string]: unknown
-              }
-            }
-          }
-        }
+        properties: Objects38
       }
     | {
         id: string
         type: "session.next.tool.failed"
-        properties: {
-          timestamp: number
-          sessionID: string
-          assistantMessageID: string
-          callID: string
-          error: SessionErrorUnknown
-          result?: unknown
-          provider: {
-            executed: boolean
-            metadata?: {
-              [key: string]: {
-                [key: string]: unknown
-              }
-            }
-          }
-        }
+        properties: Objects39
       }
     | {
         id: string
         type: "session.next.retried"
-        properties: {
-          timestamp: number
-          sessionID: string
-          attempt: number
-          error: SessionNextRetryError
-        }
+        properties: Objects40
       }
     | {
         id: string
         type: "session.next.compaction.started"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          reason: "auto" | "manual"
-        }
+        properties: Objects41
       }
     | {
         id: string
         type: "session.next.compaction.delta"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          text: string
-        }
+        properties: Objects42
       }
     | {
         id: string
         type: "session.next.compaction.ended"
-        properties: {
-          timestamp: number
-          sessionID: string
-          messageID: string
-          reason: "auto" | "manual"
-          text: string
-          recent: string
-        }
+        properties: Objects43
       }
     | {
         id: string
         type: "message.part.delta"
-        properties: {
-          sessionID: string
-          messageID: string
-          partID: string
-          field: string
-          delta: string
-        }
+        properties: Objects44
       }
     | {
         id: string
         type: "models-dev.refreshed"
-        properties: {
-          [key: string]: unknown
-        }
+        properties: Objects45
       }
     | {
         id: string
         type: "session.diff"
-        properties: {
-          sessionID: string
-          diff: Array<SnapshotFileDiff>
-        }
+        properties: Objects46
       }
     | {
         id: string
         type: "session.error"
-        properties: {
-          sessionID?: string
-          error?:
-            | ProviderAuthError
-            | UnknownError
-            | MessageOutputLengthError
-            | MessageAbortedError
-            | StructuredOutputError
-            | ContextOverflowError
-            | ContentFilterError
-            | ApiError
-        }
+        properties: Objects47
       }
     | {
         id: string
         type: "lsp.updated"
-        properties: {
-          [key: string]: unknown
-        }
+        properties: Objects48
       }
     | {
         id: string
         type: "tui.prompt.append"
-        properties: {
-          text: string
-        }
+        properties: Objects49
       }
     | {
         id: string
         type: "tui.command.execute"
-        properties: {
-          command:
-            | "session.list"
-            | "session.new"
-            | "session.share"
-            | "session.interrupt"
-            | "session.compact"
-            | "session.page.up"
-            | "session.page.down"
-            | "session.line.up"
-            | "session.line.down"
-            | "session.half.page.up"
-            | "session.half.page.down"
-            | "session.first"
-            | "session.last"
-            | "prompt.clear"
-            | "prompt.submit"
-            | "agent.cycle"
-            | string
-        }
+        properties: Objects50
       }
     | {
         id: string
         type: "tui.toast.show"
-        properties: {
-          title?: string
-          message: string
-          variant: "info" | "success" | "warning" | "error"
-          duration?: number
-        }
+        properties: Objects51
       }
     | {
         id: string
         type: "tui.session.select"
-        properties: {
-          /**
-           * Session ID to navigate to
-           */
-          sessionID: string
-        }
+        properties: Objects52
       }
     | {
         id: string
         type: "mcp.tools.changed"
-        properties: {
-          server: string
-        }
+        properties: Objects53
       }
     | {
         id: string
         type: "mcp.browser.open.failed"
-        properties: {
-          mcpName: string
-          url: string
-        }
+        properties: Objects54
       }
     | {
         id: string
         type: "permission.v2.asked"
-        properties: {
-          id: string
-          sessionID: string
-          action: string
-          resources: Array<string>
-          save?: Array<string>
-          metadata?: {
-            [key: string]: unknown
-          }
-          source?: PermissionV2Source
-        }
+        properties: Objects55
       }
     | {
         id: string
         type: "permission.v2.replied"
-        properties: {
-          sessionID: string
-          requestID: string
-          reply: PermissionV2Reply
-        }
+        properties: Objects56
       }
     | {
         id: string
         type: "permission.asked"
-        properties: {
-          id: string
-          sessionID: string
-          permission: string
-          patterns: Array<string>
-          metadata: {
-            [key: string]: unknown
-          }
-          always: Array<string>
-          tool?: {
-            messageID: string
-            callID: string
-          }
-        }
+        properties: Objects57
       }
     | {
         id: string
         type: "permission.replied"
-        properties: {
-          sessionID: string
-          requestID: string
-          reply: "once" | "always" | "reject"
-        }
+        properties: Objects59
       }
     | {
         id: string
         type: "command.executed"
-        properties: {
-          name: string
-          sessionID: string
-          arguments: string
-          messageID: string
-        }
+        properties: Objects60
       }
     | {
         id: string
         type: "project.updated"
-        properties: {
-          id: string
-          worktree: string
-          vcs?: "git"
-          name?: string
-          icon?: {
-            url?: string
-            override?: string
-            color?: string
-          }
-          commands?: {
-            /**
-             * Startup script to run when creating a new workspace (worktree)
-             */
-            start?: string
-          }
-          time: {
-            created: number
-            updated: number
-            initialized?: number
-          }
-          sandboxes: Array<string>
-        }
+        properties: Objects61
       }
     | {
         id: string
         type: "file.watcher.updated"
-        properties: {
-          file: string
-          event: "add" | "change" | "unlink"
-        }
+        properties: Objects65
       }
     | {
         id: string
         type: "vcs.branch.updated"
-        properties: {
-          branch?: string
-        }
+        properties: Objects66
       }
     | {
         id: string
         type: "reference.updated"
-        properties: {
-          [key: string]: unknown
-        }
+        properties: Objects67
       }
     | {
         id: string
         type: "project.directories.updated"
-        properties: {
-          projectID: string
-        }
+        properties: Objects68
       }
     | {
         id: string
         type: "file.edited"
-        properties: {
-          file: string
-        }
+        properties: Objects69
       }
     | {
         id: string
         type: "pty.created"
-        properties: {
-          info: Pty
-        }
+        properties: Objects70
       }
     | {
         id: string
         type: "pty.updated"
-        properties: {
-          info: Pty
-        }
+        properties: Objects71
       }
     | {
         id: string
         type: "pty.exited"
-        properties: {
-          id: string
-          exitCode: number
-        }
+        properties: Objects72
       }
     | {
         id: string
         type: "pty.deleted"
-        properties: {
-          id: string
-        }
+        properties: Objects73
       }
     | {
         id: string
         type: "question.v2.asked"
-        properties: {
-          id: string
-          sessionID: string
-          /**
-           * Questions to ask
-           */
-          questions: Array<QuestionV2Info>
-          tool?: QuestionV2Tool
-        }
+        properties: Objects74
       }
     | {
         id: string
         type: "question.v2.replied"
-        properties: {
-          sessionID: string
-          requestID: string
-          answers: Array<QuestionV2Answer>
-        }
+        properties: Objects75
       }
     | {
         id: string
         type: "question.v2.rejected"
-        properties: {
-          sessionID: string
-          requestID: string
-        }
+        properties: Objects76
       }
     | {
         id: string
         type: "todo.updated"
-        properties: {
-          sessionID: string
-          todos: Array<Todo>
-        }
+        properties: Objects77
       }
     | {
         id: string
         type: "reminder.updated"
-        properties: {
-          sessionID: string
-          reminders: Array<{
-            id: string
-            text: string
-            createdBy: string
-            priority: string
-            tags: Array<string>
-            done: boolean
-            createdAt: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-          }>
-        }
+        properties: Objects78
       }
     | {
         id: string
         type: "anchor.created"
-        properties: {
-          sessionID: string
-          anchorID: string
-          epoch: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-          degraded: boolean
-        }
+        properties: Objects79
       }
     | {
         id: string
         type: "task.updated"
-        properties: {
-          taskID: string
-          status: string
-          sessionID: string
-        }
+        properties: Objects80
       }
     | {
         id: string
         type: "question.asked"
-        properties: {
-          id: string
-          sessionID: string
-          /**
-           * Questions to ask
-           */
-          questions: Array<QuestionInfo>
-          tool?: QuestionTool
-        }
+        properties: Objects81
       }
     | {
         id: string
         type: "question.replied"
-        properties: {
-          sessionID: string
-          requestID: string
-          answers: Array<QuestionAnswer>
-        }
+        properties: Objects82
       }
     | {
         id: string
         type: "question.rejected"
-        properties: {
-          sessionID: string
-          requestID: string
-        }
+        properties: Objects83
       }
     | {
         id: string
         type: "server.connected"
-        properties: {
-          [key: string]: unknown
-        }
+        properties: Objects84
       }
     | {
         id: string
         type: "global.disposed"
-        properties: {
-          [key: string]: unknown
-        }
+        properties: Objects85
       }
     | {
         id: string
         type: "session.status"
-        properties: {
-          sessionID: string
-          status: SessionStatus
-        }
+        properties: Objects86
       }
     | {
         id: string
         type: "session.idle"
-        properties: {
-          sessionID: string
-        }
+        properties: Objects87
       }
     | {
         id: string
         type: "session.compacted"
-        properties: {
-          sessionID: string
-        }
+        properties: Objects88
       }
     | {
         id: string
         type: "workspace.ready"
-        properties: {
-          name: string
-        }
+        properties: Objects89
       }
     | {
         id: string
         type: "workspace.failed"
-        properties: {
-          message: string
-        }
+        properties: Objects90
       }
     | {
         id: string
         type: "workspace.status"
-        properties: {
-          workspaceID: string
-          status: "connected" | "connecting" | "disconnected" | "error"
-        }
+        properties: Objects91
       }
     | {
         id: string
         type: "worktree.ready"
-        properties: {
-          name: string
-          branch?: string
-        }
+        properties: Objects92
       }
     | {
         id: string
         type: "worktree.failed"
-        properties: {
-          message: string
-        }
+        properties: Objects93
       }
     | EventServerInstanceDisposed
     | SyncEventSessionCreated
@@ -1709,6 +1901,68 @@ export type ServerConfig = {
   cors?: Array<string>
 }
 
+export type Union11 = ServerConfig
+
+export type Union12 = {
+  enabled?: boolean
+  host?: string
+  port?: number
+  username?: string
+  hostKeyFile?: string
+  listenTimeoutMs?: number
+}
+
+export type Union13 = {
+  [key: string]: {
+    template: string
+    description?: string
+    agent?: string
+    model?: string
+    variant?: string
+    subtask?: boolean
+  }
+}
+
+export type Union14 = {
+  paths?: Array<string>
+  urls?: Array<string>
+}
+
+export type Objects94 = {
+  [key: string]: string | ConfigV2ReferenceGitEncoded | ConfigV2ReferenceLocalEncoded
+}
+
+export type Union15 = Objects94
+
+export type Union16 = Objects94
+
+export type Union17 = {
+  ignore?: Array<string>
+}
+
+export type Union18 = Array<
+  | string
+  | [
+      string,
+      {
+        [key: string]: unknown
+      },
+    ]
+>
+
+export type Union19 = Array<string>
+
+export type Union20 = Array<string>
+
+export type Union21 = {
+  background?: {
+    compaction?: string
+    memory?: string
+    title?: string
+    summary?: string
+  }
+}
+
 export type PermissionActionConfig = "ask" | "allow" | "deny"
 
 export type PermissionObjectConfig = {
@@ -1717,7 +1971,7 @@ export type PermissionObjectConfig = {
 
 export type PermissionRuleConfig = PermissionActionConfig | PermissionObjectConfig
 
-export type PermissionConfig =
+export type PermissionConfigEncoded =
   | PermissionActionConfig
   | {
       read?: PermissionRuleConfig
@@ -1738,7 +1992,7 @@ export type PermissionConfig =
       [key: string]: PermissionRuleConfig | PermissionActionConfig | undefined
     }
 
-export type AgentConfig = {
+export type AgentConfigEncoded = {
   model?: string
   variant?: string
   temperature?: number
@@ -1760,32 +2014,24 @@ export type AgentConfig = {
   color?: string | "primary" | "secondary" | "accent" | "success" | "warning" | "error" | "info"
   steps?: number
   maxSteps?: number
-  permission?: PermissionConfig
-  [key: string]:
-    | unknown
-    | string
-    | number
-    | {
-        [key: string]: boolean
-      }
-    | boolean
-    | "subagent"
-    | "primary"
-    | "all"
-    | {
-        [key: string]: unknown
-      }
-    | string
-    | "primary"
-    | "secondary"
-    | "accent"
-    | "success"
-    | "warning"
-    | "error"
-    | "info"
-    | number
-    | PermissionConfig
-    | undefined
+  permission?: PermissionConfigEncoded
+}
+
+export type Union22 = {
+  build?: AgentConfigEncoded
+  plan?: AgentConfigEncoded
+  [key: string]: AgentConfigEncoded | undefined
+}
+
+export type Union23 = {
+  plan?: AgentConfigEncoded
+  build?: AgentConfigEncoded
+  general?: AgentConfigEncoded
+  explore?: AgentConfigEncoded
+  title?: AgentConfigEncoded
+  summary?: AgentConfigEncoded
+  compaction?: AgentConfigEncoded
+  [key: string]: AgentConfigEncoded | undefined
 }
 
 export type ProviderConfig = {
@@ -1810,7 +2056,7 @@ export type ProviderConfig = {
      */
     headerTimeout?: number | false
     chunkTimeout?: number
-    [key: string]: unknown | string | boolean | number | false | number | false | number | undefined
+    [key: string]: unknown
   }
   models?: {
     [key: string]: {
@@ -1866,11 +2112,15 @@ export type ProviderConfig = {
       variants?: {
         [key: string]: {
           disabled?: boolean
-          [key: string]: unknown | boolean | undefined
+          [key: string]: unknown
         }
       }
     }
   }
+}
+
+export type Union24 = {
+  [key: string]: ProviderConfig
 }
 
 export type McpLocalConfig = {
@@ -1918,10 +2168,157 @@ export type McpRemoteConfig = {
   timeout?: number
 }
 
+export type Union26 = McpLocalConfig | McpRemoteConfig
+
+export type Union25 = {
+  [key: string]:
+    | Union26
+    | {
+        enabled: boolean
+      }
+}
+
+export type Union27 = {
+  format?: "json" | "toon"
+  burst?: {
+    /**
+     * Max bytes per second before rate limiting triggers
+     */
+    max_bytes_per_second?: number | "Infinity" | "-Infinity" | "NaN"
+    /**
+     * Max burst bytes before abort
+     */
+    max_burst_bytes?: number | "Infinity" | "-Infinity" | "NaN"
+    /**
+     * Sliding window duration in ms
+     */
+    window_ms?: number | "Infinity" | "-Infinity" | "NaN"
+    strategy?: "truncate" | "buffer" | "abort"
+    action?: "warn" | "truncate" | "abort"
+  }
+}
+
+export type Union28 = {
+  mode?: "off" | "ask" | "allow"
+  /**
+   * In-process credential cache TTL in seconds (default 900 = 15 min). After TTL, the cached password is cleared and the next elevation re-reads the keyring/param.
+   */
+  ttl_s?: number | "Infinity" | "-Infinity" | "NaN"
+  sudo_password_credential?: string
+}
+
+export type Union29 = {
+  format?: "json" | "toon"
+  burst?: {
+    /**
+     * Max bytes per second before rate limiting triggers
+     */
+    max_bytes_per_second?: number | "Infinity" | "-Infinity" | "NaN"
+    /**
+     * Max burst bytes before abort
+     */
+    max_burst_bytes?: number | "Infinity" | "-Infinity" | "NaN"
+    /**
+     * Sliding window duration in ms
+     */
+    window_ms?: number | "Infinity" | "-Infinity" | "NaN"
+    strategy?: "truncate" | "buffer" | "abort"
+    action?: "warn" | "truncate" | "abort"
+  }
+  tool_output?: {
+    max_lines?: number
+    max_bytes?: number
+  }
+  compaction?: {
+    auto?: boolean
+    prune?: boolean
+    tail_turns?: number
+  }
+  max_tool_output?: number
+  parallel_tool_calls?: boolean
+}
+
+export type Union30 = {
+  completion_gate?: "nudge" | "off" | "block"
+}
+
+export type Union31 = {
+  ctx7?: {
+    enabled?: boolean
+  }
+  context_mode?: {
+    enabled?: boolean
+  }
+}
+
+export type Union32 =
+  | boolean
+  | {
+      [key: string]: {
+        disabled?: boolean
+        command?: Array<string>
+        environment?: {
+          [key: string]: string
+        }
+        extensions?: Array<string>
+      }
+    }
+
+export type Union33 =
+  | boolean
+  | {
+      [key: string]:
+        | {
+            disabled: true
+          }
+        | {
+            command: Array<string>
+            extensions?: Array<string>
+            disabled?: boolean
+            env?: {
+              [key: string]: string
+            }
+            initialization?: {
+              [key: string]: unknown
+            }
+          }
+    }
+
+export type Union34 = {
+  memory?: boolean
+  mcp?: boolean
+  lsp?: boolean
+  profiler?: boolean
+}
+
+export type Union35 = {
+  keep_projects_warm?: boolean
+  composer?: {
+    preferred?: Array<string>
+    min_tier?: number
+    use_all_providers?: boolean
+    context_headroom_ratio?: number
+    allow_unmeasured_ranking?: boolean
+    artificial_analysis_api_key_env?: string
+  }
+}
+
+export type Union36 = {
+  legacy_config?: boolean
+}
+
+export type Union37 = Array<string>
+
 /**
  * @deprecated Always uses stretch layout.
  */
 export type LayoutConfig = "auto" | "stretch"
+
+export type Union38 = PermissionConfigEncoded
+
+export type Union39 = {
+  [key: string]: boolean
+}
 
 export type ImageAttachmentConfig = {
   auto_resize?: boolean
@@ -1934,73 +2331,102 @@ export type AttachmentConfig = {
   image?: ImageAttachmentConfig
 }
 
+export type Union40 = AttachmentConfig
+
+export type Union41 = {
+  url?: string
+}
+
+export type Union42 = {
+  max_lines?: number
+  max_bytes?: number
+}
+
+export type Union43 = {
+  auto?: boolean
+  prune?: boolean
+  tail_turns?: number
+  preserve_recent_tokens?: number
+  reserved?: number
+}
+
+export type Union44 = {
+  disable_paste_summary?: boolean
+  batch_tool?: boolean
+  openTelemetry?: boolean
+  primary_tools?: Array<string>
+  continue_loop_on_deny?: boolean
+  mcp_timeout?: number
+  policies?: Array<ConfigV2ExperimentalPolicyEncoded>
+}
+
 export type ConfigTargetedLearning = {
   enabled?: boolean
   dataDir?: string
   /**
    * Upload size cap in MB.
    */
-  maxBookSizeMB?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  maxBookSizeMB?: number | "Infinity" | "-Infinity" | "NaN"
   keepSourceFiles?: boolean
   download?: {
     endpoint?: string
-    maxConcurrent?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    retries?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    stallTimeoutSec?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxConcurrent?: number | "Infinity" | "-Infinity" | "NaN"
+    retries?: number | "Infinity" | "-Infinity" | "NaN"
+    stallTimeoutSec?: number | "Infinity" | "-Infinity" | "NaN"
     verifyOnBoot?: "size" | "sha256"
   }
   embedding?: {
     dtype?: "int8" | "q4f16" | "fp16" | "fp32"
     device?: "auto" | "cpu" | "wasm" | "cuda"
-    maxLength?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    batchSize?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxLength?: number | "Infinity" | "-Infinity" | "NaN"
+    batchSize?: number | "Infinity" | "-Infinity" | "NaN"
     intraOpThreads?: "auto" | string
-    interOpThreads?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    idleUnloadSec?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    interOpThreads?: number | "Infinity" | "-Infinity" | "NaN"
+    idleUnloadSec?: number | "Infinity" | "-Infinity" | "NaN"
     modelRevision?: string
   }
   chunking?: {
-    childTargetTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    childMaxTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    childOverlapTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    minChunkTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    parentMaxTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    childTargetTokens?: number | "Infinity" | "-Infinity" | "NaN"
+    childMaxTokens?: number | "Infinity" | "-Infinity" | "NaN"
+    childOverlapTokens?: number | "Infinity" | "-Infinity" | "NaN"
+    minChunkTokens?: number | "Infinity" | "-Infinity" | "NaN"
+    parentMaxTokens?: number | "Infinity" | "-Infinity" | "NaN"
     prependHeadingPath?: boolean
     stripHeadersFooters?: boolean
   }
   indexing?: {
-    workersPerBook?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    workersPerBook?: number | "Infinity" | "-Infinity" | "NaN"
     maxWorkers?: "auto" | string
-    maxConcurrentBooks?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxConcurrentBooks?: number | "Infinity" | "-Infinity" | "NaN"
     pauseWhileChatting?: boolean
     cpuPriority?: "low" | "normal" | "high"
     maxMemoryMB?: "auto" | string
-    checkpointEveryBatches?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    checkpointEveryBatches?: number | "Infinity" | "-Infinity" | "NaN"
   }
   ocr?: {
     enabled?: boolean
     languages?: string
-    dpi?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    dpi?: number | "Infinity" | "-Infinity" | "NaN"
   }
   retrieval?: {
-    bm25TopK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    denseTopK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    rrfK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    weightBm25?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    weightDense?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    bm25TopK?: number | "Infinity" | "-Infinity" | "NaN"
+    denseTopK?: number | "Infinity" | "-Infinity" | "NaN"
+    rrfK?: number | "Infinity" | "-Infinity" | "NaN"
+    weightBm25?: number | "Infinity" | "-Infinity" | "NaN"
+    weightDense?: number | "Infinity" | "-Infinity" | "NaN"
     autoWeightByLanguage?: boolean
-    finalTopK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    finalTopK?: number | "Infinity" | "-Infinity" | "NaN"
     parentExpansion?: boolean
-    parentContextMaxTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    parentContextMaxTokens?: number | "Infinity" | "-Infinity" | "NaN"
     queryRewrite?: "heuristic" | "llm" | "off"
-    rewriteTurns?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    rewriteTurns?: number | "Infinity" | "-Infinity" | "NaN"
     vectorBackend?: "bruteforce" | "sqlite-vec"
-    vectorCacheMB?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    vectorCacheMB?: number | "Infinity" | "-Infinity" | "NaN"
   }
   gate?: {
     enabled?: boolean
-    minDenseScore?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    minFusedScore?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    minDenseScore?: number | "Infinity" | "-Infinity" | "NaN"
+    minFusedScore?: number | "Infinity" | "-Infinity" | "NaN"
     allowSmallTalk?: boolean
     refusalMessages?: {
       [key: string]: string
@@ -2009,18 +2435,18 @@ export type ConfigTargetedLearning = {
   grounding?: {
     verify?: "off" | "flag" | "retry"
     requireCitations?: boolean
-    maxContextTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxContextTokens?: number | "Infinity" | "-Infinity" | "NaN"
     allowCalculator?: boolean
     answerLanguage?: "auto" | "ar" | "en"
   }
   memory?: {
     enabled?: boolean
-    studentBudgetTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    bookNotesTopK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    bookNotesBudgetTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    maxStudentMemories?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    maxBookNotesPerBook?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    dedupeSimilarity?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    studentBudgetTokens?: number | "Infinity" | "-Infinity" | "NaN"
+    bookNotesTopK?: number | "Infinity" | "-Infinity" | "NaN"
+    bookNotesBudgetTokens?: number | "Infinity" | "-Infinity" | "NaN"
+    maxStudentMemories?: number | "Infinity" | "-Infinity" | "NaN"
+    maxBookNotesPerBook?: number | "Infinity" | "-Infinity" | "NaN"
+    dedupeSimilarity?: number | "Infinity" | "-Infinity" | "NaN"
     autoWrite?: "auto" | "ask"
     requireNoteCitations?: boolean
   }
@@ -2040,253 +2466,57 @@ export type ConfigTargetedLearning = {
   }
 }
 
+export type Union45 = ConfigTargetedLearning
+
 export type Config = {
   $schema?: string
   shell?: string
   logLevel?: LogLevel
   server?: ServerConfig
-  ssh?: {
-    enabled?: boolean
-    host?: string
-    port?: number
-    username?: string
-    hostKeyFile?: string
-    listenTimeoutMs?: number
-  }
-  command?: {
-    [key: string]: {
-      template: string
-      description?: string
-      agent?: string
-      model?: string
-      variant?: string
-      subtask?: boolean
-    }
-  }
-  skills?: {
-    paths?: Array<string>
-    urls?: Array<string>
-  }
-  references?: {
-    [key: string]: string | ConfigV2ReferenceGit | ConfigV2ReferenceLocal
-  }
-  reference?: {
-    [key: string]: string | ConfigV2ReferenceGit | ConfigV2ReferenceLocal
-  }
-  watcher?: {
-    ignore?: Array<string>
-  }
+  ssh?: Union12
+  command?: Union13
+  skills?: Union14
+  references?: Objects94
+  reference?: Objects94
+  watcher?: Union17
   snapshot?: boolean
-  plugin?: Array<
-    | string
-    | [
-        string,
-        {
-          [key: string]: unknown
-        },
-      ]
-  >
+  plugin?: Union18
   share?: "manual" | "auto" | "disabled"
   autoshare?: boolean
   /**
    * Automatically update to the latest version. Set to true to auto-update, false to disable, or 'notify' to show update notifications
    */
   autoupdate?: boolean | "notify"
-  disabled_providers?: Array<string>
-  enabled_providers?: Array<string>
+  disabled_providers?: Union19
+  enabled_providers?: Union20
   model?: string
   small_model?: string
-  models?: {
-    background?: {
-      compaction?: string
-      memory?: string
-      title?: string
-      summary?: string
-    }
-  }
+  models?: Union21
   default_agent?: string
   username?: string
-  mode?: {
-    build?: AgentConfig
-    plan?: AgentConfig
-    [key: string]: AgentConfig | undefined
-  }
-  agent?: {
-    plan?: AgentConfig
-    build?: AgentConfig
-    general?: AgentConfig
-    explore?: AgentConfig
-    title?: AgentConfig
-    summary?: AgentConfig
-    compaction?: AgentConfig
-    [key: string]: AgentConfig | undefined
-  }
-  provider?: {
-    [key: string]: ProviderConfig
-  }
-  mcp?: {
-    [key: string]:
-      | McpLocalConfig
-      | McpRemoteConfig
-      | {
-          enabled: boolean
-        }
-  }
-  tool?: {
-    format?: "json" | "toon"
-    burst?: {
-      /**
-       * Max bytes per second before rate limiting triggers
-       */
-      max_bytes_per_second?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      /**
-       * Max burst bytes before abort
-       */
-      max_burst_bytes?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      /**
-       * Sliding window duration in ms
-       */
-      window_ms?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      strategy?: "truncate" | "buffer" | "abort"
-      action?: "warn" | "truncate" | "abort"
-    }
-  }
-  shell_elevation?: {
-    mode?: "off" | "ask" | "allow"
-    /**
-     * In-process credential cache TTL in seconds (default 900 = 15 min). After TTL, the cached password is cleared and the next elevation re-reads the keyring/param.
-     */
-    ttl_s?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    sudo_password_credential?: string
-  }
-  llm?: {
-    format?: "json" | "toon"
-    burst?: {
-      /**
-       * Max bytes per second before rate limiting triggers
-       */
-      max_bytes_per_second?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      /**
-       * Max burst bytes before abort
-       */
-      max_burst_bytes?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      /**
-       * Sliding window duration in ms
-       */
-      window_ms?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      strategy?: "truncate" | "buffer" | "abort"
-      action?: "warn" | "truncate" | "abort"
-    }
-    tool_output?: {
-      max_lines?: number
-      max_bytes?: number
-    }
-    compaction?: {
-      auto?: boolean
-      prune?: boolean
-      tail_turns?: number
-    }
-    max_tool_output?: number
-    parallel_tool_calls?: boolean
-  }
-  todo?: {
-    completion_gate?: "nudge" | "off" | "block"
-  }
-  builtin?: {
-    ctx7?: {
-      enabled?: boolean
-    }
-    context_mode?: {
-      enabled?: boolean
-    }
-  }
-  /**
-   * Enable or configure formatters. Omit or set to false to disable, true to enable built-ins, or an object to enable built-ins with overrides.
-   */
-  formatter?:
-    | boolean
-    | {
-        [key: string]: {
-          disabled?: boolean
-          command?: Array<string>
-          environment?: {
-            [key: string]: string
-          }
-          extensions?: Array<string>
-        }
-      }
-  /**
-   * Enable or configure LSP servers. Omit or set to false to disable, true to enable built-ins, or an object to enable built-ins with overrides.
-   */
-  lsp?:
-    | boolean
-    | {
-        [key: string]:
-          | {
-              disabled: true
-            }
-          | {
-              command: Array<string>
-              extensions?: Array<string>
-              disabled?: boolean
-              env?: {
-                [key: string]: string
-              }
-              initialization?: {
-                [key: string]: unknown
-              }
-            }
-      }
-  features?: {
-    memory?: boolean
-    mcp?: boolean
-    lsp?: boolean
-    profiler?: boolean
-  }
-  performance?: {
-    keep_projects_warm?: boolean
-    composer?: {
-      preferred?: Array<string>
-      min_tier?: number
-      use_all_providers?: boolean
-      context_headroom_ratio?: number
-      allow_unmeasured_ranking?: boolean
-      artificial_analysis_api_key_env?: string
-    }
-  }
-  compatibility?: {
-    legacy_config?: boolean
-  }
-  instructions?: Array<string>
+  mode?: Union22
+  agent?: Union23
+  provider?: Union24
+  mcp?: Union25
+  tool?: Union27
+  shell_elevation?: Union28
+  llm?: Union29
+  todo?: Union30
+  builtin?: Union31
+  formatter?: Union32
+  lsp?: Union33
+  features?: Union34
+  performance?: Union35
+  compatibility?: Union36
+  instructions?: Union37
   layout?: LayoutConfig
-  permission?: PermissionConfig
-  tools?: {
-    [key: string]: boolean
-  }
+  permission?: PermissionConfigEncoded
+  tools?: Union39
   attachment?: AttachmentConfig
-  enterprise?: {
-    url?: string
-  }
-  tool_output?: {
-    max_lines?: number
-    max_bytes?: number
-  }
-  compaction?: {
-    auto?: boolean
-    prune?: boolean
-    tail_turns?: number
-    preserve_recent_tokens?: number
-    reserved?: number
-  }
-  experimental?: {
-    disable_paste_summary?: boolean
-    batch_tool?: boolean
-    openTelemetry?: boolean
-    primary_tools?: Array<string>
-    continue_loop_on_deny?: boolean
-    mcp_timeout?: number
-    policies?: Array<ConfigV2ExperimentalPolicy>
-  }
+  enterprise?: Union41
+  tool_output?: Union42
+  compaction?: Union43
+  experimental?: Union44
   targetedLearning?: ConfigTargetedLearning
 }
 
@@ -2317,6 +2547,19 @@ export type GlobalRestartResult = {
   started: boolean
 }
 
+export type Objects95 = {
+  text: boolean
+  audio: boolean
+  image: boolean
+  video: boolean
+  pdf: boolean
+}
+
+export type Objects96 = {
+  read: number
+  write: number
+}
+
 export type Model = {
   id: string
   providerID: string
@@ -2332,20 +2575,8 @@ export type Model = {
     reasoning: boolean
     attachment: boolean
     toolcall: boolean
-    input: {
-      text: boolean
-      audio: boolean
-      image: boolean
-      video: boolean
-      pdf: boolean
-    }
-    output: {
-      text: boolean
-      audio: boolean
-      image: boolean
-      video: boolean
-      pdf: boolean
-    }
+    input: Objects95
+    output: Objects95
     interleaved:
       | boolean
       | {
@@ -2355,17 +2586,11 @@ export type Model = {
   cost: {
     input: number
     output: number
-    cache: {
-      read: number
-      write: number
-    }
+    cache: Objects96
     tiers?: Array<{
       input: number
       output: number
-      cache: {
-        read: number
-        write: number
-      }
+      cache: Objects96
       tier: {
         type: "context"
         size: number
@@ -2374,10 +2599,7 @@ export type Model = {
     experimentalOver200K?: {
       input: number
       output: number
-      cache: {
-        read: number
-        write: number
-      }
+      cache: Objects96
     }
   }
   limit: {
@@ -2414,6 +2636,10 @@ export type Provider = {
   }
 }
 
+export type Objects97 = {
+  [key: string]: string
+}
+
 export type ExperimentalCapabilities = {
   backgroundSubagents: boolean
 }
@@ -2424,7 +2650,7 @@ export type ConsoleState = {
   switchableOrgCount: number
 }
 
-export type EffectHttpApiErrorInternalServerError = {
+export type EffectHttpApiErrorInternalServerErrorEncoded = {
   _tag: "InternalServerError"
 }
 
@@ -2437,7 +2663,7 @@ export type ConsoleLogin = {
   expiresInMs: number
 }
 
-export type ConsoleApiError = {
+export type ConsoleApiErrorEncoded = {
   name: "ConsoleApiError"
   data: {
     message: string
@@ -2461,7 +2687,7 @@ export type ToolList = Array<ToolListItem>
 
 export type ToolIds = Array<string>
 
-export type WorktreeError = {
+export type WorktreeErrorEncoded = {
   name:
     | "WorktreeNotGitError"
     | "WorktreeNameGenerationFailedError"
@@ -2497,6 +2723,51 @@ export type WorktreeResetInput = {
   directory: string
 }
 
+export type Objects98 = {
+  additions: number
+  deletions: number
+  files: number
+  diffs?: Array<SnapshotFileDiff1>
+}
+
+export type Objects99 = {
+  input: number
+  output: number
+  reasoning: number
+  cache: {
+    read: number
+    write: number
+  }
+}
+
+export type Objects100 = {
+  url: string
+}
+
+export type Objects101 = {
+  id: string
+  providerID: string
+  variant?: string
+}
+
+export type Objects102 = {
+  [key: string]: unknown
+}
+
+export type Objects103 = {
+  created: number
+  updated: number
+  compacting?: number
+  archived?: number
+}
+
+export type Objects104 = {
+  messageID: string
+  partID?: string
+  snapshot?: string
+  diff?: string
+}
+
 export type ProjectSummary = {
   id: string
   name?: string
@@ -2511,50 +2782,19 @@ export type GlobalSession = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
   project: ProjectSummary | null
 }
 
@@ -2566,12 +2806,22 @@ export type McpResource = {
   client: string
 }
 
+export type Objects105 = {
+  line: number
+  character: number
+}
+
+export type Range1 = {
+  start: Objects105
+  end: Objects105
+}
+
 export type Symbol = {
   name: string
   kind: number
   location: {
     uri: string
-    range: Range
+    range: Range1
   }
 }
 
@@ -2640,7 +2890,7 @@ export type VcsFileDiff = {
   status?: "added" | "deleted" | "modified"
 }
 
-export type VcsApplyError = {
+export type VcsApplyErrorEncoded = {
   name: "VcsApplyError"
   data: {
     message: string
@@ -2726,53 +2976,138 @@ export type McpStatus =
   | McpStatusNeedsAuth
   | McpStatusNeedsClientRegistration
 
-export type McpUnsupportedOAuthError = {
+export type McpUnsupportedOAuthErrorEncoded = {
   error: string
 }
 
-export type McpServerNotFoundError = {
+export type McpServerNotFoundErrorEncoded = {
   _tag: "McpServerNotFoundError"
   name: string
   message: string
 }
+
+export type McpStatus1 =
+  | McpStatusConnected
+  | McpStatusDisabled
+  | McpStatusFailed
+  | McpStatusNeedsAuth
+  | McpStatusNeedsClientRegistration
+
+export type McpStatus2 =
+  | McpStatusConnected
+  | McpStatusDisabled
+  | McpStatusFailed
+  | McpStatusNeedsAuth
+  | McpStatusNeedsClientRegistration
 
 export type Project = {
   id: string
   worktree: string
   vcs?: "git"
   name?: string
-  icon?: {
-    url?: string
-    override?: string
-    color?: string
-  }
-  commands?: {
-    /**
-     * Startup script to run when creating a new workspace (worktree)
-     */
-    start?: string
-  }
-  time: {
-    created: number
-    updated: number
-    initialized?: number
-  }
-  sandboxes: Array<string>
+  icon?: Objects62
+  commands?: Objects63
+  time: Objects64
+  sandboxes: Arrays
 }
 
-export type ProjectNotFoundError = {
+export type Project1 = {
+  id: string
+  worktree: string
+  vcs?: "git"
+  name?: string
+  icon?: Objects62
+  commands?: Objects63
+  time: Objects64
+  sandboxes: Arrays
+}
+
+export type Project2 = {
+  id: string
+  worktree: string
+  vcs?: "git"
+  name?: string
+  icon?: Objects62
+  commands?: Objects63
+  time: Objects64
+  sandboxes: Arrays
+}
+
+export type Project3 = {
+  id: string
+  worktree: string
+  vcs?: "git"
+  name?: string
+  icon?: Objects62
+  commands?: Objects63
+  time: Objects64
+  sandboxes: Arrays
+}
+
+export type ProjectNotFoundErrorEncoded = {
   _tag: "ProjectNotFoundError"
   projectID: string
   message: string
 }
 
-export type PtyNotFoundError = {
+export type Objects106 = {
+  command?: string
+  args?: Array<string>
+  cwd?: string
+  title?: string
+  env?: {
+    [key: string]: string
+  }
+}
+
+export type Pty1 = {
+  id: string
+  title: string
+  command: string
+  args: Arrays
+  cwd: string
+  status: "running" | "exited"
+  pid: number
+  exitCode?: number
+}
+
+export type Pty2 = {
+  id: string
+  title: string
+  command: string
+  args: Arrays
+  cwd: string
+  status: "running" | "exited"
+  pid: number
+  exitCode?: number
+}
+
+export type PtyNotFoundErrorEncoded = {
   _tag: "PtyNotFoundError"
   ptyID: string
   message: string
 }
 
-export type PtyForbiddenError = {
+export type Objects107 = {
+  title?: string
+  size?: {
+    rows: number
+    cols: number
+  }
+}
+
+export type Pty3 = {
+  id: string
+  title: string
+  command: string
+  args: Arrays
+  cwd: string
+  status: "running" | "exited"
+  pid: number
+  exitCode?: number
+}
+
+export type PtyForbiddenErrorEncoded = {
   _tag: "PtyForbiddenError"
   message: string
 }
@@ -2780,14 +3115,11 @@ export type PtyForbiddenError = {
 export type QuestionRequest = {
   id: string
   sessionID: string
-  /**
-   * Questions to ask
-   */
-  questions: Array<QuestionInfo>
+  questions: Arrays6
   tool?: QuestionTool
 }
 
-export type QuestionNotFoundError = {
+export type QuestionNotFoundErrorEncoded = {
   _tag: "QuestionNotFoundError"
   requestID: string
   message: string
@@ -2797,24 +3129,25 @@ export type PermissionRequest = {
   id: string
   sessionID: string
   permission: string
-  patterns: Array<string>
-  metadata: {
-    [key: string]: unknown
-  }
-  always: Array<string>
-  tool?: {
-    messageID: string
-    callID: string
-  }
+  patterns: Arrays
+  metadata: Objects58
+  always: Arrays
+  tool?: Union8
 }
 
-export type PermissionNotFoundError = {
+export type PermissionNotFoundErrorEncoded = {
   _tag: "PermissionNotFoundError"
   requestID: string
   message: string
 }
 
-export type ProviderAuthMethod = {
+export type Objects108 = {
+  key: string
+  op: "eq" | "neq"
+  value: string
+}
+
+export type ProviderAuthMethodEncoded = {
   type: "oauth" | "api"
   label: string
   prompts?: Array<
@@ -2823,11 +3156,7 @@ export type ProviderAuthMethod = {
         key: string
         message: string
         placeholder?: string
-        when?: {
-          key: string
-          op: "eq" | "neq"
-          value: string
-        }
+        when?: Objects108
       }
     | {
         type: "select"
@@ -2838,22 +3167,18 @@ export type ProviderAuthMethod = {
           value: string
           hint?: string
         }>
-        when?: {
-          key: string
-          op: "eq" | "neq"
-          value: string
-        }
+        when?: Objects108
       }
   >
 }
 
-export type ProviderAuthAuthorization = {
+export type ProviderAuthAuthorizationEncoded = {
   url: string
   method: "auto" | "code"
   instructions: string
 }
 
-export type ProviderAuthError1 = {
+export type ProviderAuthErrorEncoded = {
   name:
     | "BadRequest"
     | "ProviderAuthOauthMissing"
@@ -2876,50 +3201,19 @@ export type Session1 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
 }
 
 export type Session2 = {
@@ -2930,58 +3224,29 @@ export type Session2 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
 }
 
-export type NotFoundError = {
+export type NotFoundErrorEncoded = {
   name: "NotFoundError"
   data: {
     message: string
   }
 }
+
+export type Arrays8 = Array<Part>
 
 export type Session3 = {
   id: string
@@ -2991,53 +3256,22 @@ export type Session3 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
 }
 
-export type MemoryError = {
+export type MemoryErrorEncoded = {
   _tag: "MemoryError"
   cause: unknown
 }
@@ -3050,50 +3284,19 @@ export type Session4 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
 }
 
 export type Session5 = {
@@ -3104,50 +3307,19 @@ export type Session5 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
 }
 
 export type Session6 = {
@@ -3158,50 +3330,19 @@ export type Session6 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
 }
 
 export type Session7 = {
@@ -3212,62 +3353,36 @@ export type Session7 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
 }
 
 export type SessionAnchorList = {
   anchors: Array<{
     id: string
-    epoch: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    epoch: number | "Infinity" | "-Infinity" | "NaN"
     root_ref: string
     tree: unknown
-    token_estimate?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    token_estimate?: number | "Infinity" | "-Infinity" | "NaN"
     degraded: boolean
-    created_at: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    created_at: number | "Infinity" | "-Infinity" | "NaN"
   }>
+}
+
+export type Objects110 = {
+  providerID: string
+  modelID: string
 }
 
 export type TextPartInput = {
@@ -3318,7 +3433,21 @@ export type SubtaskPartInput = {
   command?: string
 }
 
-export type SessionBusyError = {
+export type Objects109 = {
+  messageID?: string
+  model?: Objects110
+  agent?: string
+  noReply?: boolean
+  tools?: {
+    [key: string]: boolean
+  }
+  format?: OutputFormat
+  system?: string
+  variant?: string
+  parts: Array<TextPartInput | FilePartInput | AgentPartInput | SubtaskPartInput>
+}
+
+export type SessionBusyErrorEncoded = {
   _tag: "SessionBusyError"
   sessionID: string
   message: string
@@ -3332,50 +3461,19 @@ export type Session8 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
-  }
+  revert?: Objects104
 }
 
 export type Session9 = {
@@ -3386,53 +3484,54 @@ export type Session9 = {
   directory: string
   path?: string
   parentID?: string
-  summary?: {
-    additions: number
-    deletions: number
-    files: number
-    diffs?: Array<SnapshotFileDiff>
-  }
+  summary?: Objects98
   cost?: number
-  tokens?: {
-    input: number
-    output: number
-    reasoning: number
-    cache: {
-      read: number
-      write: number
-    }
-  }
-  share?: {
-    url: string
-  }
+  tokens?: Objects99
+  share?: Objects100
   title: string
-  titleAttempted: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  titleAttempted: number | "Infinity" | "-Infinity" | "NaN"
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects101
   version: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-    updated: number
-    compacting?: number
-    archived?: number
-  }
+  metadata?: Objects102
+  time: Objects103
   permission?: PermissionRuleset
-  revert?: {
-    messageID: string
-    partID?: string
-    snapshot?: string
-    diff?: string
+  revert?: Objects104
+}
+
+export type Part1 =
+  | TextPart
+  | SubtaskPart
+  | ReasoningPart
+  | FilePart
+  | ToolPart
+  | StepStartPart
+  | StepFinishPart
+  | SnapshotPart
+  | PatchPart
+  | AgentPart
+  | RetryPart
+  | CompactionPart
+
+export type Objects111 = {
+  id: string
+  aggregateID: string
+  seq: number
+  type: string
+  data: {
+    [key: string]: unknown
   }
 }
 
-export type BadRequest = {
+export type Arrays9 = Array<{
+  name: string
+  status: "pending" | "running" | "complete" | "failed" | "skipped"
+  attempts: number | "Infinity" | "-Infinity" | "NaN"
+  lastError?: string
+  result?: unknown
+}>
+
+export type BadRequestEncoded = {
   name: "BadRequest"
   data: {
     message?: string
@@ -3448,7 +3547,7 @@ export type ConfigTargetedLearning1 = {
   /**
    * Upload size cap.
    */
-  maxBookSizeMB?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  maxBookSizeMB?: number | "Infinity" | "-Infinity" | "NaN"
   keepSourceFiles?: boolean
   /**
    * Model download pipeline settings
@@ -3458,15 +3557,15 @@ export type ConfigTargetedLearning1 = {
     /**
      * Files download one at a time by default. Raise only on fast links.
      */
-    maxConcurrent?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxConcurrent?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Retry count for network errors, 429 and 5xx.
      */
-    retries?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    retries?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Abort a download if no bytes arrive for this many seconds.
      */
-    stallTimeoutSec?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    stallTimeoutSec?: number | "Infinity" | "-Infinity" | "NaN"
     verifyOnBoot?: "size" | "sha256"
   }
   /**
@@ -3478,20 +3577,20 @@ export type ConfigTargetedLearning1 = {
     /**
      * bge-m3 max tokens per chunk. Higher = more context, more memory.
      */
-    maxLength?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxLength?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Embedding batches per worker call.
      */
-    batchSize?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    batchSize?: number | "Infinity" | "-Infinity" | "NaN"
     intraOpThreads?: "auto" | "1" | "2" | "4" | "8"
     /**
      * ONNX inter-op parallelism.
      */
-    interOpThreads?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    interOpThreads?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Workers unload the model after this many seconds idle.
      */
-    idleUnloadSec?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    idleUnloadSec?: number | "Infinity" | "-Infinity" | "NaN"
     modelRevision?: string
   }
   /**
@@ -3501,23 +3600,23 @@ export type ConfigTargetedLearning1 = {
     /**
      * Target size for child chunks that get embedded.
      */
-    childTargetTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    childTargetTokens?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Hard cap on child chunk size.
      */
-    childMaxTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    childMaxTokens?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Overlap between consecutive child chunks.
      */
-    childOverlapTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    childOverlapTokens?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Chunks smaller than this are merged into neighbours.
      */
-    minChunkTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    minChunkTokens?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Hard cap on parent (section) size. Parents larger than this split with overlap.
      */
-    parentMaxTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    parentMaxTokens?: number | "Infinity" | "-Infinity" | "NaN"
     prependHeadingPath?: boolean
     stripHeadersFooters?: boolean
   }
@@ -3528,19 +3627,19 @@ export type ConfigTargetedLearning1 = {
     /**
      * Bun Workers spawned per book during indexing.
      */
-    workersPerBook?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    workersPerBook?: number | "Infinity" | "-Infinity" | "NaN"
     maxWorkers?: "auto" | "1" | "2" | "3" | "4" | "6" | "8"
     /**
      * Books indexed in parallel.
      */
-    maxConcurrentBooks?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxConcurrentBooks?: number | "Infinity" | "-Infinity" | "NaN"
     pauseWhileChatting?: boolean
     cpuPriority?: "low" | "normal" | "high"
     maxMemoryMB?: "auto" | "512" | "1024" | "2048" | "4096"
     /**
      * Persist ingest progress after this many embedding batches.
      */
-    checkpointEveryBatches?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    checkpointEveryBatches?: number | "Infinity" | "-Infinity" | "NaN"
   }
   /**
    * OCR settings (optional pack)
@@ -3551,7 +3650,7 @@ export type ConfigTargetedLearning1 = {
     /**
      * Render DPI for OCR.
      */
-    dpi?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    dpi?: number | "Infinity" | "-Infinity" | "NaN"
   }
   /**
    * Hybrid retrieval settings
@@ -3560,46 +3659,46 @@ export type ConfigTargetedLearning1 = {
     /**
      * Candidate count from lexical search before fusion.
      */
-    bm25TopK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    bm25TopK?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Candidate count from vector search before fusion.
      */
-    denseTopK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    denseTopK?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Reciprocal Rank Fusion constant.
      */
-    rrfK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    rrfK?: number | "Infinity" | "-Infinity" | "NaN"
     engine?: "auto" | "native" | "typescript"
     queryEncoder?: "auto" | "student" | "bge-m3"
     unloadTeacherAfterIndexing?: boolean
     /**
      * RRF weight for the lexical list.
      */
-    weightBm25?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    weightBm25?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * RRF weight for the dense list.
      */
-    weightDense?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    weightDense?: number | "Infinity" | "-Infinity" | "NaN"
     autoWeightByLanguage?: boolean
     /**
      * Chunks sent to the LLM after fusion and parent expansion.
      */
-    finalTopK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    finalTopK?: number | "Infinity" | "-Infinity" | "NaN"
     parentExpansion?: boolean
     /**
      * Token cap on the expanded parent context window.
      */
-    parentContextMaxTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    parentContextMaxTokens?: number | "Infinity" | "-Infinity" | "NaN"
     queryRewrite?: "heuristic" | "llm" | "off"
     /**
      * How many recent turns the rewriter can see.
      */
-    rewriteTurns?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    rewriteTurns?: number | "Infinity" | "-Infinity" | "NaN"
     vectorBackend?: "bruteforce" | "sqlite-vec"
     /**
      * Per-process LRU cache for loaded book vector matrices.
      */
-    vectorCacheMB?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    vectorCacheMB?: number | "Infinity" | "-Infinity" | "NaN"
   }
   /**
    * Retrieval gate settings
@@ -3609,11 +3708,11 @@ export type ConfigTargetedLearning1 = {
     /**
      * Below this cosine, the gate refuses. Calibrated by the eval harness.
      */
-    minDenseScore?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    minDenseScore?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Below this RRF score, the gate refuses.
      */
-    minFusedScore?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    minFusedScore?: number | "Infinity" | "-Infinity" | "NaN"
     allowSmallTalk?: boolean
     refusalMessages?: {
       [key: string]: string
@@ -3628,7 +3727,7 @@ export type ConfigTargetedLearning1 = {
     /**
      * Token budget for the injected book context.
      */
-    maxContextTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxContextTokens?: number | "Infinity" | "-Infinity" | "NaN"
     allowCalculator?: boolean
     answerLanguage?: "auto" | "ar" | "en"
   }
@@ -3640,27 +3739,27 @@ export type ConfigTargetedLearning1 = {
     /**
      * Token budget for injected student profile memories.
      */
-    studentBudgetTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    studentBudgetTokens?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Top-K most relevant book notes injected per turn.
      */
-    bookNotesTopK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    bookNotesTopK?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Token budget for injected book notes.
      */
-    bookNotesBudgetTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    bookNotesBudgetTokens?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Per-instance cap on student memories.
      */
-    maxStudentMemories?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxStudentMemories?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Per-book cap on book notes.
      */
-    maxBookNotesPerBook?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    maxBookNotesPerBook?: number | "Infinity" | "-Infinity" | "NaN"
     /**
      * Cosine above this is treated as a duplicate when writing.
      */
-    dedupeSimilarity?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    dedupeSimilarity?: number | "Infinity" | "-Infinity" | "NaN"
     autoWrite?: "auto" | "ask"
     requireNoteCitations?: boolean
   }
@@ -3688,53 +3787,22 @@ export type ConfigTargetedLearning1 = {
 
 export type EventTuiPromptAppend = {
   type: "tui.prompt.append"
-  properties: {
-    text: string
-  }
+  properties: Objects49
 }
 
 export type EventTuiCommandExecute = {
   type: "tui.command.execute"
-  properties: {
-    command:
-      | "session.list"
-      | "session.new"
-      | "session.share"
-      | "session.interrupt"
-      | "session.compact"
-      | "session.page.up"
-      | "session.page.down"
-      | "session.line.up"
-      | "session.line.down"
-      | "session.half.page.up"
-      | "session.half.page.down"
-      | "session.first"
-      | "session.last"
-      | "prompt.clear"
-      | "prompt.submit"
-      | "agent.cycle"
-      | string
-  }
+  properties: Objects50
 }
 
 export type EventTuiToastShow = {
   type: "tui.toast.show"
-  properties: {
-    title?: string
-    message: string
-    variant: "info" | "success" | "warning" | "error"
-    duration?: number
-  }
+  properties: Objects51
 }
 
 export type EventTuiSessionSelect = {
   type: "tui.session.select"
-  properties: {
-    /**
-     * Session ID to navigate to
-     */
-    sessionID: string
-  }
+  properties: Objects52
 }
 
 export type Workspace = {
@@ -3745,65 +3813,98 @@ export type Workspace = {
   directory?: string | null
   extra?: unknown | null
   projectID: string
-  timeUsed: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  timeUsed: number | "Infinity" | "-Infinity" | "NaN"
 }
 
-export type WorkspaceCreateError = {
+export type Workspace1 = {
+  id: string
+  type: string
+  name: string
+  branch?: string
+  directory?: string
+  extra?: unknown
+  projectID: string
+  timeUsed: number | "Infinity" | "-Infinity" | "NaN"
+}
+
+export type WorkspaceCreateErrorEncoded = {
   name: "WorkspaceCreateError"
   data: {
     message: string
   }
 }
 
-export type WorkspaceWarpError = {
+export type WorkspaceWarpErrorEncoded = {
   name: "WorkspaceWarpError"
   data: {
     message: string
   }
 }
 
-export type UnauthorizedError = {
+export type UnauthorizedErrorEncoded = {
   _tag: "UnauthorizedError"
   message: string
 }
 
+export type Union46 = {
+  directory?: string
+  workspace?: string
+}
+
+export type Objects112 = {
+  headers: {
+    [key: string]: string
+  }
+  body: {
+    [key: string]: unknown
+  }
+}
+
 export type SessionsResponse = {
-  data: Array<SessionV2Info>
+  data: Array<SessionV2InfoEncoded>
   cursor: {
     previous?: string
     next?: string
   }
 }
 
-export type InvalidCursorError = {
+export type InvalidCursorErrorEncoded = {
   _tag: "InvalidCursorError"
   message: string
 }
 
-export type SessionNotFoundError = {
+export type SessionNotFoundErrorEncoded = {
   _tag: "SessionNotFoundError"
   sessionID: string
   message: string
 }
 
-export type ConflictError = {
+export type ConflictErrorEncoded = {
   _tag: "ConflictError"
   message: string
   resource?: string
 }
 
-export type ForbiddenError = {
+export type ForbiddenErrorEncoded = {
   _tag: "ForbiddenError"
   message: string
 }
 
-export type ServiceUnavailableError = {
+export type ServiceUnavailableErrorEncoded = {
   _tag: "ServiceUnavailableError"
   message: string
   service?: string
 }
 
-export type UnknownError1 = {
+export type Union47 = {
+  [key: string]: unknown
+}
+
+export type Objects113 = {
+  created: number
+}
+
+export type UnknownErrorEncoded = {
   _tag: "UnknownError"
   message: string
   ref?: string
@@ -3817,13 +3918,49 @@ export type SessionMessagesResponse = {
   }
 }
 
-export type ProviderNotFoundError = {
+export type Union48 = {
+  [key: string]: unknown
+}
+
+export type Objects114 = {
+  [key: string]: unknown
+}
+
+export type Objects115 = {
+  [key: string]: string
+}
+
+export type Objects116 = {
+  [key: string]: unknown
+}
+
+export type Objects117 = {
+  maxTokens?: number | "Infinity" | "-Infinity" | "NaN"
+  temperature?: number | "Infinity" | "-Infinity" | "NaN"
+  topP?: number | "Infinity" | "-Infinity" | "NaN"
+  topK?: number | "Infinity" | "-Infinity" | "NaN"
+  frequencyPenalty?: number | "Infinity" | "-Infinity" | "NaN"
+  presencePenalty?: number | "Infinity" | "-Infinity" | "NaN"
+  seed?: number | "Infinity" | "-Infinity" | "NaN"
+  stop?: Array<string>
+}
+
+export type Objects118 = {
+  [key: string]: unknown
+}
+
+export type ProviderNotFoundErrorEncoded = {
   _tag: "ProviderNotFoundError"
   providerID: string
   message: string
 }
 
-export type ProjectCopyError = {
+export type Objects119 = {
+  created: number | "Infinity" | "-Infinity" | "NaN"
+  expires: number | "Infinity" | "-Infinity" | "NaN"
+}
+
+export type ProjectCopyErrorEncoded = {
   name: "ProjectCopyError"
   data: {
     message: string
@@ -3831,110 +3968,101 @@ export type ProjectCopyError = {
   }
 }
 
+export type Objects120 = {
+  name: string
+  value: string
+}
+
 export type PrefsListResponse = {
-  data: Array<{
-    name: string
-    value: string
-  }>
+  data: Array<Objects120>
 }
 
 export type PrefsSetResponse = {
-  data: {
-    name: string
-    value: string
-  }
+  data: Objects120
 }
 
-export type TaskNotFoundError = {
+export type Objects121 = {
+  id: string
+  email: string
+  username: string
+  role: string
+  verified: boolean
+  message_count: number | "Infinity" | "-Infinity" | "NaN"
+}
+
+export type Objects122 = {
+  accessToken: string
+  refreshToken?: string
+  user: Objects121
+}
+
+export type Objects123 = {
+  ok: boolean
+}
+
+export type TaskNotFoundErrorEncoded = {
   _tag: "TaskNotFoundError"
   id: string
 }
 
-export type EffectHttpApiErrorForbidden = {
+export type EffectHttpApiErrorForbiddenEncoded = {
   _tag: "Forbidden"
+}
+
+export type EffectHttpApiErrorNotFoundEncoded = {
+  _tag: "NotFound"
 }
 
 export type EventTuiPromptAppend2 = {
   id: string
   type: "tui.prompt.append"
-  properties: {
-    text: string
-  }
+  properties: Objects49
 }
 
 export type EventTuiCommandExecute2 = {
   id: string
   type: "tui.command.execute"
-  properties: {
-    command:
-      | "session.list"
-      | "session.new"
-      | "session.share"
-      | "session.interrupt"
-      | "session.compact"
-      | "session.page.up"
-      | "session.page.down"
-      | "session.line.up"
-      | "session.line.down"
-      | "session.half.page.up"
-      | "session.half.page.down"
-      | "session.first"
-      | "session.last"
-      | "prompt.clear"
-      | "prompt.submit"
-      | "agent.cycle"
-      | string
-  }
+  properties: Objects50
 }
 
 export type EventTuiToastShow2 = {
   id: string
   type: "tui.toast.show"
-  properties: {
-    title?: string
-    message: string
-    variant: "info" | "success" | "warning" | "error"
-    duration?: number
-  }
+  properties: Objects51
 }
 
 export type EventTuiSessionSelect2 = {
   id: string
   type: "tui.session.select"
-  properties: {
-    /**
-     * Session ID to navigate to
-     */
-    sessionID: string
-  }
+  properties: Objects52
 }
 
 export type MoveSessionDestination = {
   directory: string
 }
 
-export type LocationRef = {
+export type LocationRefEncoded = {
   directory: string
   workspaceID?: string
 }
 
-export type PromptSource = {
+export type PromptSourceEncoded = {
   start: number
   end: number
   text: string
 }
 
-export type PromptFileAttachment = {
+export type PromptFileAttachmentEncoded = {
   uri: string
   mime: string
   name?: string
   description?: string
-  source?: PromptSource
+  source?: PromptSourceEncoded
 }
 
-export type PromptAgentAttachment = {
+export type PromptAgentAttachmentEncoded = {
   name: string
-  source?: PromptSource
+  source?: PromptSourceEncoded
 }
 
 export type SessionErrorUnknown = {
@@ -4026,10 +4154,7 @@ export type SyncEventSessionCreated = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      sessionID: string
-      info: Session
-    }
+    data: Objects4
   }
 }
 
@@ -4041,10 +4166,7 @@ export type SyncEventSessionUpdated = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      sessionID: string
-      info: Session
-    }
+    data: Objects5
   }
 }
 
@@ -4056,10 +4178,7 @@ export type SyncEventSessionDeleted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      sessionID: string
-      info: Session
-    }
+    data: Objects6
   }
 }
 
@@ -4071,10 +4190,7 @@ export type SyncEventMessageUpdated = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      sessionID: string
-      info: Message
-    }
+    data: Objects7
   }
 }
 
@@ -4086,10 +4202,7 @@ export type SyncEventMessageRemoved = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      sessionID: string
-      messageID: string
-    }
+    data: Objects8
   }
 }
 
@@ -4101,11 +4214,7 @@ export type SyncEventMessagePartUpdated = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      sessionID: string
-      part: Part
-      time: number
-    }
+    data: Objects9
   }
 }
 
@@ -4117,11 +4226,7 @@ export type SyncEventMessagePartRemoved = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      sessionID: string
-      messageID: string
-      partID: string
-    }
+    data: Objects10
   }
 }
 
@@ -4133,12 +4238,7 @@ export type SyncEventSessionNextAgentSwitched = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      agent: string
-    }
+    data: Objects11
   }
 }
 
@@ -4150,16 +4250,7 @@ export type SyncEventSessionNextModelSwitched = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      model: {
-        id: string
-        providerID: string
-        variant?: string
-      }
-    }
+    data: Objects12
   }
 }
 
@@ -4171,12 +4262,7 @@ export type SyncEventSessionNextMoved = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      location: LocationRef
-      subdirectory?: string
-    }
+    data: Objects14
   }
 }
 
@@ -4188,13 +4274,7 @@ export type SyncEventSessionNextPrompted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      prompt: Prompt
-      delivery: "steer" | "queue"
-    }
+    data: Objects15
   }
 }
 
@@ -4206,13 +4286,7 @@ export type SyncEventSessionNextPromptAdmitted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      prompt: Prompt
-      delivery: "steer" | "queue"
-    }
+    data: Objects16
   }
 }
 
@@ -4224,13 +4298,7 @@ export type SyncEventSessionNextPromptPromoted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      prompt: Prompt
-      timeCreated: number
-    }
+    data: Objects17
   }
 }
 
@@ -4242,10 +4310,7 @@ export type SyncEventSessionNextInterruptRequested = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-    }
+    data: Objects18
   }
 }
 
@@ -4257,12 +4322,7 @@ export type SyncEventSessionNextContextUpdated = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      text: string
-    }
+    data: Objects19
   }
 }
 
@@ -4274,12 +4334,7 @@ export type SyncEventSessionNextSynthetic = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      text: string
-    }
+    data: Objects20
   }
 }
 
@@ -4291,13 +4346,7 @@ export type SyncEventSessionNextShellStarted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      callID: string
-      command: string
-    }
+    data: Objects21
   }
 }
 
@@ -4309,12 +4358,7 @@ export type SyncEventSessionNextShellEnded = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      callID: string
-      output: string
-    }
+    data: Objects22
   }
 }
 
@@ -4326,18 +4370,7 @@ export type SyncEventSessionNextStepStarted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      agent: string
-      model: {
-        id: string
-        providerID: string
-        variant?: string
-      }
-      snapshot?: string
-    }
+    data: Objects23
   }
 }
 
@@ -4349,23 +4382,7 @@ export type SyncEventSessionNextStepEnded = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      finish: string
-      cost: number
-      tokens: {
-        input: number
-        output: number
-        reasoning: number
-        cache: {
-          read: number
-          write: number
-        }
-      }
-      snapshot?: string
-    }
+    data: Objects24
   }
 }
 
@@ -4377,12 +4394,7 @@ export type SyncEventSessionNextStepFailed = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      error: SessionErrorUnknown
-    }
+    data: Objects25
   }
 }
 
@@ -4394,12 +4406,7 @@ export type SyncEventSessionNextTextStarted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      textID: string
-    }
+    data: Objects26
   }
 }
 
@@ -4411,13 +4418,7 @@ export type SyncEventSessionNextTextEnded = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      textID: string
-      text: string
-    }
+    data: Objects28
   }
 }
 
@@ -4429,17 +4430,7 @@ export type SyncEventSessionNextReasoningStarted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      reasoningID: string
-      providerMetadata?: {
-        [key: string]: {
-          [key: string]: unknown
-        }
-      }
-    }
+    data: Objects29
   }
 }
 
@@ -4451,18 +4442,7 @@ export type SyncEventSessionNextReasoningEnded = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      reasoningID: string
-      text: string
-      providerMetadata?: {
-        [key: string]: {
-          [key: string]: unknown
-        }
-      }
-    }
+    data: Objects32
   }
 }
 
@@ -4474,13 +4454,7 @@ export type SyncEventSessionNextToolInputStarted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      callID: string
-      name: string
-    }
+    data: Objects33
   }
 }
 
@@ -4492,13 +4466,7 @@ export type SyncEventSessionNextToolInputEnded = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      callID: string
-      text: string
-    }
+    data: Objects35
   }
 }
 
@@ -4510,24 +4478,7 @@ export type SyncEventSessionNextToolCalled = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      callID: string
-      tool: string
-      input: {
-        [key: string]: unknown
-      }
-      provider: {
-        executed: boolean
-        metadata?: {
-          [key: string]: {
-            [key: string]: unknown
-          }
-        }
-      }
-    }
+    data: Objects36
   }
 }
 
@@ -4539,16 +4490,7 @@ export type SyncEventSessionNextToolProgress = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      callID: string
-      structured: {
-        [key: string]: unknown
-      }
-      content: Array<ToolTextContent | ToolFileContent>
-    }
+    data: Objects37
   }
 }
 
@@ -4560,26 +4502,7 @@ export type SyncEventSessionNextToolSuccess = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      callID: string
-      structured: {
-        [key: string]: unknown
-      }
-      content: Array<ToolTextContent | ToolFileContent>
-      outputPaths?: Array<string>
-      result?: unknown
-      provider: {
-        executed: boolean
-        metadata?: {
-          [key: string]: {
-            [key: string]: unknown
-          }
-        }
-      }
-    }
+    data: Objects38
   }
 }
 
@@ -4591,22 +4514,7 @@ export type SyncEventSessionNextToolFailed = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      assistantMessageID: string
-      callID: string
-      error: SessionErrorUnknown
-      result?: unknown
-      provider: {
-        executed: boolean
-        metadata?: {
-          [key: string]: {
-            [key: string]: unknown
-          }
-        }
-      }
-    }
+    data: Objects39
   }
 }
 
@@ -4618,12 +4526,7 @@ export type SyncEventSessionNextRetried = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      attempt: number
-      error: SessionNextRetryError
-    }
+    data: Objects40
   }
 }
 
@@ -4635,12 +4538,7 @@ export type SyncEventSessionNextCompactionStarted = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      reason: "auto" | "manual"
-    }
+    data: Objects41
   }
 }
 
@@ -4652,25 +4550,18 @@ export type SyncEventSessionNextCompactionEnded = {
     id: string
     seq: number
     aggregateID: string
-    data: {
-      timestamp: number
-      sessionID: string
-      messageID: string
-      reason: "auto" | "manual"
-      text: string
-      recent: string
-    }
+    data: Objects43
   }
 }
 
-export type ConfigV2ReferenceGit = {
+export type ConfigV2ReferenceGitEncoded = {
   repository: string
   branch?: string
   description?: string
   hidden?: boolean
 }
 
-export type ConfigV2ReferenceLocal = {
+export type ConfigV2ReferenceLocalEncoded = {
   path: string
   description?: string
   hidden?: boolean
@@ -4678,13 +4569,13 @@ export type ConfigV2ReferenceLocal = {
 
 export type PolicyEffect = "allow" | "deny"
 
-export type ConfigV2ExperimentalPolicy = {
+export type ConfigV2ExperimentalPolicyEncoded = {
   action: "provider.use"
   effect: PolicyEffect
   resource: string
 }
 
-export type SkillV2Metadata = {
+export type SkillV2MetadataEncoded = {
   category?: string
   tags?: Array<string>
   version?: string
@@ -4718,22 +4609,22 @@ export type TargetedLearningProbeResult = {
   arch: "x64" | "arm64" | "ia32" | "arm" | "other"
   libc: "glibc" | "musl" | "darwin" | "unknown"
   container: "none" | "docker" | "podman" | "lxc" | "k8s" | "unknown"
-  cpuCores: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  cpuCores: number | "Infinity" | "-Infinity" | "NaN"
   cpuModel: string
   avx: {
     avx: boolean
     avx2: boolean
     avx512: boolean
   }
-  totalMemoryMB: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-  freeDiskMB: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  totalMemoryMB: number | "Infinity" | "-Infinity" | "NaN"
+  freeDiskMB: number | "Infinity" | "-Infinity" | "NaN"
   dataDirWritable: boolean
   gpu?: string
   wasmFallbackRecommended: boolean
   recommendedProfile: "low" | "balanced" | "high"
 }
 
-export type LocationInfo = {
+export type LocationInfoEncoded = {
   directory: string
   workspaceID?: string
   project: {
@@ -4752,21 +4643,10 @@ export type PermissionV2Rule = {
 
 export type PermissionV2Ruleset = Array<PermissionV2Rule>
 
-export type AgentV2Info = {
+export type AgentV2InfoEncoded = {
   id: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
-  request: {
-    headers: {
-      [key: string]: string
-    }
-    body: {
-      [key: string]: unknown
-    }
-  }
+  model?: Objects13
+  request: Objects112
   system?: string
   description?: string
   mode: "subagent" | "primary" | "all"
@@ -4776,16 +4656,12 @@ export type AgentV2Info = {
   permissions: PermissionV2Ruleset
 }
 
-export type SessionV2Info = {
+export type SessionV2InfoEncoded = {
   id: string
   parentID?: string
   projectID: string
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects13
   cost: number
   tokens: {
     input: number
@@ -4802,92 +4678,68 @@ export type SessionV2Info = {
     archived?: number
   }
   title: string
-  location: LocationRef
+  location: LocationRefEncoded
   subpath?: string
 }
 
-export type SessionInputAdmitted = {
+export type SessionInputAdmittedEncoded = {
   admittedSeq: number
   id: string
   sessionID: string
-  prompt: Prompt
+  prompt: PromptEncoded
   delivery: "steer" | "queue"
   timeCreated: number
   promotedSeq?: number
 }
 
-export type SessionMessageAgentSwitched = {
+export type SessionMessageAgentSwitchedEncoded = {
   id: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-  }
+  metadata?: Union47
+  time: Objects113
   type: "agent-switched"
   agent: string
 }
 
-export type SessionMessageModelSwitched = {
+export type SessionMessageModelSwitchedEncoded = {
   id: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-  }
+  metadata?: Union47
+  time: Objects113
   type: "model-switched"
-  model: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model: Objects13
 }
 
-export type SessionMessageUser = {
+export type SessionMessageUserEncoded = {
   id: string
-  metadata?: {
-    [key: string]: unknown
-  }
+  metadata?: Union47
   time: {
     created: number
   }
   text: string
-  files?: Array<PromptFileAttachment>
-  agents?: Array<PromptAgentAttachment>
+  files?: Union1
+  agents?: Union2
   type: "user"
 }
 
-export type SessionMessageSynthetic = {
+export type SessionMessageSyntheticEncoded = {
   id: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-  }
+  metadata?: Union47
+  time: Objects113
   sessionID: string
   text: string
   type: "synthetic"
 }
 
-export type SessionMessageSystem = {
+export type SessionMessageSystemEncoded = {
   id: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-  }
+  metadata?: Union47
+  time: Objects113
   type: "system"
   text: string
 }
 
-export type SessionMessageShell = {
+export type SessionMessageShellEncoded = {
   id: string
-  metadata?: {
-    [key: string]: unknown
-  }
+  metadata?: Union47
   time: {
     created: number
     completed?: number
@@ -4898,29 +4750,25 @@ export type SessionMessageShell = {
   output: string
 }
 
-export type SessionMessageAssistantText = {
+export type SessionMessageAssistantTextEncoded = {
   type: "text"
   id: string
   text: string
 }
 
-export type SessionMessageAssistantReasoning = {
+export type SessionMessageAssistantReasoningEncoded = {
   type: "reasoning"
   id: string
   text: string
-  providerMetadata?: {
-    [key: string]: {
-      [key: string]: unknown
-    }
-  }
+  providerMetadata?: Objects30
 }
 
-export type SessionMessageToolStatePending = {
+export type SessionMessageToolStatePendingEncoded = {
   status: "pending"
   input: string
 }
 
-export type SessionMessageToolStateRunning = {
+export type SessionMessageToolStateRunningEncoded = {
   status: "running"
   input: {
     [key: string]: unknown
@@ -4928,29 +4776,29 @@ export type SessionMessageToolStateRunning = {
   structured: {
     [key: string]: unknown
   }
-  content: Array<ToolTextContent | ToolFileContent>
+  content: Array<Union3>
 }
 
-export type SessionMessageToolStateCompleted = {
+export type SessionMessageToolStateCompletedEncoded = {
   status: "completed"
   input: {
     [key: string]: unknown
   }
-  attachments?: Array<PromptFileAttachment>
-  content: Array<ToolTextContent | ToolFileContent>
-  outputPaths?: Array<string>
+  attachments?: Array<PromptFileAttachmentEncoded>
+  content: Array<Union3>
+  outputPaths?: Union4
   structured: {
     [key: string]: unknown
   }
   result?: unknown
 }
 
-export type SessionMessageToolStateError = {
+export type SessionMessageToolStateErrorEncoded = {
   status: "error"
   input: {
     [key: string]: unknown
   }
-  content: Array<ToolTextContent | ToolFileContent>
+  content: Array<Union3>
   structured: {
     [key: string]: unknown
   }
@@ -4958,28 +4806,20 @@ export type SessionMessageToolStateError = {
   result?: unknown
 }
 
-export type SessionMessageAssistantTool = {
+export type SessionMessageAssistantToolEncoded = {
   type: "tool"
   id: string
   name: string
   provider?: {
     executed: boolean
-    metadata?: {
-      [key: string]: {
-        [key: string]: unknown
-      }
-    }
-    resultMetadata?: {
-      [key: string]: {
-        [key: string]: unknown
-      }
-    }
+    metadata?: Objects30
+    resultMetadata?: Objects30
   }
   state:
-    | SessionMessageToolStatePending
-    | SessionMessageToolStateRunning
-    | SessionMessageToolStateCompleted
-    | SessionMessageToolStateError
+    | SessionMessageToolStatePendingEncoded
+    | SessionMessageToolStateRunningEncoded
+    | SessionMessageToolStateCompletedEncoded
+    | SessionMessageToolStateErrorEncoded
   time: {
     created: number
     ran?: number
@@ -4988,23 +4828,19 @@ export type SessionMessageAssistantTool = {
   }
 }
 
-export type SessionMessageAssistant = {
+export type SessionMessageAssistantEncoded = {
   id: string
-  metadata?: {
-    [key: string]: unknown
-  }
+  metadata?: Union47
   time: {
     created: number
     completed?: number
   }
   type: "assistant"
   agent: string
-  model: {
-    id: string
-    providerID: string
-    variant?: string
-  }
-  content: Array<SessionMessageAssistantText | SessionMessageAssistantReasoning | SessionMessageAssistantTool>
+  model: Objects13
+  content: Array<
+    SessionMessageAssistantTextEncoded | SessionMessageAssistantReasoningEncoded | SessionMessageAssistantToolEncoded
+  >
   snapshot?: {
     start?: string
     end?: string
@@ -5023,31 +4859,27 @@ export type SessionMessageAssistant = {
   error?: SessionErrorUnknown
 }
 
-export type SessionMessageCompaction = {
+export type SessionMessageCompactionEncoded = {
   type: "compaction"
   reason: "auto" | "manual"
   summary: string
   recent: string
   id: string
-  metadata?: {
-    [key: string]: unknown
-  }
-  time: {
-    created: number
-  }
+  metadata?: Union47
+  time: Objects113
 }
 
 export type SessionMessage =
-  | SessionMessageAgentSwitched
-  | SessionMessageModelSwitched
-  | SessionMessageUser
-  | SessionMessageSynthetic
-  | SessionMessageSystem
-  | SessionMessageShell
-  | SessionMessageAssistant
-  | SessionMessageCompaction
+  | SessionMessageAgentSwitchedEncoded
+  | SessionMessageModelSwitchedEncoded
+  | SessionMessageUserEncoded
+  | SessionMessageSyntheticEncoded
+  | SessionMessageSystemEncoded
+  | SessionMessageShellEncoded
+  | SessionMessageAssistantEncoded
+  | SessionMessageCompactionEncoded
 
-export type ModelV2Info = {
+export type ModelV2InfoEncoded = {
   id: string
   providerID: string
   family?: string
@@ -5058,17 +4890,13 @@ export type ModelV2Info = {
         type: "aisdk"
         package: string
         url?: string
-        settings?: {
-          [key: string]: unknown
-        }
+        settings?: Union48
       }
     | {
         id: string
         type: "native"
         url?: string
-        settings: {
-          [key: string]: unknown
-        }
+        settings: Objects114
       }
   capabilities: {
     tools: boolean
@@ -5076,51 +4904,21 @@ export type ModelV2Info = {
     output: Array<string>
   }
   request: {
-    headers: {
-      [key: string]: string
-    }
-    body: {
-      [key: string]: unknown
-    }
-    generation?: {
-      maxTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      temperature?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      topP?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      topK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      frequencyPenalty?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      presencePenalty?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      seed?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      stop?: Array<string>
-    }
-    options?: {
-      [key: string]: unknown
-    }
+    headers: Objects115
+    body: Objects116
+    generation?: Objects117
+    options?: Objects118
     variant?: string
   }
   variants: Array<{
     id: string
-    headers: {
-      [key: string]: string
-    }
-    body: {
-      [key: string]: unknown
-    }
-    generation?: {
-      maxTokens?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      temperature?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      topP?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      topK?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      frequencyPenalty?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      presencePenalty?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      seed?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      stop?: Array<string>
-    }
-    options?: {
-      [key: string]: unknown
-    }
+    headers: Objects115
+    body: Objects116
+    generation?: Objects117
+    options?: Objects118
   }>
   time: {
-    released: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    released: number
   }
   cost: Array<{
     tier?: {
@@ -5143,7 +4941,7 @@ export type ModelV2Info = {
   }
 }
 
-export type ProviderV2Info = {
+export type ProviderV2InfoEncoded = {
   id: string
   name: string
   disabled?: boolean
@@ -5152,25 +4950,14 @@ export type ProviderV2Info = {
         type: "aisdk"
         package: string
         url?: string
-        settings?: {
-          [key: string]: unknown
-        }
+        settings?: Union48
       }
     | {
         type: "native"
         url?: string
-        settings: {
-          [key: string]: unknown
-        }
+        settings: Objects114
       }
-  request: {
-    headers: {
-      [key: string]: string
-    }
-    body: {
-      [key: string]: unknown
-    }
-  }
+  request: Objects112
 }
 
 export type IntegrationWhen = {
@@ -5229,21 +5016,21 @@ export type ConnectionEnvInfo = {
 
 export type ConnectionInfo = ConnectionCredentialInfo | ConnectionEnvInfo
 
-export type IntegrationInfo = {
+export type IntegrationInfoEncoded = {
   id: string
   name: string
   methods: Array<IntegrationOAuthMethod | IntegrationKeyMethod | IntegrationEnvMethod>
   connections: Array<ConnectionInfo>
 }
 
-export type IntegrationAttempt = {
+export type IntegrationAttemptEncoded = {
   attemptID: string
   url: string
   instructions: string
   mode: "auto" | "code"
   time: {
-    created: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    expires: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    created: number | "Infinity" | "-Infinity" | "NaN"
+    expires: number | "Infinity" | "-Infinity" | "NaN"
   }
 }
 
@@ -5251,11 +5038,9 @@ export type PermissionV2Request = {
   id: string
   sessionID: string
   action: string
-  resources: Array<string>
-  save?: Array<string>
-  metadata?: {
-    [key: string]: unknown
-  }
+  resources: Arrays
+  save?: Union5
+  metadata?: Union6
   source?: PermissionV2Source
 }
 
@@ -5266,45 +5051,38 @@ export type PermissionSavedInfo = {
   resource: string
 }
 
-export type FileSystemEntry = {
+export type FileSystemEntryEncoded = {
   path: string
   type: "file" | "directory"
   mime: string
-  size?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-  modified?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  size?: number | "Infinity" | "-Infinity" | "NaN"
+  modified?: number | "Infinity" | "-Infinity" | "NaN"
   mode?: string
 }
 
-export type CommandV2Info = {
+export type CommandV2InfoEncoded = {
   name: string
   template: string
   description?: string
   agent?: string
-  model?: {
-    id: string
-    providerID: string
-    variant?: string
-  }
+  model?: Objects13
   subtask?: boolean
 }
 
-export type SkillV2Info = {
+export type SkillV2InfoEncoded = {
   name: string
   description?: string
   slash?: boolean
   location: string
   content: string
-  metadata?: SkillV2Metadata
+  metadata?: SkillV2MetadataEncoded
   source?: "embedded" | "directory" | "url"
 }
 
 export type QuestionV2Request = {
   id: string
   sessionID: string
-  /**
-   * Questions to ask
-   */
-  questions: Array<QuestionV2Info>
+  questions: Arrays5
   tool?: QuestionV2Tool
 }
 
@@ -5315,14 +5093,14 @@ export type QuestionV2Reply = {
   answers: Array<QuestionV2Answer>
 }
 
-export type ReferenceLocalSource = {
+export type ReferenceLocalSourceEncoded = {
   type: "local"
   path: string
   description?: string
   hidden?: boolean
 }
 
-export type ReferenceGitSource = {
+export type ReferenceGitSourceEncoded = {
   type: "git"
   repository: string
   branch?: string
@@ -5330,12 +5108,12 @@ export type ReferenceGitSource = {
   hidden?: boolean
 }
 
-export type ReferenceInfo = {
+export type ReferenceInfoEncoded = {
   name: string
   path: string
   description?: string
   hidden?: boolean
-  source: ReferenceLocalSource | ReferenceGitSource
+  source: ReferenceLocalSourceEncoded | ReferenceGitSourceEncoded
 }
 
 export type ProjectCopyCopy = {
@@ -5383,7 +5161,7 @@ export type AgentTaskInfo = {
   status: string
   autoRun: boolean
   subagentTypes?: Array<string>
-  lastHeartbeat?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  lastHeartbeat?: number | "Infinity" | "-Infinity" | "NaN"
   checkpointAnchorID?: string
   worktree?: string
   error?: string
@@ -5396,11 +5174,11 @@ export type AgentTaskInfo = {
   smallProviderID?: string
   smallModelID?: string
   schedule?: string
-  nextRunAt?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-  lastRunAt?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-  runCount?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-  createdAt: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-  updatedAt: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  nextRunAt?: number | "Infinity" | "-Infinity" | "NaN"
+  lastRunAt?: number | "Infinity" | "-Infinity" | "NaN"
+  runCount?: number | "Infinity" | "-Infinity" | "NaN"
+  createdAt: number | "Infinity" | "-Infinity" | "NaN"
+  updatedAt: number | "Infinity" | "-Infinity" | "NaN"
 }
 
 export type AgentTaskUpdateBody = {
@@ -5423,958 +5201,505 @@ export type AgentTaskUpdateBody = {
 export type EventPluginAdded = {
   id: string
   type: "plugin.added"
-  properties: {
-    id: string
-  }
+  properties: Objects
 }
 
 export type EventPluginFailed = {
   id: string
   type: "plugin.failed"
-  properties: {
-    plugin: string
-    stage?: "install" | "compatibility" | "entry" | "register"
-    message: string
-  }
+  properties: Objects1
 }
 
 export type EventIntegrationUpdated = {
   id: string
   type: "integration.updated"
-  properties: {
-    [key: string]: unknown
-  }
+  properties: Objects2
 }
 
 export type EventCatalogUpdated = {
   id: string
   type: "catalog.updated"
-  properties: {
-    [key: string]: unknown
-  }
+  properties: Objects3
 }
 
 export type EventSessionCreated = {
   id: string
   type: "session.created"
-  properties: {
-    sessionID: string
-    info: Session
-  }
+  properties: Objects4
 }
 
 export type EventSessionUpdated = {
   id: string
   type: "session.updated"
-  properties: {
-    sessionID: string
-    info: Session
-  }
+  properties: Objects5
 }
 
 export type EventSessionDeleted = {
   id: string
   type: "session.deleted"
-  properties: {
-    sessionID: string
-    info: Session
-  }
+  properties: Objects6
 }
 
 export type EventMessageUpdated = {
   id: string
   type: "message.updated"
-  properties: {
-    sessionID: string
-    info: Message
-  }
+  properties: Objects7
 }
 
 export type EventMessageRemoved = {
   id: string
   type: "message.removed"
-  properties: {
-    sessionID: string
-    messageID: string
-  }
+  properties: Objects8
 }
 
 export type EventMessagePartUpdated = {
   id: string
   type: "message.part.updated"
-  properties: {
-    sessionID: string
-    part: Part
-    time: number
-  }
+  properties: Objects9
 }
 
 export type EventMessagePartRemoved = {
   id: string
   type: "message.part.removed"
-  properties: {
-    sessionID: string
-    messageID: string
-    partID: string
-  }
+  properties: Objects10
 }
 
 export type EventSessionNextAgentSwitched = {
   id: string
   type: "session.next.agent.switched"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    agent: string
-  }
+  properties: Objects11
 }
 
 export type EventSessionNextModelSwitched = {
   id: string
   type: "session.next.model.switched"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    model: {
-      id: string
-      providerID: string
-      variant?: string
-    }
-  }
+  properties: Objects12
 }
 
 export type EventSessionNextMoved = {
   id: string
   type: "session.next.moved"
-  properties: {
-    timestamp: number
-    sessionID: string
-    location: LocationRef
-    subdirectory?: string
-  }
+  properties: Objects14
 }
 
 export type EventSessionNextPrompted = {
   id: string
   type: "session.next.prompted"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    prompt: Prompt
-    delivery: "steer" | "queue"
-  }
+  properties: Objects15
 }
 
 export type EventSessionNextPromptAdmitted = {
   id: string
   type: "session.next.prompt.admitted"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    prompt: Prompt
-    delivery: "steer" | "queue"
-  }
+  properties: Objects16
 }
 
 export type EventSessionNextPromptPromoted = {
   id: string
   type: "session.next.prompt.promoted"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    prompt: Prompt
-    timeCreated: number
-  }
+  properties: Objects17
 }
 
 export type EventSessionNextInterruptRequested = {
   id: string
   type: "session.next.interrupt.requested"
-  properties: {
-    timestamp: number
-    sessionID: string
-  }
+  properties: Objects18
 }
 
 export type EventSessionNextContextUpdated = {
   id: string
   type: "session.next.context.updated"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    text: string
-  }
+  properties: Objects19
 }
 
 export type EventSessionNextSynthetic = {
   id: string
   type: "session.next.synthetic"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    text: string
-  }
+  properties: Objects20
 }
 
 export type EventSessionNextShellStarted = {
   id: string
   type: "session.next.shell.started"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    callID: string
-    command: string
-  }
+  properties: Objects21
 }
 
 export type EventSessionNextShellEnded = {
   id: string
   type: "session.next.shell.ended"
-  properties: {
-    timestamp: number
-    sessionID: string
-    callID: string
-    output: string
-  }
+  properties: Objects22
 }
 
 export type EventSessionNextStepStarted = {
   id: string
   type: "session.next.step.started"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    agent: string
-    model: {
-      id: string
-      providerID: string
-      variant?: string
-    }
-    snapshot?: string
-  }
+  properties: Objects23
 }
 
 export type EventSessionNextStepEnded = {
   id: string
   type: "session.next.step.ended"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    finish: string
-    cost: number
-    tokens: {
-      input: number
-      output: number
-      reasoning: number
-      cache: {
-        read: number
-        write: number
-      }
-    }
-    snapshot?: string
-  }
+  properties: Objects24
 }
 
 export type EventSessionNextStepFailed = {
   id: string
   type: "session.next.step.failed"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    error: SessionErrorUnknown
-  }
+  properties: Objects25
 }
 
 export type EventSessionNextTextStarted = {
   id: string
   type: "session.next.text.started"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    textID: string
-  }
+  properties: Objects26
 }
 
 export type EventSessionNextTextDelta = {
   id: string
   type: "session.next.text.delta"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    textID: string
-    delta: string
-  }
+  properties: Objects27
 }
 
 export type EventSessionNextTextEnded = {
   id: string
   type: "session.next.text.ended"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    textID: string
-    text: string
-  }
+  properties: Objects28
 }
 
 export type EventSessionNextReasoningStarted = {
   id: string
   type: "session.next.reasoning.started"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    reasoningID: string
-    providerMetadata?: {
-      [key: string]: {
-        [key: string]: unknown
-      }
-    }
-  }
+  properties: Objects29
 }
 
 export type EventSessionNextReasoningDelta = {
   id: string
   type: "session.next.reasoning.delta"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    reasoningID: string
-    delta: string
-  }
+  properties: Objects31
 }
 
 export type EventSessionNextReasoningEnded = {
   id: string
   type: "session.next.reasoning.ended"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    reasoningID: string
-    text: string
-    providerMetadata?: {
-      [key: string]: {
-        [key: string]: unknown
-      }
-    }
-  }
+  properties: Objects32
 }
 
 export type EventSessionNextToolInputStarted = {
   id: string
   type: "session.next.tool.input.started"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    callID: string
-    name: string
-  }
+  properties: Objects33
 }
 
 export type EventSessionNextToolInputDelta = {
   id: string
   type: "session.next.tool.input.delta"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    callID: string
-    delta: string
-  }
+  properties: Objects34
 }
 
 export type EventSessionNextToolInputEnded = {
   id: string
   type: "session.next.tool.input.ended"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    callID: string
-    text: string
-  }
+  properties: Objects35
 }
 
 export type EventSessionNextToolCalled = {
   id: string
   type: "session.next.tool.called"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    callID: string
-    tool: string
-    input: {
-      [key: string]: unknown
-    }
-    provider: {
-      executed: boolean
-      metadata?: {
-        [key: string]: {
-          [key: string]: unknown
-        }
-      }
-    }
-  }
+  properties: Objects36
 }
 
 export type EventSessionNextToolProgress = {
   id: string
   type: "session.next.tool.progress"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    callID: string
-    structured: {
-      [key: string]: unknown
-    }
-    content: Array<ToolTextContent | ToolFileContent>
-  }
+  properties: Objects37
 }
 
 export type EventSessionNextToolSuccess = {
   id: string
   type: "session.next.tool.success"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    callID: string
-    structured: {
-      [key: string]: unknown
-    }
-    content: Array<ToolTextContent | ToolFileContent>
-    outputPaths?: Array<string>
-    result?: unknown
-    provider: {
-      executed: boolean
-      metadata?: {
-        [key: string]: {
-          [key: string]: unknown
-        }
-      }
-    }
-  }
+  properties: Objects38
 }
 
 export type EventSessionNextToolFailed = {
   id: string
   type: "session.next.tool.failed"
-  properties: {
-    timestamp: number
-    sessionID: string
-    assistantMessageID: string
-    callID: string
-    error: SessionErrorUnknown
-    result?: unknown
-    provider: {
-      executed: boolean
-      metadata?: {
-        [key: string]: {
-          [key: string]: unknown
-        }
-      }
-    }
-  }
+  properties: Objects39
 }
 
 export type EventSessionNextRetried = {
   id: string
   type: "session.next.retried"
-  properties: {
-    timestamp: number
-    sessionID: string
-    attempt: number
-    error: SessionNextRetryError
-  }
+  properties: Objects40
 }
 
 export type EventSessionNextCompactionStarted = {
   id: string
   type: "session.next.compaction.started"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    reason: "auto" | "manual"
-  }
+  properties: Objects41
 }
 
 export type EventSessionNextCompactionDelta = {
   id: string
   type: "session.next.compaction.delta"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    text: string
-  }
+  properties: Objects42
 }
 
 export type EventSessionNextCompactionEnded = {
   id: string
   type: "session.next.compaction.ended"
-  properties: {
-    timestamp: number
-    sessionID: string
-    messageID: string
-    reason: "auto" | "manual"
-    text: string
-    recent: string
-  }
+  properties: Objects43
 }
 
 export type EventMessagePartDelta = {
   id: string
   type: "message.part.delta"
-  properties: {
-    sessionID: string
-    messageID: string
-    partID: string
-    field: string
-    delta: string
-  }
+  properties: Objects44
 }
 
 export type EventModelsDevRefreshed = {
   id: string
   type: "models-dev.refreshed"
-  properties: {
-    [key: string]: unknown
-  }
+  properties: Objects45
 }
 
 export type EventSessionDiff = {
   id: string
   type: "session.diff"
-  properties: {
-    sessionID: string
-    diff: Array<SnapshotFileDiff>
-  }
+  properties: Objects46
 }
 
 export type EventSessionError = {
   id: string
   type: "session.error"
-  properties: {
-    sessionID?: string
-    error?:
-      | ProviderAuthError
-      | UnknownError
-      | MessageOutputLengthError
-      | MessageAbortedError
-      | StructuredOutputError
-      | ContextOverflowError
-      | ContentFilterError
-      | ApiError
-  }
+  properties: Objects47
 }
 
 export type EventLspUpdated = {
   id: string
   type: "lsp.updated"
-  properties: {
-    [key: string]: unknown
-  }
+  properties: Objects48
 }
 
 export type EventMcpToolsChanged = {
   id: string
   type: "mcp.tools.changed"
-  properties: {
-    server: string
-  }
+  properties: Objects53
 }
 
 export type EventMcpBrowserOpenFailed = {
   id: string
   type: "mcp.browser.open.failed"
-  properties: {
-    mcpName: string
-    url: string
-  }
+  properties: Objects54
 }
 
 export type EventPermissionV2Asked = {
   id: string
   type: "permission.v2.asked"
-  properties: {
-    id: string
-    sessionID: string
-    action: string
-    resources: Array<string>
-    save?: Array<string>
-    metadata?: {
-      [key: string]: unknown
-    }
-    source?: PermissionV2Source
-  }
+  properties: Objects55
 }
 
 export type EventPermissionV2Replied = {
   id: string
   type: "permission.v2.replied"
-  properties: {
-    sessionID: string
-    requestID: string
-    reply: PermissionV2Reply
-  }
+  properties: Objects56
 }
 
 export type EventPermissionAsked = {
   id: string
   type: "permission.asked"
-  properties: {
-    id: string
-    sessionID: string
-    permission: string
-    patterns: Array<string>
-    metadata: {
-      [key: string]: unknown
-    }
-    always: Array<string>
-    tool?: {
-      messageID: string
-      callID: string
-    }
-  }
+  properties: Objects57
 }
 
 export type EventPermissionReplied = {
   id: string
   type: "permission.replied"
-  properties: {
-    sessionID: string
-    requestID: string
-    reply: "once" | "always" | "reject"
-  }
+  properties: Objects59
 }
 
 export type EventCommandExecuted = {
   id: string
   type: "command.executed"
-  properties: {
-    name: string
-    sessionID: string
-    arguments: string
-    messageID: string
-  }
+  properties: Objects60
 }
 
 export type EventProjectUpdated = {
   id: string
   type: "project.updated"
-  properties: {
-    id: string
-    worktree: string
-    vcs?: "git"
-    name?: string
-    icon?: {
-      url?: string
-      override?: string
-      color?: string
-    }
-    commands?: {
-      /**
-       * Startup script to run when creating a new workspace (worktree)
-       */
-      start?: string
-    }
-    time: {
-      created: number
-      updated: number
-      initialized?: number
-    }
-    sandboxes: Array<string>
-  }
+  properties: Objects61
 }
 
 export type EventFileWatcherUpdated = {
   id: string
   type: "file.watcher.updated"
-  properties: {
-    file: string
-    event: "add" | "change" | "unlink"
-  }
+  properties: Objects65
 }
 
 export type EventVcsBranchUpdated = {
   id: string
   type: "vcs.branch.updated"
-  properties: {
-    branch?: string
-  }
+  properties: Objects66
 }
 
 export type EventReferenceUpdated = {
   id: string
   type: "reference.updated"
-  properties: {
-    [key: string]: unknown
-  }
+  properties: Objects67
 }
 
 export type EventProjectDirectoriesUpdated = {
   id: string
   type: "project.directories.updated"
-  properties: {
-    projectID: string
-  }
+  properties: Objects68
 }
 
 export type EventFileEdited = {
   id: string
   type: "file.edited"
-  properties: {
-    file: string
-  }
+  properties: Objects69
 }
 
 export type EventPtyCreated = {
   id: string
   type: "pty.created"
-  properties: {
-    info: Pty
-  }
+  properties: Objects70
 }
 
 export type EventPtyUpdated = {
   id: string
   type: "pty.updated"
-  properties: {
-    info: Pty
-  }
+  properties: Objects71
 }
 
 export type EventPtyExited = {
   id: string
   type: "pty.exited"
-  properties: {
-    id: string
-    exitCode: number
-  }
+  properties: Objects72
 }
 
 export type EventPtyDeleted = {
   id: string
   type: "pty.deleted"
-  properties: {
-    id: string
-  }
+  properties: Objects73
 }
 
 export type EventQuestionV2Asked = {
   id: string
   type: "question.v2.asked"
-  properties: {
-    id: string
-    sessionID: string
-    /**
-     * Questions to ask
-     */
-    questions: Array<QuestionV2Info>
-    tool?: QuestionV2Tool
-  }
+  properties: Objects74
 }
 
 export type EventQuestionV2Replied = {
   id: string
   type: "question.v2.replied"
-  properties: {
-    sessionID: string
-    requestID: string
-    answers: Array<QuestionV2Answer>
-  }
+  properties: Objects75
 }
 
 export type EventQuestionV2Rejected = {
   id: string
   type: "question.v2.rejected"
-  properties: {
-    sessionID: string
-    requestID: string
-  }
+  properties: Objects76
 }
 
 export type EventTodoUpdated = {
   id: string
   type: "todo.updated"
-  properties: {
-    sessionID: string
-    todos: Array<Todo>
-  }
+  properties: Objects77
 }
 
 export type EventReminderUpdated = {
   id: string
   type: "reminder.updated"
-  properties: {
-    sessionID: string
-    reminders: Array<{
-      id: string
-      text: string
-      createdBy: string
-      priority: string
-      tags: Array<string>
-      done: boolean
-      createdAt: number | "NaN" | "Infinity" | "-Infinity"
-    }>
-  }
+  properties: Objects78
 }
 
 export type EventAnchorCreated = {
   id: string
   type: "anchor.created"
-  properties: {
-    sessionID: string
-    anchorID: string
-    epoch: number | "NaN" | "Infinity" | "-Infinity"
-    degraded: boolean
-  }
+  properties: Objects79
 }
 
 export type EventTaskUpdated = {
   id: string
   type: "task.updated"
-  properties: {
-    taskID: string
-    status: string
-    sessionID: string
-  }
+  properties: Objects80
 }
 
 export type EventQuestionAsked = {
   id: string
   type: "question.asked"
-  properties: {
-    id: string
-    sessionID: string
-    /**
-     * Questions to ask
-     */
-    questions: Array<QuestionInfo>
-    tool?: QuestionTool
-  }
+  properties: Objects81
 }
 
 export type EventQuestionReplied = {
   id: string
   type: "question.replied"
-  properties: {
-    sessionID: string
-    requestID: string
-    answers: Array<QuestionAnswer>
-  }
+  properties: Objects82
 }
 
 export type EventQuestionRejected = {
   id: string
   type: "question.rejected"
-  properties: {
-    sessionID: string
-    requestID: string
-  }
+  properties: Objects83
 }
 
 export type EventServerConnected = {
   id: string
   type: "server.connected"
-  properties: {
-    [key: string]: unknown
-  }
+  properties: Objects84
 }
 
 export type EventGlobalDisposed = {
   id: string
   type: "global.disposed"
-  properties: {
-    [key: string]: unknown
-  }
+  properties: Objects85
 }
 
 export type EventSessionStatus = {
   id: string
   type: "session.status"
-  properties: {
-    sessionID: string
-    status: SessionStatus
-  }
+  properties: Objects86
 }
 
 export type EventSessionIdle = {
   id: string
   type: "session.idle"
-  properties: {
-    sessionID: string
-  }
+  properties: Objects87
 }
 
 export type EventSessionCompacted = {
   id: string
   type: "session.compacted"
-  properties: {
-    sessionID: string
-  }
+  properties: Objects88
 }
 
 export type EventWorkspaceReady = {
   id: string
   type: "workspace.ready"
-  properties: {
-    name: string
-  }
+  properties: Objects89
 }
 
 export type EventWorkspaceFailed = {
   id: string
   type: "workspace.failed"
-  properties: {
-    message: string
-  }
+  properties: Objects90
 }
 
 export type EventWorkspaceStatus = {
   id: string
   type: "workspace.status"
-  properties: {
-    workspaceID: string
-    status: "connected" | "connecting" | "disconnected" | "error"
-  }
+  properties: Objects91
 }
 
 export type EventWorktreeReady = {
   id: string
   type: "worktree.ready"
-  properties: {
-    name: string
-    branch?: string
-  }
+  properties: Objects92
 }
 
 export type EventWorktreeFailed = {
   id: string
   type: "worktree.failed"
-  properties: {
-    message: string
-  }
+  properties: Objects93
 }
 
 export type BadRequestError = {
@@ -6382,6 +5707,13 @@ export type BadRequestError = {
   data: {
     message: string
     kind?: "Params" | "Headers" | "Query" | "Body" | "Payload"
+  }
+}
+
+export type NotFoundError = {
+  name: "NotFoundError"
+  data: {
+    message: string
   }
 }
 
@@ -6398,7 +5730,7 @@ export type AuthRemoveErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type AuthRemoveError = AuthRemoveErrors[keyof AuthRemoveErrors]
@@ -6425,7 +5757,7 @@ export type AuthSetErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type AuthSetError = AuthSetErrors[keyof AuthSetErrors]
@@ -6469,7 +5801,7 @@ export type AppLogErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type AppLogError = AppLogErrors[keyof AppLogErrors]
@@ -6498,7 +5830,7 @@ export type ExperimentalControlPlaneMoveSessionErrors = {
   /**
    * MoveSessionError | InvalidRequestError
    */
-  400: MoveSessionError | InvalidRequestError
+  400: MoveSessionErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type ExperimentalControlPlaneMoveSessionError =
@@ -6523,9 +5855,9 @@ export type GlobalHealthData = {
 
 export type GlobalHealthErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type GlobalHealthError = GlobalHealthErrors[keyof GlobalHealthErrors]
@@ -6551,9 +5883,9 @@ export type GlobalEventData = {
 
 export type GlobalEventErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type GlobalEventError = GlobalEventErrors[keyof GlobalEventErrors]
@@ -6576,9 +5908,9 @@ export type GlobalConfigGetData = {
 
 export type GlobalConfigGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type GlobalConfigGetError = GlobalConfigGetErrors[keyof GlobalConfigGetErrors]
@@ -6603,7 +5935,7 @@ export type GlobalConfigUpdateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type GlobalConfigUpdateError = GlobalConfigUpdateErrors[keyof GlobalConfigUpdateErrors]
@@ -6626,9 +5958,9 @@ export type GlobalDisposeData = {
 
 export type GlobalDisposeErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type GlobalDisposeError = GlobalDisposeErrors[keyof GlobalDisposeErrors]
@@ -6655,7 +5987,7 @@ export type GlobalUpgradeErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type GlobalUpgradeError = GlobalUpgradeErrors[keyof GlobalUpgradeErrors]
@@ -6686,9 +6018,9 @@ export type GlobalFeaturesGetData = {
 
 export type GlobalFeaturesGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type GlobalFeaturesGetError = GlobalFeaturesGetErrors[keyof GlobalFeaturesGetErrors]
@@ -6711,9 +6043,9 @@ export type GlobalRestartData = {
 
 export type GlobalRestartErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type GlobalRestartError = GlobalRestartErrors[keyof GlobalRestartErrors]
@@ -6758,9 +6090,9 @@ export type ConfigGetData = {
 
 export type ConfigGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ConfigGetError = ConfigGetErrors[keyof ConfigGetErrors]
@@ -6788,7 +6120,7 @@ export type ConfigUpdateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type ConfigUpdateError = ConfigUpdateErrors[keyof ConfigUpdateErrors]
@@ -6814,9 +6146,9 @@ export type ConfigProvidersData = {
 
 export type ConfigProvidersErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ConfigProvidersError = ConfigProvidersErrors[keyof ConfigProvidersErrors]
@@ -6827,9 +6159,7 @@ export type ConfigProvidersResponses = {
    */
   200: {
     providers: Array<Provider>
-    default: {
-      [key: string]: string
-    }
+    default: Objects97
   }
 }
 
@@ -6847,9 +6177,9 @@ export type ConfigRemoveComposerKeyData = {
 
 export type ConfigRemoveComposerKeyErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ConfigRemoveComposerKeyError = ConfigRemoveComposerKeyErrors[keyof ConfigRemoveComposerKeyErrors]
@@ -6877,9 +6207,9 @@ export type ConfigComposerKeyStatusData = {
 
 export type ConfigComposerKeyStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ConfigComposerKeyStatusError = ConfigComposerKeyStatusErrors[keyof ConfigComposerKeyStatusErrors]
@@ -6911,7 +6241,7 @@ export type ConfigSetComposerKeyErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type ConfigSetComposerKeyError = ConfigSetComposerKeyErrors[keyof ConfigSetComposerKeyErrors]
@@ -6939,9 +6269,9 @@ export type ExperimentalCapabilitiesGetData = {
 
 export type ExperimentalCapabilitiesGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ExperimentalCapabilitiesGetError =
@@ -6969,13 +6299,13 @@ export type ExperimentalConsoleGetData = {
 
 export type ExperimentalConsoleGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * InternalServerError
    */
-  500: EffectHttpApiErrorInternalServerError
+  500: EffectHttpApiErrorInternalServerErrorEncoded
 }
 
 export type ExperimentalConsoleGetError = ExperimentalConsoleGetErrors[keyof ExperimentalConsoleGetErrors]
@@ -7001,13 +6331,13 @@ export type ExperimentalConsoleListOrgsData = {
 
 export type ExperimentalConsoleListOrgsErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * InternalServerError
    */
-  500: EffectHttpApiErrorInternalServerError
+  500: EffectHttpApiErrorInternalServerErrorEncoded
 }
 
 export type ExperimentalConsoleListOrgsError =
@@ -7071,7 +6401,7 @@ export type ExperimentalConsoleLoginErrors = {
   /**
    * ConsoleApiError | InvalidRequestError
    */
-  400: ConsoleApiError | InvalidRequestError
+  400: ConsoleApiErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type ExperimentalConsoleLoginError = ExperimentalConsoleLoginErrors[keyof ExperimentalConsoleLoginErrors]
@@ -7102,7 +6432,7 @@ export type ExperimentalConsolePollErrors = {
   /**
    * ConsoleApiError | InvalidRequestError
    */
-  400: ConsoleApiError | InvalidRequestError
+  400: ConsoleApiErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type ExperimentalConsolePollError = ExperimentalConsolePollErrors[keyof ExperimentalConsolePollErrors]
@@ -7132,7 +6462,7 @@ export type ExperimentalConsoleCancelErrors = {
   /**
    * ConsoleApiError | InvalidRequestError
    */
-  400: ConsoleApiError | InvalidRequestError
+  400: ConsoleApiErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type ExperimentalConsoleCancelError = ExperimentalConsoleCancelErrors[keyof ExperimentalConsoleCancelErrors]
@@ -7163,7 +6493,7 @@ export type ExperimentalConsoleLogoutErrors = {
   /**
    * ConsoleApiError | InvalidRequestError
    */
-  400: ConsoleApiError | InvalidRequestError
+  400: ConsoleApiErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type ExperimentalConsoleLogoutError = ExperimentalConsoleLogoutErrors[keyof ExperimentalConsoleLogoutErrors]
@@ -7194,7 +6524,7 @@ export type ToolListErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type ToolListError = ToolListErrors[keyof ToolListErrors]
@@ -7222,7 +6552,7 @@ export type ToolIdsErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type ToolIdsError = ToolIdsErrors[keyof ToolIdsErrors]
@@ -7250,7 +6580,7 @@ export type WorktreeRemoveErrors = {
   /**
    * WorktreeError | InvalidRequestError
    */
-  400: WorktreeError | InvalidRequestError
+  400: WorktreeErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type WorktreeRemoveError = WorktreeRemoveErrors[keyof WorktreeRemoveErrors]
@@ -7278,7 +6608,7 @@ export type WorktreeListErrors = {
   /**
    * WorktreeError | InvalidRequestError
    */
-  400: WorktreeError | InvalidRequestError
+  400: WorktreeErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type WorktreeListError = WorktreeListErrors[keyof WorktreeListErrors]
@@ -7306,7 +6636,7 @@ export type WorktreeCreateErrors = {
   /**
    * WorktreeError | InvalidRequestError
    */
-  400: WorktreeError | InvalidRequestError
+  400: WorktreeErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type WorktreeCreateError = WorktreeCreateErrors[keyof WorktreeCreateErrors]
@@ -7334,7 +6664,7 @@ export type WorktreeResetErrors = {
   /**
    * WorktreeError | InvalidRequestError
    */
-  400: WorktreeError | InvalidRequestError
+  400: WorktreeErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type WorktreeResetError = WorktreeResetErrors[keyof WorktreeResetErrors]
@@ -7366,9 +6696,9 @@ export type ExperimentalSessionListData = {
 
 export type ExperimentalSessionListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ExperimentalSessionListError = ExperimentalSessionListErrors[keyof ExperimentalSessionListErrors]
@@ -7398,7 +6728,7 @@ export type ExperimentalSessionBackgroundErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type ExperimentalSessionBackgroundError =
@@ -7426,9 +6756,9 @@ export type ExperimentalResourceListData = {
 
 export type ExperimentalResourceListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ExperimentalResourceListError = ExperimentalResourceListErrors[keyof ExperimentalResourceListErrors]
@@ -7458,9 +6788,9 @@ export type FindTextData = {
 
 export type FindTextErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type FindTextError = FindTextErrors[keyof FindTextErrors]
@@ -7506,9 +6836,9 @@ export type FindFilesData = {
 
 export type FindFilesErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type FindFilesError = FindFilesErrors[keyof FindFilesErrors]
@@ -7535,9 +6865,9 @@ export type FindSymbolsData = {
 
 export type FindSymbolsErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type FindSymbolsError = FindSymbolsErrors[keyof FindSymbolsErrors]
@@ -7564,9 +6894,9 @@ export type FileListData = {
 
 export type FileListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type FileListError = FileListErrors[keyof FileListErrors]
@@ -7593,9 +6923,9 @@ export type FileReadData = {
 
 export type FileReadErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type FileReadError = FileReadErrors[keyof FileReadErrors]
@@ -7621,9 +6951,9 @@ export type FileStatusData = {
 
 export type FileStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type FileStatusError = FileStatusErrors[keyof FileStatusErrors]
@@ -7637,6 +6967,162 @@ export type FileStatusResponses = {
 
 export type FileStatusResponse = FileStatusResponses[keyof FileStatusResponses]
 
+export type ArtifactListData = {
+  body?: never
+  path: {
+    sessionID: string
+  }
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/session/{sessionID}/artifact"
+}
+
+export type ArtifactListErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
+}
+
+export type ArtifactListError = ArtifactListErrors[keyof ArtifactListErrors]
+
+export type ArtifactListResponses = {
+  /**
+   * Session artifacts
+   */
+  200: Array<{
+    id: string
+    virtualPath: string
+    mimeType: string
+    sizeBytes: number | "Infinity" | "-Infinity" | "NaN"
+    sha256: string
+    sourceKind: string
+    originalName?: string
+    createdAt: number | "Infinity" | "-Infinity" | "NaN"
+    retentionUntil?: number | "Infinity" | "-Infinity" | "NaN"
+  }>
+}
+
+export type ArtifactListResponse = ArtifactListResponses[keyof ArtifactListResponses]
+
+export type ArtifactUploadData = {
+  body?: {
+    virtualPath: string
+    mimeType: string
+    originalName: string
+    sourceKind: "attachment" | "user_upload"
+    contentBase64: string
+  }
+  path: {
+    sessionID: string
+  }
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/session/{sessionID}/artifact"
+}
+
+export type ArtifactUploadErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
+}
+
+export type ArtifactUploadError = ArtifactUploadErrors[keyof ArtifactUploadErrors]
+
+export type ArtifactUploadResponses = {
+  /**
+   * Imported session attachment
+   */
+  200: {
+    id: string
+    virtualPath: string
+    mimeType: string
+    sizeBytes: number | "Infinity" | "-Infinity" | "NaN"
+    sha256: string
+    sourceKind: string
+    originalName?: string
+    createdAt: number | "Infinity" | "-Infinity" | "NaN"
+    retentionUntil?: number | "Infinity" | "-Infinity" | "NaN"
+  }
+}
+
+export type ArtifactUploadResponse = ArtifactUploadResponses[keyof ArtifactUploadResponses]
+
+export type ArtifactDeleteData = {
+  body?: never
+  path: {
+    sessionID: string
+    artifactID: string
+  }
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/session/{sessionID}/artifact/{artifactID}"
+}
+
+export type ArtifactDeleteErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
+}
+
+export type ArtifactDeleteError = ArtifactDeleteErrors[keyof ArtifactDeleteErrors]
+
+export type ArtifactDeleteResponses = {
+  /**
+   * Artifact deletion result
+   */
+  200: {
+    deleted: boolean
+  }
+}
+
+export type ArtifactDeleteResponse = ArtifactDeleteResponses[keyof ArtifactDeleteResponses]
+
+export type ArtifactReadData = {
+  body?: never
+  path: {
+    sessionID: string
+    artifactID: string
+  }
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/session/{sessionID}/artifact/{artifactID}"
+}
+
+export type ArtifactReadErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
+}
+
+export type ArtifactReadError = ArtifactReadErrors[keyof ArtifactReadErrors]
+
+export type ArtifactReadResponses = {
+  /**
+   * Verified artifact content
+   */
+  200: {
+    id: string
+    mimeType: string
+    sizeBytes: number | "Infinity" | "-Infinity" | "NaN"
+    sha256: string
+    contentBase64: string
+  }
+}
+
+export type ArtifactReadResponse = ArtifactReadResponses[keyof ArtifactReadResponses]
+
 export type InstanceDisposeData = {
   body?: never
   path?: never
@@ -7649,9 +7135,9 @@ export type InstanceDisposeData = {
 
 export type InstanceDisposeErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type InstanceDisposeError = InstanceDisposeErrors[keyof InstanceDisposeErrors]
@@ -7677,9 +7163,9 @@ export type PathGetData = {
 
 export type PathGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type PathGetError = PathGetErrors[keyof PathGetErrors]
@@ -7705,9 +7191,9 @@ export type VcsGetData = {
 
 export type VcsGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type VcsGetError = VcsGetErrors[keyof VcsGetErrors]
@@ -7733,9 +7219,9 @@ export type VcsStatusData = {
 
 export type VcsStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type VcsStatusError = VcsStatusErrors[keyof VcsStatusErrors]
@@ -7763,9 +7249,9 @@ export type VcsDiffData = {
 
 export type VcsDiffErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type VcsDiffError = VcsDiffErrors[keyof VcsDiffErrors]
@@ -7791,9 +7277,9 @@ export type VcsDiffRawData = {
 
 export type VcsDiffRawErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type VcsDiffRawError = VcsDiffRawErrors[keyof VcsDiffRawErrors]
@@ -7823,10 +7309,10 @@ export type VcsApplyErrors = {
   /**
    * VcsApplyError | InvalidRequestError
    */
-  400: VcsApplyError | InvalidRequestError
+  400: VcsApplyErrorEncoded | InvalidRequestErrorEncoded
 }
 
-export type VcsApplyError2 = VcsApplyErrors[keyof VcsApplyErrors]
+export type VcsApplyError = VcsApplyErrors[keyof VcsApplyErrors]
 
 export type VcsApplyResponses = {
   /**
@@ -7851,9 +7337,9 @@ export type CommandListData = {
 
 export type CommandListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type CommandListError = CommandListErrors[keyof CommandListErrors]
@@ -7879,9 +7365,9 @@ export type AppAgentsData = {
 
 export type AppAgentsErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type AppAgentsError = AppAgentsErrors[keyof AppAgentsErrors]
@@ -7907,9 +7393,9 @@ export type AppSkillsData = {
 
 export type AppSkillsErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type AppSkillsError = AppSkillsErrors[keyof AppSkillsErrors]
@@ -7924,7 +7410,7 @@ export type AppSkillsResponses = {
     slash?: boolean
     location: string
     content: string
-    metadata?: SkillV2Metadata
+    metadata?: SkillV2MetadataEncoded
     source?: "embedded" | "directory" | "url"
   }>
 }
@@ -7943,9 +7429,9 @@ export type LspStatusData = {
 
 export type LspStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type LspStatusError = LspStatusErrors[keyof LspStatusErrors]
@@ -7971,9 +7457,9 @@ export type FormatterStatusData = {
 
 export type FormatterStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type FormatterStatusError = FormatterStatusErrors[keyof FormatterStatusErrors]
@@ -7999,9 +7485,9 @@ export type McpStatusData = {
 
 export type McpStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type McpStatusError = McpStatusErrors[keyof McpStatusErrors]
@@ -8020,7 +7506,7 @@ export type McpStatusResponse = McpStatusResponses[keyof McpStatusResponses]
 export type McpAddData = {
   body?: {
     name: string
-    config: McpLocalConfig | McpRemoteConfig
+    config: Union26
   }
   path?: never
   query?: {
@@ -8034,7 +7520,7 @@ export type McpAddErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type McpAddError = McpAddErrors[keyof McpAddErrors]
@@ -8064,13 +7550,13 @@ export type McpAuthRemoveData = {
 
 export type McpAuthRemoveErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * McpServerNotFoundError
    */
-  404: McpServerNotFoundError
+  404: McpServerNotFoundErrorEncoded
 }
 
 export type McpAuthRemoveError = McpAuthRemoveErrors[keyof McpAuthRemoveErrors]
@@ -8102,11 +7588,11 @@ export type McpAuthStartErrors = {
   /**
    * McpUnsupportedOAuthError | InvalidRequestError
    */
-  400: McpUnsupportedOAuthError | InvalidRequestError
+  400: McpUnsupportedOAuthErrorEncoded | InvalidRequestErrorEncoded
   /**
    * McpServerNotFoundError
    */
-  404: McpServerNotFoundError
+  404: McpServerNotFoundErrorEncoded
 }
 
 export type McpAuthStartError = McpAuthStartErrors[keyof McpAuthStartErrors]
@@ -8141,11 +7627,11 @@ export type McpAuthCallbackErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * McpServerNotFoundError
    */
-  404: McpServerNotFoundError
+  404: McpServerNotFoundErrorEncoded
 }
 
 export type McpAuthCallbackError = McpAuthCallbackErrors[keyof McpAuthCallbackErrors]
@@ -8154,7 +7640,7 @@ export type McpAuthCallbackResponses = {
   /**
    * OAuth authentication completed
    */
-  200: McpStatus
+  200: McpStatus1
 }
 
 export type McpAuthCallbackResponse = McpAuthCallbackResponses[keyof McpAuthCallbackResponses]
@@ -8175,11 +7661,11 @@ export type McpAuthAuthenticateErrors = {
   /**
    * McpUnsupportedOAuthError | InvalidRequestError
    */
-  400: McpUnsupportedOAuthError | InvalidRequestError
+  400: McpUnsupportedOAuthErrorEncoded | InvalidRequestErrorEncoded
   /**
    * McpServerNotFoundError
    */
-  404: McpServerNotFoundError
+  404: McpServerNotFoundErrorEncoded
 }
 
 export type McpAuthAuthenticateError = McpAuthAuthenticateErrors[keyof McpAuthAuthenticateErrors]
@@ -8188,7 +7674,7 @@ export type McpAuthAuthenticateResponses = {
   /**
    * OAuth authentication completed
    */
-  200: McpStatus
+  200: McpStatus2
 }
 
 export type McpAuthAuthenticateResponse = McpAuthAuthenticateResponses[keyof McpAuthAuthenticateResponses]
@@ -8207,13 +7693,13 @@ export type McpConnectData = {
 
 export type McpConnectErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * McpServerNotFoundError
    */
-  404: McpServerNotFoundError
+  404: McpServerNotFoundErrorEncoded
 }
 
 export type McpConnectError = McpConnectErrors[keyof McpConnectErrors]
@@ -8241,13 +7727,13 @@ export type McpDisconnectData = {
 
 export type McpDisconnectErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * McpServerNotFoundError
    */
-  404: McpServerNotFoundError
+  404: McpServerNotFoundErrorEncoded
 }
 
 export type McpDisconnectError = McpDisconnectErrors[keyof McpDisconnectErrors]
@@ -8273,9 +7759,9 @@ export type ProjectListData = {
 
 export type ProjectListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ProjectListError = ProjectListErrors[keyof ProjectListErrors]
@@ -8301,9 +7787,9 @@ export type ProjectCurrentData = {
 
 export type ProjectCurrentErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ProjectCurrentError = ProjectCurrentErrors[keyof ProjectCurrentErrors]
@@ -8312,7 +7798,7 @@ export type ProjectCurrentResponses = {
   /**
    * Current project information
    */
-  200: Project
+  200: Project1
 }
 
 export type ProjectCurrentResponse = ProjectCurrentResponses[keyof ProjectCurrentResponses]
@@ -8329,9 +7815,9 @@ export type ProjectInitGitData = {
 
 export type ProjectInitGitErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ProjectInitGitError = ProjectInitGitErrors[keyof ProjectInitGitErrors]
@@ -8340,7 +7826,7 @@ export type ProjectInitGitResponses = {
   /**
    * Project information after git initialization
    */
-  200: Project
+  200: Project2
 }
 
 export type ProjectInitGitResponse = ProjectInitGitResponses[keyof ProjectInitGitResponses]
@@ -8348,17 +7834,8 @@ export type ProjectInitGitResponse = ProjectInitGitResponses[keyof ProjectInitGi
 export type ProjectUpdateData = {
   body?: {
     name?: string
-    icon?: {
-      url?: string
-      override?: string
-      color?: string
-    }
-    commands?: {
-      /**
-       * Startup script to run when creating a new workspace (worktree)
-       */
-      start?: string
-    }
+    icon?: Objects62
+    commands?: Objects63
   }
   path: {
     projectID: string
@@ -8374,11 +7851,11 @@ export type ProjectUpdateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * ProjectNotFoundError
    */
-  404: ProjectNotFoundError
+  404: ProjectNotFoundErrorEncoded
 }
 
 export type ProjectUpdateError = ProjectUpdateErrors[keyof ProjectUpdateErrors]
@@ -8387,7 +7864,7 @@ export type ProjectUpdateResponses = {
   /**
    * Updated project information
    */
-  200: Project
+  200: Project3
 }
 
 export type ProjectUpdateResponse = ProjectUpdateResponses[keyof ProjectUpdateResponses]
@@ -8406,9 +7883,9 @@ export type ProjectDirectoriesData = {
 
 export type ProjectDirectoriesErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ProjectDirectoriesError = ProjectDirectoriesErrors[keyof ProjectDirectoriesErrors]
@@ -8438,9 +7915,9 @@ export type ExperimentalProjectCopyGenerateNameData = {
 
 export type ExperimentalProjectCopyGenerateNameErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ExperimentalProjectCopyGenerateNameError =
@@ -8470,9 +7947,9 @@ export type PtyShellsData = {
 
 export type PtyShellsErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type PtyShellsError = PtyShellsErrors[keyof PtyShellsErrors]
@@ -8502,9 +7979,9 @@ export type PtyListData = {
 
 export type PtyListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type PtyListError = PtyListErrors[keyof PtyListErrors]
@@ -8540,7 +8017,7 @@ export type PtyCreateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type PtyCreateError = PtyCreateErrors[keyof PtyCreateErrors]
@@ -8549,7 +8026,7 @@ export type PtyCreateResponses = {
   /**
    * Created session
    */
-  200: Pty
+  200: Pty1
 }
 
 export type PtyCreateResponse = PtyCreateResponses[keyof PtyCreateResponses]
@@ -8568,13 +8045,13 @@ export type PtyRemoveData = {
 
 export type PtyRemoveErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type PtyRemoveError = PtyRemoveErrors[keyof PtyRemoveErrors]
@@ -8602,13 +8079,13 @@ export type PtyGetData = {
 
 export type PtyGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type PtyGetError = PtyGetErrors[keyof PtyGetErrors]
@@ -8617,7 +8094,7 @@ export type PtyGetResponses = {
   /**
    * Session info
    */
-  200: Pty
+  200: Pty2
 }
 
 export type PtyGetResponse = PtyGetResponses[keyof PtyGetResponses]
@@ -8644,11 +8121,11 @@ export type PtyUpdateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type PtyUpdateError = PtyUpdateErrors[keyof PtyUpdateErrors]
@@ -8657,7 +8134,7 @@ export type PtyUpdateResponses = {
   /**
    * Updated session
    */
-  200: Pty
+  200: Pty3
 }
 
 export type PtyUpdateResponse = PtyUpdateResponses[keyof PtyUpdateResponses]
@@ -8676,17 +8153,17 @@ export type PtyConnectTokenData = {
 
 export type PtyConnectTokenErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * PtyForbiddenError
    */
-  403: PtyForbiddenError
+  403: PtyForbiddenErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type PtyConnectTokenError = PtyConnectTokenErrors[keyof PtyConnectTokenErrors]
@@ -8715,9 +8192,9 @@ export type QuestionListData = {
 
 export type QuestionListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type QuestionListError = QuestionListErrors[keyof QuestionListErrors]
@@ -8752,11 +8229,11 @@ export type QuestionReplyErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * QuestionNotFoundError
    */
-  404: QuestionNotFoundError
+  404: QuestionNotFoundErrorEncoded
 }
 
 export type QuestionReplyError = QuestionReplyErrors[keyof QuestionReplyErrors]
@@ -8786,11 +8263,11 @@ export type QuestionRejectErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * QuestionNotFoundError
    */
-  404: QuestionNotFoundError
+  404: QuestionNotFoundErrorEncoded
 }
 
 export type QuestionRejectError = QuestionRejectErrors[keyof QuestionRejectErrors]
@@ -8816,9 +8293,9 @@ export type PermissionListData = {
 
 export type PermissionListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type PermissionListError = PermissionListErrors[keyof PermissionListErrors]
@@ -8851,11 +8328,11 @@ export type PermissionReplyErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * PermissionNotFoundError
    */
-  404: PermissionNotFoundError
+  404: PermissionNotFoundErrorEncoded
 }
 
 export type PermissionReplyError = PermissionReplyErrors[keyof PermissionReplyErrors]
@@ -8881,9 +8358,9 @@ export type ProviderListData = {
 
 export type ProviderListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ProviderListError = ProviderListErrors[keyof ProviderListErrors]
@@ -8894,9 +8371,7 @@ export type ProviderListResponses = {
    */
   200: {
     all: Array<Provider>
-    default: {
-      [key: string]: string
-    }
+    default: Objects97
     connected: Array<string>
   }
 }
@@ -8915,9 +8390,9 @@ export type ProviderAuthData = {
 
 export type ProviderAuthErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ProviderAuthError2 = ProviderAuthErrors[keyof ProviderAuthErrors]
@@ -8927,7 +8402,7 @@ export type ProviderAuthResponses = {
    * Provider auth methods
    */
   200: {
-    [key: string]: Array<ProviderAuthMethod>
+    [key: string]: Array<ProviderAuthMethodEncoded>
   }
 }
 
@@ -8957,7 +8432,7 @@ export type ProviderOauthAuthorizeErrors = {
   /**
    * ProviderAuthError | InvalidRequestError
    */
-  400: ProviderAuthError1 | InvalidRequestError
+  400: ProviderAuthErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type ProviderOauthAuthorizeError = ProviderOauthAuthorizeErrors[keyof ProviderOauthAuthorizeErrors]
@@ -8966,7 +8441,7 @@ export type ProviderOauthAuthorizeResponses = {
   /**
    * Authorization URL and method
    */
-  200: ProviderAuthAuthorization
+  200: ProviderAuthAuthorizationEncoded
 }
 
 export type ProviderOauthAuthorizeResponse = ProviderOauthAuthorizeResponses[keyof ProviderOauthAuthorizeResponses]
@@ -8993,7 +8468,7 @@ export type ProviderOauthCallbackErrors = {
   /**
    * ProviderAuthError | InvalidRequestError
    */
-  400: ProviderAuthError1 | InvalidRequestError
+  400: ProviderAuthErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type ProviderOauthCallbackError = ProviderOauthCallbackErrors[keyof ProviderOauthCallbackErrors]
@@ -9025,9 +8500,9 @@ export type SessionListData = {
 
 export type SessionListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type SessionListError = SessionListErrors[keyof SessionListErrors]
@@ -9046,14 +8521,8 @@ export type SessionCreateData = {
     parentID?: string
     title?: string
     agent?: string
-    model?: {
-      id: string
-      providerID: string
-      variant?: string
-    }
-    metadata?: {
-      [key: string]: unknown
-    }
+    model?: Objects101
+    metadata?: Objects102
     permission?: PermissionRuleset
     workspaceID?: string
   }
@@ -9069,11 +8538,11 @@ export type SessionCreateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * MemoryError
    */
-  500: MemoryError
+  500: MemoryErrorEncoded
 }
 
 export type SessionCreateError = SessionCreateErrors[keyof SessionCreateErrors]
@@ -9101,7 +8570,7 @@ export type SessionStatusErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type SessionStatusError = SessionStatusErrors[keyof SessionStatusErrors]
@@ -9133,11 +8602,11 @@ export type SessionDeleteErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionDeleteError = SessionDeleteErrors[keyof SessionDeleteErrors]
@@ -9167,11 +8636,11 @@ export type SessionGetErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionGetError = SessionGetErrors[keyof SessionGetErrors]
@@ -9188,9 +8657,7 @@ export type SessionGetResponse = SessionGetResponses[keyof SessionGetResponses]
 export type SessionUpdateData = {
   body?: {
     title?: string
-    metadata?: {
-      [key: string]: unknown
-    }
+    metadata?: Objects102
     permission?: PermissionRuleset
     time?: {
       archived?: number
@@ -9210,11 +8677,11 @@ export type SessionUpdateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionUpdateError = SessionUpdateErrors[keyof SessionUpdateErrors]
@@ -9244,11 +8711,11 @@ export type SessionChildrenErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionChildrenError = SessionChildrenErrors[keyof SessionChildrenErrors]
@@ -9278,11 +8745,11 @@ export type SessionTodoErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionTodoError = SessionTodoErrors[keyof SessionTodoErrors]
@@ -9311,9 +8778,9 @@ export type SessionDiffData = {
 
 export type SessionDiffErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type SessionDiffError = SessionDiffErrors[keyof SessionDiffErrors]
@@ -9322,7 +8789,7 @@ export type SessionDiffResponses = {
   /**
    * Successfully retrieved diff
    */
-  200: Array<SnapshotFileDiff>
+  200: Array<SnapshotFileDiff1>
 }
 
 export type SessionDiffResponse = SessionDiffResponses[keyof SessionDiffResponses]
@@ -9345,11 +8812,11 @@ export type SessionMessagesErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionMessagesError = SessionMessagesErrors[keyof SessionMessagesErrors]
@@ -9360,7 +8827,7 @@ export type SessionMessagesResponses = {
    */
   200: Array<{
     info: Message
-    parts: Array<Part>
+    parts: Arrays8
   }>
 }
 
@@ -9369,10 +8836,7 @@ export type SessionMessagesResponse2 = SessionMessagesResponses[keyof SessionMes
 export type SessionPromptData = {
   body?: {
     messageID?: string
-    model?: {
-      providerID: string
-      modelID: string
-    }
+    model?: Objects110
     agent?: string
     noReply?: boolean
     tools?: {
@@ -9397,11 +8861,11 @@ export type SessionPromptErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionPromptError = SessionPromptErrors[keyof SessionPromptErrors]
@@ -9435,15 +8899,15 @@ export type SessionDeleteMessageErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
   /**
    * SessionBusyError
    */
-  409: SessionBusyError
+  409: SessionBusyErrorEncoded
 }
 
 export type SessionDeleteMessageError = SessionDeleteMessageErrors[keyof SessionDeleteMessageErrors]
@@ -9474,11 +8938,11 @@ export type SessionMessageErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionMessageError = SessionMessageErrors[keyof SessionMessageErrors]
@@ -9489,7 +8953,7 @@ export type SessionMessageResponses = {
    */
   200: {
     info: Message
-    parts: Array<Part>
+    parts: Arrays8
   }
 }
 
@@ -9513,11 +8977,11 @@ export type SessionForkErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionForkError = SessionForkErrors[keyof SessionForkErrors]
@@ -9547,7 +9011,7 @@ export type SessionAbortErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type SessionAbortError = SessionAbortErrors[keyof SessionAbortErrors]
@@ -9581,11 +9045,11 @@ export type SessionInitErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionInitError = SessionInitErrors[keyof SessionInitErrors]
@@ -9613,17 +9077,17 @@ export type SessionUnshareData = {
 
 export type SessionUnshareErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
   /**
    * InternalServerError
    */
-  500: EffectHttpApiErrorInternalServerError
+  500: EffectHttpApiErrorInternalServerErrorEncoded
 }
 
 export type SessionUnshareError = SessionUnshareErrors[keyof SessionUnshareErrors]
@@ -9651,17 +9115,17 @@ export type SessionShareData = {
 
 export type SessionShareErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
   /**
    * InternalServerError | MemoryError
    */
-  500: EffectHttpApiErrorInternalServerError | MemoryError
+  500: EffectHttpApiErrorInternalServerErrorEncoded | MemoryErrorEncoded
 }
 
 export type SessionShareError = SessionShareErrors[keyof SessionShareErrors]
@@ -9691,11 +9155,11 @@ export type SessionAnchorListErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionAnchorListError = SessionAnchorListErrors[keyof SessionAnchorListErrors]
@@ -9729,11 +9193,11 @@ export type SessionSummarizeErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionSummarizeError = SessionSummarizeErrors[keyof SessionSummarizeErrors]
@@ -9750,10 +9214,7 @@ export type SessionSummarizeResponse = SessionSummarizeResponses[keyof SessionSu
 export type SessionPromptAsyncData = {
   body?: {
     messageID?: string
-    model?: {
-      providerID: string
-      modelID: string
-    }
+    model?: Objects110
     agent?: string
     noReply?: boolean
     tools?: {
@@ -9778,11 +9239,11 @@ export type SessionPromptAsyncErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionPromptAsyncError = SessionPromptAsyncErrors[keyof SessionPromptAsyncErrors]
@@ -9827,11 +9288,11 @@ export type SessionCommandErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type SessionCommandError = SessionCommandErrors[keyof SessionCommandErrors]
@@ -9852,10 +9313,7 @@ export type SessionShellData = {
   body?: {
     messageID?: string
     agent: string
-    model?: {
-      providerID: string
-      modelID: string
-    }
+    model?: Objects110
     command: string
   }
   path: {
@@ -9872,15 +9330,15 @@ export type SessionShellErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
   /**
    * SessionBusyError
    */
-  409: SessionBusyError
+  409: SessionBusyErrorEncoded
 }
 
 export type SessionShellError = SessionShellErrors[keyof SessionShellErrors]
@@ -9891,7 +9349,7 @@ export type SessionShellResponses = {
    */
   200: {
     info: Message
-    parts: Array<Part>
+    parts: Arrays8
   }
 }
 
@@ -9916,15 +9374,15 @@ export type SessionRevertErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
   /**
    * SessionBusyError
    */
-  409: SessionBusyError
+  409: SessionBusyErrorEncoded
 }
 
 export type SessionRevertError = SessionRevertErrors[keyof SessionRevertErrors]
@@ -9954,15 +9412,15 @@ export type SessionUnrevertErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
   /**
    * SessionBusyError
    */
-  409: SessionBusyError
+  409: SessionBusyErrorEncoded
 }
 
 export type SessionUnrevertError = SessionUnrevertErrors[keyof SessionUnrevertErrors]
@@ -9995,11 +9453,11 @@ export type PermissionRespondErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError | PermissionNotFoundError
    */
-  404: NotFoundError | PermissionNotFoundError
+  404: NotFoundErrorEncoded | PermissionNotFoundErrorEncoded
 }
 
 export type PermissionRespondError = PermissionRespondErrors[keyof PermissionRespondErrors]
@@ -10031,11 +9489,11 @@ export type PartDeleteErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type PartDeleteError = PartDeleteErrors[keyof PartDeleteErrors]
@@ -10067,11 +9525,11 @@ export type PartUpdateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type PartUpdateError = PartUpdateErrors[keyof PartUpdateErrors]
@@ -10080,7 +9538,7 @@ export type PartUpdateResponses = {
   /**
    * Successfully updated part
    */
-  200: Part
+  200: Part1
 }
 
 export type PartUpdateResponse = PartUpdateResponses[keyof PartUpdateResponses]
@@ -10097,9 +9555,9 @@ export type SyncStartData = {
 
 export type SyncStartErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type SyncStartError = SyncStartErrors[keyof SyncStartErrors]
@@ -10116,15 +9574,7 @@ export type SyncStartResponse = SyncStartResponses[keyof SyncStartResponses]
 export type SyncReplayData = {
   body?: {
     directory: string
-    events: Array<{
-      id: string
-      aggregateID: string
-      seq: number
-      type: string
-      data: {
-        [key: string]: unknown
-      }
-    }>
+    events: Array<Objects111>
   }
   path?: never
   query?: {
@@ -10138,7 +9588,7 @@ export type SyncReplayErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type SyncReplayError = SyncReplayErrors[keyof SyncReplayErrors]
@@ -10170,7 +9620,7 @@ export type SyncStealErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type SyncStealError = SyncStealErrors[keyof SyncStealErrors]
@@ -10202,7 +9652,7 @@ export type SyncHistoryListErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type SyncHistoryListError = SyncHistoryListErrors[keyof SyncHistoryListErrors]
@@ -10236,9 +9686,9 @@ export type TargetedLearningSetupStatusData = {
 
 export type TargetedLearningSetupStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSetupStatusError =
@@ -10250,13 +9700,7 @@ export type TargetedLearningSetupStatusResponses = {
    */
   200: {
     status: "not-started" | "in-progress" | "ready" | "needs-repair"
-    steps: Array<{
-      name: string
-      status: "pending" | "running" | "complete" | "failed" | "skipped"
-      attempts: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      lastError?: string
-      result?: unknown
-    }>
+    steps: Arrays9
     recommendedProfile?: "low" | "balanced" | "high"
   }
 }
@@ -10281,7 +9725,7 @@ export type TargetedLearningSetupStartErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSetupStartError = TargetedLearningSetupStartErrors[keyof TargetedLearningSetupStartErrors]
@@ -10292,13 +9736,7 @@ export type TargetedLearningSetupStartResponses = {
    */
   200: {
     status: "not-started" | "in-progress" | "ready" | "needs-repair"
-    steps: Array<{
-      name: string
-      status: "pending" | "running" | "complete" | "failed" | "skipped"
-      attempts: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      lastError?: string
-      result?: unknown
-    }>
+    steps: Arrays9
     recommendedProfile?: "low" | "balanced" | "high"
   }
 }
@@ -10318,9 +9756,9 @@ export type TargetedLearningSetupRepairData = {
 
 export type TargetedLearningSetupRepairErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSetupRepairError =
@@ -10332,13 +9770,7 @@ export type TargetedLearningSetupRepairResponses = {
    */
   200: {
     status: "not-started" | "in-progress" | "ready" | "needs-repair"
-    steps: Array<{
-      name: string
-      status: "pending" | "running" | "complete" | "failed" | "skipped"
-      attempts: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      lastError?: string
-      result?: unknown
-    }>
+    steps: Arrays9
     recommendedProfile?: "low" | "balanced" | "high"
   }
 }
@@ -10358,9 +9790,9 @@ export type TargetedLearningSetupCancelData = {
 
 export type TargetedLearningSetupCancelErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSetupCancelError =
@@ -10372,13 +9804,7 @@ export type TargetedLearningSetupCancelResponses = {
    */
   200: {
     status: "not-started" | "in-progress" | "ready" | "needs-repair"
-    steps: Array<{
-      name: string
-      status: "pending" | "running" | "complete" | "failed" | "skipped"
-      attempts: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      lastError?: string
-      result?: unknown
-    }>
+    steps: Arrays9
     recommendedProfile?: "low" | "balanced" | "high"
   }
 }
@@ -10402,7 +9828,7 @@ export type TargetedLearningSetupImportLocalErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSetupImportLocalError =
@@ -10414,13 +9840,7 @@ export type TargetedLearningSetupImportLocalResponses = {
    */
   200: {
     status: "not-started" | "in-progress" | "ready" | "needs-repair"
-    steps: Array<{
-      name: string
-      status: "pending" | "running" | "complete" | "failed" | "skipped"
-      attempts: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      lastError?: string
-      result?: unknown
-    }>
+    steps: Arrays9
     recommendedProfile?: "low" | "balanced" | "high"
   }
 }
@@ -10440,9 +9860,9 @@ export type TargetedLearningSettingsGetData = {
 
 export type TargetedLearningSettingsGetErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSettingsGetError =
@@ -10475,7 +9895,7 @@ export type TargetedLearningSettingsUpdateErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSettingsUpdateError =
@@ -10506,9 +9926,9 @@ export type TargetedLearningSettingsSchemaData = {
 
 export type TargetedLearningSettingsSchemaErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSettingsSchemaError =
@@ -10533,9 +9953,9 @@ export type TargetedLearningSettingsPresetsData = {
 
 export type TargetedLearningSettingsPresetsErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSettingsPresetsError =
@@ -10565,9 +9985,9 @@ export type TargetedLearningHealthData = {
 
 export type TargetedLearningHealthErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningHealthError = TargetedLearningHealthErrors[keyof TargetedLearningHealthErrors]
@@ -10582,7 +10002,7 @@ export type TargetedLearningHealthResponses = {
     booksDbReason?: string
     modelReady: boolean
     manifestLoaded: boolean
-    booksNeedingReingest?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    booksNeedingReingest?: number | "Infinity" | "-Infinity" | "NaN"
   }
 }
 
@@ -10600,9 +10020,9 @@ export type TargetedLearningDebugStatusData = {
 
 export type TargetedLearningDebugStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningDebugStatusError =
@@ -10627,9 +10047,9 @@ export type TargetedLearningProbeData = {
 
 export type TargetedLearningProbeErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningProbeError = TargetedLearningProbeErrors[keyof TargetedLearningProbeErrors]
@@ -10655,9 +10075,9 @@ export type TargetedLearningBooksListData = {
 
 export type TargetedLearningBooksListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningBooksListError = TargetedLearningBooksListErrors[keyof TargetedLearningBooksListErrors]
@@ -10674,13 +10094,13 @@ export type TargetedLearningBooksListResponses = {
       author?: string
       lang?: string
       status: string
-      pages?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      chunkCount: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      indexedAt?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+      pages?: number | "Infinity" | "-Infinity" | "NaN"
+      chunkCount: number | "Infinity" | "-Infinity" | "NaN"
+      indexedAt?: number | "Infinity" | "-Infinity" | "NaN"
       error?: string
       jobId?: string
       jobStatus?: string
-      progress?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+      progress?: number | "Infinity" | "-Infinity" | "NaN"
     }>
   }
 }
@@ -10706,7 +10126,7 @@ export type TargetedLearningBooksUploadErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningBooksUploadError =
@@ -10738,9 +10158,9 @@ export type TargetedLearningJobsListData = {
 
 export type TargetedLearningJobsListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningJobsListError = TargetedLearningJobsListErrors[keyof TargetedLearningJobsListErrors]
@@ -10755,11 +10175,11 @@ export type TargetedLearningJobsListResponses = {
       bookId: string
       stage: string
       status: string
-      progress: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+      progress: number | "Infinity" | "-Infinity" | "NaN"
       checkpointJson?: string
       error?: string
-      startedAt?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-      finishedAt?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+      startedAt?: number | "Infinity" | "-Infinity" | "NaN"
+      finishedAt?: number | "Infinity" | "-Infinity" | "NaN"
     }>
   }
 }
@@ -10783,7 +10203,7 @@ export type TargetedLearningJobsPauseErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningJobsPauseError = TargetedLearningJobsPauseErrors[keyof TargetedLearningJobsPauseErrors]
@@ -10814,7 +10234,7 @@ export type TargetedLearningJobsResumeErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningJobsResumeError = TargetedLearningJobsResumeErrors[keyof TargetedLearningJobsResumeErrors]
@@ -10845,7 +10265,7 @@ export type TargetedLearningJobsCancelErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningJobsCancelError = TargetedLearningJobsCancelErrors[keyof TargetedLearningJobsCancelErrors]
@@ -10876,7 +10296,7 @@ export type TargetedLearningJobsRetryErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningJobsRetryError = TargetedLearningJobsRetryErrors[keyof TargetedLearningJobsRetryErrors]
@@ -10908,7 +10328,7 @@ export type TargetedLearningBooksImportErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningBooksImportError =
@@ -10944,7 +10364,7 @@ export type TargetedLearningBooksFileErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningBooksFileError = TargetedLearningBooksFileErrors[keyof TargetedLearningBooksFileErrors]
@@ -10980,7 +10400,7 @@ export type TargetedLearningBooksChunkErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningBooksChunkError = TargetedLearningBooksChunkErrors[keyof TargetedLearningBooksChunkErrors]
@@ -10992,7 +10412,7 @@ export type TargetedLearningBooksChunkResponses = {
   200: {
     chunkId: string
     bookId: string
-    page?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    page?: number | "Infinity" | "-Infinity" | "NaN"
     sectionId?: string
     text: string
   }
@@ -11017,7 +10437,7 @@ export type TargetedLearningBooksDeleteErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: BadRequest | InvalidRequestError
+  400: BadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningBooksDeleteError =
@@ -11049,9 +10469,9 @@ export type TargetedLearningSearchData = {
 
 export type TargetedLearningSearchErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningSearchError = TargetedLearningSearchErrors[keyof TargetedLearningSearchErrors]
@@ -11075,9 +10495,9 @@ export type TargetedLearningMemoryListData = {
 
 export type TargetedLearningMemoryListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningMemoryListError = TargetedLearningMemoryListErrors[keyof TargetedLearningMemoryListErrors]
@@ -11092,7 +10512,7 @@ export type TargetedLearningMemoryListResponses = {
       kind: string
       text: string
       pinned: boolean
-      uses: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+      uses: number | "Infinity" | "-Infinity" | "NaN"
     }>
     notes: Array<{
       id: string
@@ -11122,9 +10542,9 @@ export type TargetedLearningMemoryStudentDeleteData = {
 
 export type TargetedLearningMemoryStudentDeleteErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningMemoryStudentDeleteError =
@@ -11156,9 +10576,9 @@ export type TargetedLearningMemoryStudentPinData = {
 
 export type TargetedLearningMemoryStudentPinErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningMemoryStudentPinError =
@@ -11188,9 +10608,9 @@ export type TargetedLearningMemoryNoteDeleteData = {
 
 export type TargetedLearningMemoryNoteDeleteErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TargetedLearningMemoryNoteDeleteError =
@@ -11222,7 +10642,7 @@ export type TuiAppendPromptErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TuiAppendPromptError = TuiAppendPromptErrors[keyof TuiAppendPromptErrors]
@@ -11248,9 +10668,9 @@ export type TuiOpenHelpData = {
 
 export type TuiOpenHelpErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiOpenHelpError = TuiOpenHelpErrors[keyof TuiOpenHelpErrors]
@@ -11276,9 +10696,9 @@ export type TuiOpenSessionsData = {
 
 export type TuiOpenSessionsErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiOpenSessionsError = TuiOpenSessionsErrors[keyof TuiOpenSessionsErrors]
@@ -11304,9 +10724,9 @@ export type TuiOpenThemesData = {
 
 export type TuiOpenThemesErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiOpenThemesError = TuiOpenThemesErrors[keyof TuiOpenThemesErrors]
@@ -11332,9 +10752,9 @@ export type TuiOpenModelsData = {
 
 export type TuiOpenModelsErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiOpenModelsError = TuiOpenModelsErrors[keyof TuiOpenModelsErrors]
@@ -11360,9 +10780,9 @@ export type TuiSubmitPromptData = {
 
 export type TuiSubmitPromptErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiSubmitPromptError = TuiSubmitPromptErrors[keyof TuiSubmitPromptErrors]
@@ -11388,9 +10808,9 @@ export type TuiClearPromptData = {
 
 export type TuiClearPromptErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiClearPromptError = TuiClearPromptErrors[keyof TuiClearPromptErrors]
@@ -11420,7 +10840,7 @@ export type TuiExecuteCommandErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TuiExecuteCommandError = TuiExecuteCommandErrors[keyof TuiExecuteCommandErrors]
@@ -11451,9 +10871,9 @@ export type TuiShowToastData = {
 
 export type TuiShowToastErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiShowToastError = TuiShowToastErrors[keyof TuiShowToastErrors]
@@ -11481,7 +10901,7 @@ export type TuiPublishErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type TuiPublishError = TuiPublishErrors[keyof TuiPublishErrors]
@@ -11514,11 +10934,11 @@ export type TuiSelectSessionErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type TuiSelectSessionError = TuiSelectSessionErrors[keyof TuiSelectSessionErrors]
@@ -11544,9 +10964,9 @@ export type TuiControlNextData = {
 
 export type TuiControlNextErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiControlNextError = TuiControlNextErrors[keyof TuiControlNextErrors]
@@ -11575,9 +10995,9 @@ export type TuiControlResponseData = {
 
 export type TuiControlResponseErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type TuiControlResponseError = TuiControlResponseErrors[keyof TuiControlResponseErrors]
@@ -11603,9 +11023,9 @@ export type ExperimentalWorkspaceAdapterListData = {
 
 export type ExperimentalWorkspaceAdapterListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ExperimentalWorkspaceAdapterListError =
@@ -11637,9 +11057,9 @@ export type ExperimentalWorkspaceListData = {
 
 export type ExperimentalWorkspaceListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ExperimentalWorkspaceListError = ExperimentalWorkspaceListErrors[keyof ExperimentalWorkspaceListErrors]
@@ -11673,7 +11093,7 @@ export type ExperimentalWorkspaceCreateErrors = {
   /**
    * WorkspaceCreateError | BadRequest | InvalidRequestError
    */
-  400: WorkspaceCreateError | EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: WorkspaceCreateErrorEncoded | EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type ExperimentalWorkspaceCreateError =
@@ -11683,7 +11103,7 @@ export type ExperimentalWorkspaceCreateResponses = {
   /**
    * Workspace created
    */
-  200: Workspace
+  200: Workspace1
 }
 
 export type ExperimentalWorkspaceCreateResponse =
@@ -11701,9 +11121,9 @@ export type ExperimentalWorkspaceSyncListData = {
 
 export type ExperimentalWorkspaceSyncListErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ExperimentalWorkspaceSyncListError =
@@ -11731,9 +11151,9 @@ export type ExperimentalWorkspaceStatusData = {
 
 export type ExperimentalWorkspaceStatusErrors = {
   /**
-   * Bad request
+   * InvalidRequestError
    */
-  400: BadRequestError
+  400: InvalidRequestErrorEncoded
 }
 
 export type ExperimentalWorkspaceStatusError =
@@ -11768,7 +11188,7 @@ export type ExperimentalWorkspaceRemoveErrors = {
   /**
    * BadRequest | InvalidRequestError
    */
-  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  400: EffectHttpApiErrorBadRequestEncoded | InvalidRequestErrorEncoded
 }
 
 export type ExperimentalWorkspaceRemoveError =
@@ -11802,11 +11222,11 @@ export type ExperimentalWorkspaceWarpErrors = {
   /**
    * WorkspaceWarpError | VcsApplyError | InvalidRequestError
    */
-  400: WorkspaceWarpError | VcsApplyError | InvalidRequestError
+  400: WorkspaceWarpErrorEncoded | VcsApplyErrorEncoded | InvalidRequestErrorEncoded
   /**
    * NotFoundError
    */
-  404: NotFoundError
+  404: NotFoundErrorEncoded
 }
 
 export type ExperimentalWorkspaceWarpError = ExperimentalWorkspaceWarpErrors[keyof ExperimentalWorkspaceWarpErrors]
@@ -11832,11 +11252,11 @@ export type V2HealthGetErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2HealthGetError = V2HealthGetErrors[keyof V2HealthGetErrors]
@@ -11856,10 +11276,7 @@ export type V2LocationGetData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/location"
 }
@@ -11868,11 +11285,11 @@ export type V2LocationGetErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2LocationGetError = V2LocationGetErrors[keyof V2LocationGetErrors]
@@ -11881,7 +11298,7 @@ export type V2LocationGetResponses = {
   /**
    * Location.Info
    */
-  200: LocationInfo
+  200: LocationInfoEncoded
 }
 
 export type V2LocationGetResponse = V2LocationGetResponses[keyof V2LocationGetResponses]
@@ -11890,10 +11307,7 @@ export type V2AgentListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/agent"
 }
@@ -11902,11 +11316,11 @@ export type V2AgentListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2AgentListError = V2AgentListErrors[keyof V2AgentListErrors]
@@ -11916,8 +11330,8 @@ export type V2AgentListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<AgentV2Info>
+    location: LocationInfoEncoded
+    data: Array<AgentV2InfoEncoded>
   }
 }
 
@@ -11946,11 +11360,11 @@ export type V2SessionListErrors = {
   /**
    * InvalidCursorError | InvalidRequestError
    */
-  400: InvalidCursorError | InvalidRequestError
+  400: InvalidCursorErrorEncoded | InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2SessionListError = V2SessionListErrors[keyof V2SessionListErrors]
@@ -11968,12 +11382,8 @@ export type V2SessionCreateData = {
   body: {
     id?: string
     agent?: string
-    model?: {
-      id: string
-      providerID: string
-      variant?: string
-    }
-    location?: LocationRef
+    model?: Objects13
+    location?: LocationRefEncoded
   }
   path?: never
   query?: never
@@ -11984,11 +11394,11 @@ export type V2SessionCreateErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2SessionCreateError = V2SessionCreateErrors[keyof V2SessionCreateErrors]
@@ -11998,7 +11408,7 @@ export type V2SessionCreateResponses = {
    * Success
    */
   200: {
-    data: SessionV2Info
+    data: SessionV2InfoEncoded
   }
 }
 
@@ -12017,15 +11427,15 @@ export type V2SessionGetErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError
    */
-  404: SessionNotFoundError
+  404: SessionNotFoundErrorEncoded
 }
 
 export type V2SessionGetError = V2SessionGetErrors[keyof V2SessionGetErrors]
@@ -12035,7 +11445,7 @@ export type V2SessionGetResponses = {
    * Success
    */
   200: {
-    data: SessionV2Info
+    data: SessionV2InfoEncoded
   }
 }
 
@@ -12044,7 +11454,7 @@ export type V2SessionGetResponse = V2SessionGetResponses[keyof V2SessionGetRespo
 export type V2SessionPromptData = {
   body: {
     id?: string
-    prompt: Prompt
+    prompt: PromptEncoded
     delivery?: "steer" | "queue"
     resume?: boolean
   }
@@ -12059,23 +11469,23 @@ export type V2SessionPromptErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * ForbiddenError
    */
-  403: ForbiddenError
+  403: ForbiddenErrorEncoded
   /**
    * SessionNotFoundError
    */
-  404: SessionNotFoundError
+  404: SessionNotFoundErrorEncoded
   /**
    * ConflictError
    */
-  409: ConflictError
+  409: ConflictErrorEncoded
 }
 
 export type V2SessionPromptError = V2SessionPromptErrors[keyof V2SessionPromptErrors]
@@ -12085,7 +11495,7 @@ export type V2SessionPromptResponses = {
    * Success
    */
   200: {
-    data: SessionInputAdmitted
+    data: SessionInputAdmittedEncoded
   }
 }
 
@@ -12104,19 +11514,19 @@ export type V2SessionCompactErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError
    */
-  404: SessionNotFoundError
+  404: SessionNotFoundErrorEncoded
   /**
    * ServiceUnavailableError
    */
-  503: ServiceUnavailableError
+  503: ServiceUnavailableErrorEncoded
 }
 
 export type V2SessionCompactError = V2SessionCompactErrors[keyof V2SessionCompactErrors]
@@ -12143,19 +11553,19 @@ export type V2SessionWaitErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError
    */
-  404: SessionNotFoundError
+  404: SessionNotFoundErrorEncoded
   /**
    * ServiceUnavailableError
    */
-  503: ServiceUnavailableError
+  503: ServiceUnavailableErrorEncoded
 }
 
 export type V2SessionWaitError = V2SessionWaitErrors[keyof V2SessionWaitErrors]
@@ -12182,19 +11592,19 @@ export type V2SessionContextErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError
    */
-  404: SessionNotFoundError
+  404: SessionNotFoundErrorEncoded
   /**
    * UnknownError
    */
-  500: UnknownError1
+  500: UnknownErrorEncoded
 }
 
 export type V2SessionContextError = V2SessionContextErrors[keyof V2SessionContextErrors]
@@ -12230,19 +11640,19 @@ export type V2SessionMessagesErrors = {
   /**
    * InvalidCursorError | InvalidRequestError
    */
-  400: InvalidCursorError | InvalidRequestError
+  400: InvalidCursorErrorEncoded | InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError
    */
-  404: SessionNotFoundError
+  404: SessionNotFoundErrorEncoded
   /**
    * UnknownError
    */
-  500: UnknownError1
+  500: UnknownErrorEncoded
 }
 
 export type V2SessionMessagesError = V2SessionMessagesErrors[keyof V2SessionMessagesErrors]
@@ -12260,10 +11670,7 @@ export type V2ModelListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/model"
 }
@@ -12272,15 +11679,15 @@ export type V2ModelListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * ServiceUnavailableError
    */
-  503: ServiceUnavailableError
+  503: ServiceUnavailableErrorEncoded
 }
 
 export type V2ModelListError = V2ModelListErrors[keyof V2ModelListErrors]
@@ -12290,8 +11697,8 @@ export type V2ModelListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<ModelV2Info>
+    location: LocationInfoEncoded
+    data: Array<ModelV2InfoEncoded>
   }
 }
 
@@ -12301,10 +11708,7 @@ export type V2ProviderListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/provider"
 }
@@ -12313,15 +11717,15 @@ export type V2ProviderListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * ServiceUnavailableError
    */
-  503: ServiceUnavailableError
+  503: ServiceUnavailableErrorEncoded
 }
 
 export type V2ProviderListError = V2ProviderListErrors[keyof V2ProviderListErrors]
@@ -12331,8 +11735,8 @@ export type V2ProviderListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<ProviderV2Info>
+    location: LocationInfoEncoded
+    data: Array<ProviderV2InfoEncoded>
   }
 }
 
@@ -12344,10 +11748,7 @@ export type V2ProviderGetData = {
     providerID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/provider/{providerID}"
 }
@@ -12356,19 +11757,19 @@ export type V2ProviderGetErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * ProviderNotFoundError
    */
-  404: ProviderNotFoundError
+  404: ProviderNotFoundErrorEncoded
   /**
    * ServiceUnavailableError
    */
-  503: ServiceUnavailableError
+  503: ServiceUnavailableErrorEncoded
 }
 
 export type V2ProviderGetError = V2ProviderGetErrors[keyof V2ProviderGetErrors]
@@ -12378,8 +11779,8 @@ export type V2ProviderGetResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: ProviderV2Info
+    location: LocationInfoEncoded
+    data: ProviderV2InfoEncoded
   }
 }
 
@@ -12389,10 +11790,7 @@ export type V2IntegrationListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/integration"
 }
@@ -12401,11 +11799,11 @@ export type V2IntegrationListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2IntegrationListError = V2IntegrationListErrors[keyof V2IntegrationListErrors]
@@ -12415,8 +11813,8 @@ export type V2IntegrationListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<IntegrationInfo>
+    location: LocationInfoEncoded
+    data: Array<IntegrationInfoEncoded>
   }
 }
 
@@ -12428,10 +11826,7 @@ export type V2IntegrationGetData = {
     integrationID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/integration/{integrationID}"
 }
@@ -12440,11 +11835,11 @@ export type V2IntegrationGetErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2IntegrationGetError = V2IntegrationGetErrors[keyof V2IntegrationGetErrors]
@@ -12454,8 +11849,8 @@ export type V2IntegrationGetResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: IntegrationInfo
+    location: LocationInfoEncoded
+    data: IntegrationInfoEncoded
   }
 }
 
@@ -12470,10 +11865,7 @@ export type V2IntegrationConnectKeyData = {
     integrationID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/integration/{integrationID}/connect/key"
 }
@@ -12482,11 +11874,11 @@ export type V2IntegrationConnectKeyErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2IntegrationConnectKeyError = V2IntegrationConnectKeyErrors[keyof V2IntegrationConnectKeyErrors]
@@ -12512,10 +11904,7 @@ export type V2IntegrationConnectOauthData = {
     integrationID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/integration/{integrationID}/connect/oauth"
 }
@@ -12524,11 +11913,11 @@ export type V2IntegrationConnectOauthErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2IntegrationConnectOauthError = V2IntegrationConnectOauthErrors[keyof V2IntegrationConnectOauthErrors]
@@ -12538,8 +11927,8 @@ export type V2IntegrationConnectOauthResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: IntegrationAttempt
+    location: LocationInfoEncoded
+    data: IntegrationAttemptEncoded
   }
 }
 
@@ -12552,10 +11941,7 @@ export type V2IntegrationAttemptCancelData = {
     attemptID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/integration/attempt/{attemptID}"
 }
@@ -12564,11 +11950,11 @@ export type V2IntegrationAttemptCancelErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2IntegrationAttemptCancelError = V2IntegrationAttemptCancelErrors[keyof V2IntegrationAttemptCancelErrors]
@@ -12589,10 +11975,7 @@ export type V2IntegrationAttemptStatusData = {
     attemptID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/integration/attempt/{attemptID}"
 }
@@ -12601,11 +11984,11 @@ export type V2IntegrationAttemptStatusErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2IntegrationAttemptStatusError = V2IntegrationAttemptStatusErrors[keyof V2IntegrationAttemptStatusErrors]
@@ -12615,36 +11998,24 @@ export type V2IntegrationAttemptStatusResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
+    location: LocationInfoEncoded
     data:
       | {
           status: "pending"
-          time: {
-            created: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-            expires: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-          }
+          time: Objects119
         }
       | {
           status: "complete"
-          time: {
-            created: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-            expires: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-          }
+          time: Objects119
         }
       | {
           status: "failed"
           message: string
-          time: {
-            created: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-            expires: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-          }
+          time: Objects119
         }
       | {
           status: "expired"
-          time: {
-            created: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-            expires: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-          }
+          time: Objects119
         }
   }
 }
@@ -12660,10 +12031,7 @@ export type V2IntegrationAttemptCompleteData = {
     attemptID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/integration/attempt/{attemptID}/complete"
 }
@@ -12672,11 +12040,11 @@ export type V2IntegrationAttemptCompleteErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2IntegrationAttemptCompleteError =
@@ -12698,10 +12066,7 @@ export type V2CredentialRemoveData = {
     credentialID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/credential/{credentialID}"
 }
@@ -12710,11 +12075,11 @@ export type V2CredentialRemoveErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2CredentialRemoveError = V2CredentialRemoveErrors[keyof V2CredentialRemoveErrors]
@@ -12736,10 +12101,7 @@ export type V2CredentialUpdateData = {
     credentialID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/credential/{credentialID}"
 }
@@ -12748,11 +12110,11 @@ export type V2CredentialUpdateErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2CredentialUpdateError = V2CredentialUpdateErrors[keyof V2CredentialUpdateErrors]
@@ -12770,10 +12132,7 @@ export type V2PermissionRequestListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/permission/request"
 }
@@ -12782,11 +12141,11 @@ export type V2PermissionRequestListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PermissionRequestListError = V2PermissionRequestListErrors[keyof V2PermissionRequestListErrors]
@@ -12796,7 +12155,7 @@ export type V2PermissionRequestListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
+    location: LocationInfoEncoded
     data: Array<PermissionV2Request>
   }
 }
@@ -12816,11 +12175,11 @@ export type V2PermissionSavedListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PermissionSavedListError = V2PermissionSavedListErrors[keyof V2PermissionSavedListErrors]
@@ -12849,11 +12208,11 @@ export type V2PermissionSavedRemoveErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PermissionSavedRemoveError = V2PermissionSavedRemoveErrors[keyof V2PermissionSavedRemoveErrors]
@@ -12880,15 +12239,15 @@ export type V2SessionPermissionListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError
    */
-  404: SessionNotFoundError
+  404: SessionNotFoundErrorEncoded
 }
 
 export type V2SessionPermissionListError = V2SessionPermissionListErrors[keyof V2SessionPermissionListErrors]
@@ -12921,15 +12280,15 @@ export type V2SessionPermissionReplyErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError | PermissionNotFoundError
    */
-  404: PermissionNotFoundError | SessionNotFoundError
+  404: PermissionNotFoundErrorEncoded | SessionNotFoundErrorEncoded
 }
 
 export type V2SessionPermissionReplyError = V2SessionPermissionReplyErrors[keyof V2SessionPermissionReplyErrors]
@@ -12948,10 +12307,7 @@ export type V2FsReadData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/fs/read/*"
 }
@@ -12960,11 +12316,11 @@ export type V2FsReadErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2FsReadError = V2FsReadErrors[keyof V2FsReadErrors]
@@ -12982,10 +12338,7 @@ export type V2FsListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
     path?: string
   }
   url: "/api/fs/list"
@@ -12995,11 +12348,11 @@ export type V2FsListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2FsListError = V2FsListErrors[keyof V2FsListErrors]
@@ -13009,8 +12362,8 @@ export type V2FsListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<FileSystemEntry>
+    location: LocationInfoEncoded
+    data: Array<FileSystemEntryEncoded>
   }
 }
 
@@ -13020,10 +12373,7 @@ export type V2FsFindData = {
   body?: never
   path?: never
   query: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
     query: string
     type?: "file" | "directory"
     limit?: string
@@ -13035,11 +12385,11 @@ export type V2FsFindErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2FsFindError = V2FsFindErrors[keyof V2FsFindErrors]
@@ -13049,8 +12399,8 @@ export type V2FsFindResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<FileSystemEntry>
+    location: LocationInfoEncoded
+    data: Array<FileSystemEntryEncoded>
   }
 }
 
@@ -13060,10 +12410,7 @@ export type V2CommandListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/command"
 }
@@ -13072,11 +12419,11 @@ export type V2CommandListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2CommandListError = V2CommandListErrors[keyof V2CommandListErrors]
@@ -13086,8 +12433,8 @@ export type V2CommandListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<CommandV2Info>
+    location: LocationInfoEncoded
+    data: Array<CommandV2InfoEncoded>
   }
 }
 
@@ -13097,10 +12444,7 @@ export type V2SkillListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/skill"
 }
@@ -13109,11 +12453,11 @@ export type V2SkillListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2SkillListError = V2SkillListErrors[keyof V2SkillListErrors]
@@ -13123,8 +12467,8 @@ export type V2SkillListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<SkillV2Info>
+    location: LocationInfoEncoded
+    data: Array<SkillV2InfoEncoded>
   }
 }
 
@@ -13134,10 +12478,7 @@ export type V2EventSubscribeData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/event"
 }
@@ -13146,11 +12487,11 @@ export type V2EventSubscribeErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2EventSubscribeError = V2EventSubscribeErrors[keyof V2EventSubscribeErrors]
@@ -13168,10 +12509,7 @@ export type V2PtyListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/pty"
 }
@@ -13180,11 +12518,11 @@ export type V2PtyListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PtyListError = V2PtyListErrors[keyof V2PtyListErrors]
@@ -13194,7 +12532,7 @@ export type V2PtyListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
+    location: LocationInfoEncoded
     data: Array<Pty>
   }
 }
@@ -13213,10 +12551,7 @@ export type V2PtyCreateData = {
   }
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/pty"
 }
@@ -13225,11 +12560,11 @@ export type V2PtyCreateErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PtyCreateError = V2PtyCreateErrors[keyof V2PtyCreateErrors]
@@ -13239,7 +12574,7 @@ export type V2PtyCreateResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
+    location: LocationInfoEncoded
     data: Pty
   }
 }
@@ -13252,10 +12587,7 @@ export type V2PtyRemoveData = {
     ptyID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/pty/{ptyID}"
 }
@@ -13264,15 +12596,15 @@ export type V2PtyRemoveErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type V2PtyRemoveError = V2PtyRemoveErrors[keyof V2PtyRemoveErrors]
@@ -13292,10 +12624,7 @@ export type V2PtyGetData = {
     ptyID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/pty/{ptyID}"
 }
@@ -13304,15 +12633,15 @@ export type V2PtyGetErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type V2PtyGetError = V2PtyGetErrors[keyof V2PtyGetErrors]
@@ -13322,7 +12651,7 @@ export type V2PtyGetResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
+    location: LocationInfoEncoded
     data: Pty
   }
 }
@@ -13341,10 +12670,7 @@ export type V2PtyUpdateData = {
     ptyID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/pty/{ptyID}"
 }
@@ -13353,15 +12679,15 @@ export type V2PtyUpdateErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type V2PtyUpdateError = V2PtyUpdateErrors[keyof V2PtyUpdateErrors]
@@ -13371,7 +12697,7 @@ export type V2PtyUpdateResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
+    location: LocationInfoEncoded
     data: Pty
   }
 }
@@ -13384,10 +12710,7 @@ export type V2PtyConnectTokenData = {
     ptyID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/pty/{ptyID}/connect-token"
 }
@@ -13396,19 +12719,19 @@ export type V2PtyConnectTokenErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * ForbiddenError
    */
-  403: ForbiddenError
+  403: ForbiddenErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type V2PtyConnectTokenError = V2PtyConnectTokenErrors[keyof V2PtyConnectTokenErrors]
@@ -13418,7 +12741,7 @@ export type V2PtyConnectTokenResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
+    location: LocationInfoEncoded
     data: {
       ticket: string
       expires_in: number
@@ -13446,19 +12769,19 @@ export type V2PtyConnectErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * ForbiddenError
    */
-  403: ForbiddenError
+  403: ForbiddenErrorEncoded
   /**
    * PtyNotFoundError
    */
-  404: PtyNotFoundError
+  404: PtyNotFoundErrorEncoded
 }
 
 export type V2PtyConnectError = V2PtyConnectErrors[keyof V2PtyConnectErrors]
@@ -13476,10 +12799,7 @@ export type V2QuestionRequestListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/question/request"
 }
@@ -13488,11 +12808,11 @@ export type V2QuestionRequestListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2QuestionRequestListError = V2QuestionRequestListErrors[keyof V2QuestionRequestListErrors]
@@ -13502,7 +12822,7 @@ export type V2QuestionRequestListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
+    location: LocationInfoEncoded
     data: Array<QuestionV2Request>
   }
 }
@@ -13522,15 +12842,15 @@ export type V2SessionQuestionListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError
    */
-  404: SessionNotFoundError
+  404: SessionNotFoundErrorEncoded
 }
 
 export type V2SessionQuestionListError = V2SessionQuestionListErrors[keyof V2SessionQuestionListErrors]
@@ -13560,15 +12880,15 @@ export type V2SessionQuestionReplyErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError | QuestionNotFoundError
    */
-  404: QuestionNotFoundError | SessionNotFoundError
+  404: QuestionNotFoundErrorEncoded | SessionNotFoundErrorEncoded
 }
 
 export type V2SessionQuestionReplyError = V2SessionQuestionReplyErrors[keyof V2SessionQuestionReplyErrors]
@@ -13596,15 +12916,15 @@ export type V2SessionQuestionRejectErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * SessionNotFoundError | QuestionNotFoundError
    */
-  404: QuestionNotFoundError | SessionNotFoundError
+  404: QuestionNotFoundErrorEncoded | SessionNotFoundErrorEncoded
 }
 
 export type V2SessionQuestionRejectError = V2SessionQuestionRejectErrors[keyof V2SessionQuestionRejectErrors]
@@ -13622,10 +12942,7 @@ export type V2ReferenceListData = {
   body?: never
   path?: never
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/api/reference"
 }
@@ -13634,11 +12951,11 @@ export type V2ReferenceListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2ReferenceListError = V2ReferenceListErrors[keyof V2ReferenceListErrors]
@@ -13648,8 +12965,8 @@ export type V2ReferenceListResponses = {
    * Success
    */
   200: {
-    location: LocationInfo
-    data: Array<ReferenceInfo>
+    location: LocationInfoEncoded
+    data: Array<ReferenceInfoEncoded>
   }
 }
 
@@ -13664,10 +12981,7 @@ export type V2ProjectCopyRemoveData = {
     projectID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/experimental/project/{projectID}/copy"
 }
@@ -13676,7 +12990,7 @@ export type V2ProjectCopyRemoveErrors = {
   /**
    * ProjectCopyError | InvalidRequestError
    */
-  400: ProjectCopyError | InvalidRequestError
+  400: ProjectCopyErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type V2ProjectCopyRemoveError = V2ProjectCopyRemoveErrors[keyof V2ProjectCopyRemoveErrors]
@@ -13700,10 +13014,7 @@ export type V2ProjectCopyCreateData = {
     projectID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/experimental/project/{projectID}/copy"
 }
@@ -13712,7 +13023,7 @@ export type V2ProjectCopyCreateErrors = {
   /**
    * ProjectCopyError | InvalidRequestError
    */
-  400: ProjectCopyError | InvalidRequestError
+  400: ProjectCopyErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type V2ProjectCopyCreateError = V2ProjectCopyCreateErrors[keyof V2ProjectCopyCreateErrors]
@@ -13732,10 +13043,7 @@ export type V2ProjectCopyRefreshData = {
     projectID: string
   }
   query?: {
-    location?: {
-      directory?: string
-      workspace?: string
-    }
+    location?: Union46
   }
   url: "/experimental/project/{projectID}/copy/refresh"
 }
@@ -13744,7 +13052,7 @@ export type V2ProjectCopyRefreshErrors = {
   /**
    * ProjectCopyError | InvalidRequestError
    */
-  400: ProjectCopyError | InvalidRequestError
+  400: ProjectCopyErrorEncoded | InvalidRequestErrorEncoded
 }
 
 export type V2ProjectCopyRefreshError = V2ProjectCopyRefreshErrors[keyof V2ProjectCopyRefreshErrors]
@@ -13771,11 +13079,11 @@ export type V2PrefsDeleteScopeErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PrefsDeleteScopeError = V2PrefsDeleteScopeErrors[keyof V2PrefsDeleteScopeErrors]
@@ -13800,11 +13108,11 @@ export type V2PrefsListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PrefsListError = V2PrefsListErrors[keyof V2PrefsListErrors]
@@ -13834,11 +13142,11 @@ export type V2PrefsSetErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PrefsSetError = V2PrefsSetErrors[keyof V2PrefsSetErrors]
@@ -13866,11 +13174,11 @@ export type V2PrefsDeleteErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2PrefsDeleteError = V2PrefsDeleteErrors[keyof V2PrefsDeleteErrors]
@@ -13897,19 +13205,19 @@ export type V2AuthRegisterErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * ForbiddenError
    */
-  403: ForbiddenError
+  403: ForbiddenErrorEncoded
   /**
    * ConflictError
    */
-  409: ConflictError
+  409: ConflictErrorEncoded
 }
 
 export type V2AuthRegisterError = V2AuthRegisterErrors[keyof V2AuthRegisterErrors]
@@ -13919,14 +13227,7 @@ export type V2AuthRegisterResponses = {
    * Success
    */
   200: {
-    user: {
-      id: string
-      email: string
-      username: string
-      role: string
-      verified: boolean
-      message_count: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    }
+    user: Objects121
   }
 }
 
@@ -13946,11 +13247,11 @@ export type V2AuthLoginErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2AuthLoginError = V2AuthLoginErrors[keyof V2AuthLoginErrors]
@@ -13959,18 +13260,7 @@ export type V2AuthLoginResponses = {
   /**
    * Success
    */
-  200: {
-    accessToken: string
-    refreshToken?: string
-    user: {
-      id: string
-      email: string
-      username: string
-      role: string
-      verified: boolean
-      message_count: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    }
-  }
+  200: Objects122
 }
 
 export type V2AuthLoginResponse = V2AuthLoginResponses[keyof V2AuthLoginResponses]
@@ -13988,11 +13278,11 @@ export type V2AuthRefreshErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2AuthRefreshError = V2AuthRefreshErrors[keyof V2AuthRefreshErrors]
@@ -14001,18 +13291,7 @@ export type V2AuthRefreshResponses = {
   /**
    * Success
    */
-  200: {
-    accessToken: string
-    refreshToken?: string
-    user: {
-      id: string
-      email: string
-      username: string
-      role: string
-      verified: boolean
-      message_count: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    }
-  }
+  200: Objects122
 }
 
 export type V2AuthRefreshResponse = V2AuthRefreshResponses[keyof V2AuthRefreshResponses]
@@ -14028,11 +13307,11 @@ export type V2AuthLogoutErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2AuthLogoutError = V2AuthLogoutErrors[keyof V2AuthLogoutErrors]
@@ -14041,9 +13320,7 @@ export type V2AuthLogoutResponses = {
   /**
    * Success
    */
-  200: {
-    ok: boolean
-  }
+  200: Objects123
 }
 
 export type V2AuthLogoutResponse = V2AuthLogoutResponses[keyof V2AuthLogoutResponses]
@@ -14059,11 +13336,11 @@ export type V2AuthMeErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2AuthMeError = V2AuthMeErrors[keyof V2AuthMeErrors]
@@ -14073,14 +13350,7 @@ export type V2AuthMeResponses = {
    * Success
    */
   200: {
-    user: {
-      id: string
-      email: string
-      username: string
-      role: string
-      verified: boolean
-      message_count: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    }
+    user: Objects121
   }
 }
 
@@ -14099,11 +13369,11 @@ export type V2AuthVerifyEmailErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2AuthVerifyEmailError = V2AuthVerifyEmailErrors[keyof V2AuthVerifyEmailErrors]
@@ -14112,9 +13382,7 @@ export type V2AuthVerifyEmailResponses = {
   /**
    * Success
    */
-  200: {
-    ok: boolean
-  }
+  200: Objects123
 }
 
 export type V2AuthVerifyEmailResponse = V2AuthVerifyEmailResponses[keyof V2AuthVerifyEmailResponses]
@@ -14132,11 +13400,11 @@ export type V2AuthResendVerificationErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2AuthResendVerificationError = V2AuthResendVerificationErrors[keyof V2AuthResendVerificationErrors]
@@ -14145,9 +13413,7 @@ export type V2AuthResendVerificationResponses = {
   /**
    * Success
    */
-  200: {
-    ok: boolean
-  }
+  200: Objects123
 }
 
 export type V2AuthResendVerificationResponse =
@@ -14168,15 +13434,15 @@ export type V2AuthUpdateProfileErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * ConflictError
    */
-  409: ConflictError
+  409: ConflictErrorEncoded
 }
 
 export type V2AuthUpdateProfileError = V2AuthUpdateProfileErrors[keyof V2AuthUpdateProfileErrors]
@@ -14192,7 +13458,7 @@ export type V2AuthUpdateProfileResponses = {
       username: string
       role: string
       verified: boolean
-      message_count: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+      message_count: number | "Infinity" | "-Infinity" | "NaN"
     }
   }
 }
@@ -14210,11 +13476,11 @@ export type V2TaskListErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2TaskListError = V2TaskListErrors[keyof V2TaskListErrors]
@@ -14241,11 +13507,11 @@ export type V2TaskCreateErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2TaskCreateError = V2TaskCreateErrors[keyof V2TaskCreateErrors]
@@ -14274,11 +13540,11 @@ export type V2TaskCancelErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2TaskCancelError = V2TaskCancelErrors[keyof V2TaskCancelErrors]
@@ -14307,15 +13573,15 @@ export type V2TaskGetErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * TaskNotFoundError
    */
-  500: TaskNotFoundError
+  500: TaskNotFoundErrorEncoded
 }
 
 export type V2TaskGetError = V2TaskGetErrors[keyof V2TaskGetErrors]
@@ -14344,15 +13610,15 @@ export type V2TaskUpdateErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * TaskNotFoundError
    */
-  500: TaskNotFoundError
+  500: TaskNotFoundErrorEncoded
 }
 
 export type V2TaskUpdateError = V2TaskUpdateErrors[keyof V2TaskUpdateErrors]
@@ -14381,11 +13647,11 @@ export type V2TaskPauseErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2TaskPauseError = V2TaskPauseErrors[keyof V2TaskPauseErrors]
@@ -14414,15 +13680,15 @@ export type V2TaskRunErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * TaskNotFoundError
    */
-  500: TaskNotFoundError
+  500: TaskNotFoundErrorEncoded
 }
 
 export type V2TaskRunError = V2TaskRunErrors[keyof V2TaskRunErrors]
@@ -14451,15 +13717,15 @@ export type V2TaskGenerateErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
   /**
    * TaskNotFoundError
    */
-  500: TaskNotFoundError
+  500: TaskNotFoundErrorEncoded
 }
 
 export type V2TaskGenerateError = V2TaskGenerateErrors[keyof V2TaskGenerateErrors]
@@ -14488,11 +13754,11 @@ export type V2TaskEventsErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2TaskEventsError = V2TaskEventsErrors[keyof V2TaskEventsErrors]
@@ -14503,13 +13769,13 @@ export type V2TaskEventsResponses = {
    */
   200: {
     data: Array<{
-      id: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+      id: number | "Infinity" | "-Infinity" | "NaN"
       trigger: string
       action: string
       payload?: string
       status?: string
       result?: string
-      firedAt: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+      firedAt: number | "Infinity" | "-Infinity" | "NaN"
     }>
   }
 }
@@ -14529,11 +13795,11 @@ export type V2TaskResumeErrors = {
   /**
    * InvalidRequestError
    */
-  400: InvalidRequestError
+  400: InvalidRequestErrorEncoded
   /**
    * UnauthorizedError
    */
-  401: UnauthorizedError
+  401: UnauthorizedErrorEncoded
 }
 
 export type V2TaskResumeError = V2TaskResumeErrors[keyof V2TaskResumeErrors]
@@ -14567,7 +13833,7 @@ export type PtyConnectErrors = {
   /**
    * Forbidden
    */
-  403: EffectHttpApiErrorForbidden
+  403: EffectHttpApiErrorForbiddenEncoded
   /**
    * Not found
    */

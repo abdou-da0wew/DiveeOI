@@ -20,12 +20,14 @@ type ToolPartLike = {
 }
 
 /** Extracts the exported relative path from a completed export tool part. */
-function exportedPathFromMetadata(metadata: unknown): string | undefined {
+function exportedDetailFromMetadata(metadata: unknown): OpenVideoDetail | undefined {
   if (!metadata || typeof metadata !== "object") return
   const record = metadata as Record<string, unknown>
-  const candidate = record.outputPath
-  if (typeof candidate !== "string" || !candidate.trim()) return
-  return candidate
+  const path = record.outputPath
+  if (typeof path !== "string" || !path.trim()) return
+  const artifactID = record.artifactID
+  if (artifactID !== undefined && (typeof artifactID !== "string" || !artifactID.startsWith("art_"))) return
+  return { path, ...(typeof artifactID === "string" ? { artifactID } : {}) }
 }
 
 /** Tools whose completion should auto-open a preview tab for the output file. */
@@ -39,10 +41,7 @@ export function VideoSidePanelBridge() {
   const openDetail = (detail: OpenVideoDetail, sessionID: string | undefined) => {
     if (!sessionID || sessionID !== params.id) return
     view().reviewPanel.open()
-    openVideoTab(
-      { open: (tab) => tabs().open(tab), setActive: (tab) => tabs().setActive(tab) },
-      detail,
-    )
+    openVideoTab({ open: (tab) => tabs().open(tab), setActive: (tab) => tabs().setActive(tab) }, detail)
   }
 
   createEffect(() => {
@@ -63,14 +62,18 @@ export function VideoSidePanelBridge() {
     for (const message of messages) {
       const parts = sync().data.part[message.id] ?? []
       for (const part of parts as ToolPartLike[]) {
-        if (part.type !== "tool" || !VIDEO_TOOL_NAMES.has(part.tool ?? "") || part.state?.status !== "completed") continue
-        const path = exportedPathFromMetadata(part.state.metadata)
-        if (!path) continue
-        const tab = tabForVideo(path)
+        if (part.type !== "tool" || !VIDEO_TOOL_NAMES.has(part.tool ?? "") || part.state?.status !== "completed")
+          continue
+        const detail = exportedDetailFromMetadata(part.state.metadata)
+        if (!detail) continue
+        // Pack/lesson outputs must use the artifact catalog. Do not silently
+        // fall back to a host path if the artifact registration is missing.
+        if (!detail.artifactID) continue
+        const tab = tabForVideo(detail.path, detail.artifactID)
         // Only auto-open the first time per export file per session: once the
         // tab exists, completing calls must not steal focus.
         if (tabs().all().includes(tab)) continue
-        openDetail({ path }, sessionID)
+        openDetail(detail, sessionID)
       }
     }
   })

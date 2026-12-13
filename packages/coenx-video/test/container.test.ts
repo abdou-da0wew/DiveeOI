@@ -82,6 +82,28 @@ describe(".coenx4 container", () => {
       })
       expect(packed.manifest.version).toBe(CONTAINER_VERSION)
       expect(packed.manifest.media.length).toBeGreaterThan(0)
+      const entries = readZip(await readFile(out))
+      const publicManifest = JSON.parse(entries.get("coenx.json")!.toString("utf8"))
+      expect(Object.keys(publicManifest).sort()).toEqual(
+        [
+          "format",
+          "version",
+          "title",
+          "compositionId",
+          "stage",
+          "totalFrames",
+          "durationSeconds",
+          "created",
+          "generator",
+          "renderer",
+          "media",
+          "fonts",
+        ].sort(),
+      )
+      expect(publicManifest).not.toHaveProperty("meta")
+      expect(publicManifest).not.toHaveProperty("bookId")
+      expect(publicManifest).not.toHaveProperty("chunkId")
+      expect(publicManifest).not.toHaveProperty("sourceVerified")
       const info = await stat(out)
       expect(info.size).toBe(packed.bytes)
 

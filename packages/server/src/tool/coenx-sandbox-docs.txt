@@ -1,0 +1,27 @@
+# Coenx sandbox reference
+
+This document is mounted read-only at /docs by the local Linux Coenx execution tool.
+
+## Virtual filesystem
+
+- /workspace is the active project tree and is read-only.
+- /inputs contains session attachments explicitly imported into the artifact catalog and is read-only.
+- /docs contains internal Coenx reference material and is read-only.
+- /artifacts is the only persistent-output staging mount. It is a 64 MiB tmpfs. Files are copied into the session artifact catalog after the command completes.
+- /tmp is private scratch space backed by a 32 MiB tmpfs and is deleted after the command.
+
+Never use host paths. Generated files must be written below /artifacts. Symlinks and special files are rejected. The output transfer channel is private; do not attempt to write to its file descriptor.
+
+## Resource limits
+
+Default wall time is 30 seconds and maximum wall time is 120 seconds. The process receives a 1 GiB virtual-address-space limit, 120 CPU seconds, 256 file descriptors, and a 64 MiB maximum file size. Output import is capped at 64 MiB and 128 files. The artifact catalog separately enforces 256 MiB per file and 1 GiB per session.
+
+A separate process-count limit is not currently enforced. Avoid spawning unnecessary background processes.
+
+## Artifacts
+
+Each imported output is assigned an opaque artifact ID, virtual path, SHA-256, MIME type, size, and retention metadata. Use the session artifact API to list, read, or delete it. Do not pass artifact IDs to the normal FileApi or ordinary path-based filesystem tools. Those remain separate systems.
+
+## Isolation
+
+The sandbox uses Bubblewrap user, mount, PID, IPC, UTS, and network namespaces, drops capabilities, and exposes no host network, home directory, host devices, or sibling session directories. Linux Bubblewrap and prlimit are required. Missing executables or failed isolation must stop execution. Never fall back to a host shell or a changed working directory.

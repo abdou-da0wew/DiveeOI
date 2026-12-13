@@ -471,3 +471,11 @@ If a discovered defect blocks the active work, fix it before continuing. If a ne
 **Next concrete action:** add per-render telemetry fields (stage timings, requested/used features, fallback reason) to the export/preview results, then build the shared cross-renderer fixture catalogue with parity classifications. Re-run `packages/server/script/coenx-e2e-live.ts` once OpenCode Zen's anonymous free tier recovers (I-006) to complete the live-LLM verification.
 
 **GPU 3D:** remain deferred under WP8.
+
+
+## Verification/status refresh — 2026-12-07
+
+- Coenx package suite passes 169 tests, including all 8 native MP4 render tests. Native render calls serialize through a release-safe queue so a timed-out render cannot strand a process-wide active flag.
+- Output resolution no longer silently falls back to a global directory outside the instance. A real writable output directory must remain inside the active worktree; virtual or out-of-worktree paths fail explicitly. Packaged file-endpoint retrieval still needs an integration run with a real project workspace.
+- The server-side lesson alias requires an attached book and a chunk retrieved in the current session, verifies that the chunk belongs to the book, and writes the checked provenance to the .coenx4 manifest. It remains a CML pack with provenance metadata, not the complete structured interactive lesson.
+- Full-render compile/raster/asset/encode telemetry, cross-renderer parity fixtures and controlled p50/p95 throughput/memory benchmarks remain open.

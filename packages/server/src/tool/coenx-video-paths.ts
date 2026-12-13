@@ -48,7 +48,7 @@ export async function resolveCoenxOutputDirectories(
   let outputDirectory: string
   try {
     outputDirectory = await fs.realpath(requestedOutputDirectory)
-  } catch {
+  } catch (error) {
     const missing = typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT"
     if (!prepare && missing) {
       // Permission prompts happen before the directory is created. The later

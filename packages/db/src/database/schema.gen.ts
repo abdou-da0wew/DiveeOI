@@ -24,6 +24,17 @@ export default {
         );
       `)
       yield* tx.run(`
+        CREATE TABLE \`session_artifact_reservation\` (
+          \`id\` text PRIMARY KEY,
+          \`session_id\` text NOT NULL,
+          \`reserved_bytes\` integer NOT NULL,
+          \`created_at\` integer NOT NULL,
+          \`expires_at\` integer NOT NULL,
+          CONSTRAINT \`fk_session_artifact_reservation_session_id_session_id_fk\` FOREIGN KEY (\`session_id\`) REFERENCES \`session\`(\`id\`) ON DELETE CASCADE,
+          CONSTRAINT "session_artifact_reservation_bytes_check" CHECK("reserved_bytes" > 0)
+        );
+      `)
+      yield* tx.run(`
         CREATE TABLE \`session_artifact\` (
           \`id\` text PRIMARY KEY,
           \`session_id\` text NOT NULL,
@@ -446,6 +457,7 @@ export default {
           CONSTRAINT \`fk_session_share_session_id_session_id_fk\` FOREIGN KEY (\`session_id\`) REFERENCES \`session\`(\`id\`) ON DELETE CASCADE
         );
       `)
+      yield* tx.run(`CREATE INDEX \`session_artifact_reservation_session_expiry_idx\` ON \`session_artifact_reservation\` (\`session_id\`,\`expires_at\`);`)
       yield* tx.run(`CREATE UNIQUE INDEX \`session_artifact_active_path_idx\` ON \`session_artifact\` (\`session_id\`,\`virtual_path\`) WHERE "session_artifact"."retention_state" = 'active';`)
       yield* tx.run(`CREATE INDEX \`session_artifact_session_retention_created_idx\` ON \`session_artifact\` (\`session_id\`,\`retention_state\`,\`created_at\`);`)
       yield* tx.run(`CREATE INDEX \`session_artifact_session_sha256_idx\` ON \`session_artifact\` (\`session_id\`,\`sha256\`);`)

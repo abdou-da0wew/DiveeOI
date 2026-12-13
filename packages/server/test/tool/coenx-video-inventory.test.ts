@@ -18,22 +18,23 @@ function dbToolNames(sources: string[]) {
 }
 
 describe("Coenx API inventory drift guards", () => {
-  test("server tool definitions, manual registration, and COENX_TOOLS stay aligned", async () => {
+  test("server definitions, COENX_TOOLS and active registry stay aligned", async () => {
     const source = await read("packages/server/src/tool/coenx-video.ts")
+    const sandbox = await read("packages/server/src/tool/coenx-sandbox.ts")
     const registry = await read("packages/server/src/tool/registry.ts")
     const definitions = serverToolDefinitions(source)
     const namesByIdentifier = new Map(definitions.map(({ identifier, name }) => [identifier, name]))
-    const registeredIdentifiers = [...registry.matchAll(/Tool\.init\(yield\* (CoenxVideo\w+Tool)\)/g)].map(([, name]) => name!)
     const aggregateStart = source.indexOf("export const COENX_TOOLS")
     const aggregateEnd = source.indexOf("] as const", aggregateStart)
     const aggregate = source.slice(aggregateStart, aggregateEnd)
-    const aggregateIdentifiers = [...aggregate.matchAll(/\b(CoenxVideo\w+Tool)\b/g)].map(([, name]) => name!)
+    const aggregateIdentifiers = [...aggregate.matchAll(/\b(Coenx(?:Video|Sandbox)\w*Tool)\b/g)].map(([, name]) => name!).sort()
+    const registeredIdentifiers = [...registry.matchAll(/Tool\.init\(yield\* (Coenx(?:Video|Sandbox)\w+Tool)\)/g)].map(([, name]) => name!).sort()
 
     expect(definitions).toHaveLength(10)
-    expect(registeredIdentifiers.map((identifier) => namesByIdentifier.get(identifier)).sort()).toEqual(
-      definitions.map(({ name }) => name).sort(),
-    )
-    expect(aggregateIdentifiers.sort()).toEqual(definitions.map(({ identifier }) => identifier).sort())
+    expect(aggregateIdentifiers).toEqual(definitions.map(({ identifier }) => identifier).sort().concat("CoenxSandboxExecTool").sort())
+    expect(registeredIdentifiers).toEqual(aggregateIdentifiers)
+    expect(sandbox).toContain("Tool.define(")
+    expect(sandbox).toContain('"coenx_sandbox_exec"')
   })
 
   test("DB session-runner tools are active and match the documented inventory", async () => {
@@ -44,19 +45,22 @@ describe("Coenx API inventory drift guards", () => {
       "coenx-video-pack.ts",
       "coenx-video-lesson.ts",
     ]
-    const sources = await Promise.all(files.map((file) => read(`packages/db/src/tool/${file}`)))
+    const sources = await Promise.all(files.map((file) => read("packages/db/src/tool/" + file)))
     const names = dbToolNames(sources).sort()
     const builtins = await read("packages/db/src/tool/builtins.ts")
     const locationLayer = await read("packages/db/src/location-layer.ts")
     const docs = await read("docs/coenx-video.md")
     const inventory = docs.split("## Tool registries and API inventory")[1]?.split("## Capability source of truth")[0] ?? ""
-    const documented = [...inventory.matchAll(/`(coenx_video_[a-z_]+)`/g)].map(([, name]) => name!).sort()
+    const tick = String.fromCharCode(96)
+    const documented = [...inventory.matchAll(new RegExp(tick + "(coenx_video_[a-z_]+)" + tick, "g"))].map(([, name]) => name!).sort()
 
     expect(names).toHaveLength(9)
     expect(builtins).toContain("CoenxVideoInspectTool.layer")
     expect(builtins).toContain("CoenxVideoRenderTool.layer")
     expect(locationLayer).toContain("BuiltInTools.locationLayer")
-    expect([...new Set(documented)]).toEqual([...new Set([...names, ...serverToolDefinitions(await read("packages/server/src/tool/coenx-video.ts")).map(({ name }) => name)])].sort())
+    expect([...new Set(documented)]).toEqual(
+      [...new Set([...names, ...serverToolDefinitions(await read("packages/server/src/tool/coenx-video.ts")).map(({ name }) => name)])].sort(),
+    )
   })
 
   test("workspace skill mirrors match the bundled skill index and docs count", async () => {

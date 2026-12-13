@@ -1,0 +1,1264 @@
+{
+  "format": "diveeoi.coenx-api-schema-manifest",
+  "version": 2,
+  "schemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "source": "COENX_TOOLS + Tool.define parameter schemas/descriptions",
+  "tools": {
+    "coenx_sandbox_exec": {
+      "description": "Run a POSIX command only inside the Coenx OS sandbox. Virtual mounts: /workspace (read-only project), /inputs (read-only session attachments), /docs (read-only internal docs), /artifacts (writable 64 MiB size-limited temporary filesystem), and private 32 MiB /tmp. Write generated files under /artifacts; they are transferred over a private output channel into the session artifact catalog and returned by artifact ID, never by host path. Output import is limited to 64 MiB and 128 files per call; the catalog enforces a 1 GiB per-session quota. Runtime limits: 1 GiB virtual address space, 120 CPU seconds, 256 open file descriptors, 64 MiB maximum file size, 30 second default wall timeout (120 seconds maximum). Network, host home, sibling sessions, host devices, and host filesystem paths are not mounted. Linux Bubblewrap and prlimit are required; execution fails closed when isolation is unavailable. This is separate from the normal shell and filesystem tools.",
+      "schemaSha256": "ac1a5c8fa7d7ee457a523194f6fb73d8ee3c62d955d56fec932915fddbb95bb9",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "cwd": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timeoutMs": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "Infinity",
+                        "-Infinity",
+                        "NaN"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_sandbox_exec",
+          "kind": "function",
+          "detail": "Run a POSIX command only inside the Coenx OS sandbox.",
+          "insertText": "coenx_sandbox_exec"
+        },
+        "hover": {
+          "markdown": "Run a POSIX command only inside the Coenx OS sandbox. Virtual mounts: /workspace (read-only project), /inputs (read-only session attachments), /docs (read-only internal docs), /artifacts (writable 64 MiB size-limited temporary filesystem), and private 32 MiB /tmp. Write generated files under /artifacts; they are transferred over a private output channel into the session artifact catalog and returned by artifact ID, never by host path. Output import is limited to 64 MiB and 128 files per call; the catalog enforces a 1 GiB per-session quota. Runtime limits: 1 GiB virtual address space, 120 CPU seconds, 256 open file descriptors, 64 MiB maximum file size, 30 second default wall timeout (120 seconds maximum). Network, host home, sibling sessions, host devices, and host filesystem paths are not mounted. Linux Bubblewrap and prlimit are required; execution fails closed when isolation is unavailable. This is separate from the normal shell and filesystem tools.",
+          "schemaSha256": "ac1a5c8fa7d7ee457a523194f6fb73d8ee3c62d955d56fec932915fddbb95bb9"
+        },
+        "signature": {
+          "label": "coenx_sandbox_exec(...)",
+          "parameters": [
+            {
+              "name": "command",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "cwd",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "timeoutMs",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "Infinity",
+                          "-Infinity",
+                          "NaN"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          ],
+          "required": [
+            "command"
+          ],
+          "schemaSha256": "ac1a5c8fa7d7ee457a523194f6fb73d8ee3c62d955d56fec932915fddbb95bb9"
+        }
+      }
+    },
+    "coenx_video_capabilities": {
+      "description": "Coenx Video capability matrix + environment probe (renderers, nodes, fonts, ffmpeg). Call before authoring. Server-agent workflow: (1) this probe, (2) author CML/JSON using the project Coenx skills, (3) coenx_video_validate, (4) coenx_video_check_frame for representative frames, then (5) coenx_video_export or coenx_video_pack/coenx_video_lesson. This server registry does not expose the session-runner-only preview or reference tools.",
+      "schemaSha256": "5911d3897562c871fbacfc8978adc0db1e7be82d67e27949080f5f4a7e25a145",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "array"
+            }
+          ]
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_capabilities",
+          "kind": "function",
+          "detail": "Coenx Video capability matrix + environment probe (renderers, nodes, fonts, ffmpeg).",
+          "insertText": "coenx_video_capabilities"
+        },
+        "hover": {
+          "markdown": "Coenx Video capability matrix + environment probe (renderers, nodes, fonts, ffmpeg). Call before authoring. Server-agent workflow: (1) this probe, (2) author CML/JSON using the project Coenx skills, (3) coenx_video_validate, (4) coenx_video_check_frame for representative frames, then (5) coenx_video_export or coenx_video_pack/coenx_video_lesson. This server registry does not expose the session-runner-only preview or reference tools.",
+          "schemaSha256": "5911d3897562c871fbacfc8978adc0db1e7be82d67e27949080f5f4a7e25a145"
+        },
+        "signature": {
+          "label": "coenx_video_capabilities(...)",
+          "parameters": [],
+          "required": [],
+          "schemaSha256": "5911d3897562c871fbacfc8978adc0db1e7be82d67e27949080f5f4a7e25a145"
+        }
+      }
+    },
+    "coenx_video_check_audio": {
+      "description": "Verify an audio track (standalone or inside a video): stream presence, duration, mean/max volume, silence verdict.",
+      "schemaSha256": "f8fb8ec27ba92828231cd3593221f520b5b60b45dadf55c2e24683b5bae9479e",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Project-relative audio/video path or an absolute path inside the active project."
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_check_audio",
+          "kind": "function",
+          "detail": "Verify an audio track (standalone or inside a video): stream presence, duration, mean/max volume, silence verdict.",
+          "insertText": "coenx_video_check_audio"
+        },
+        "hover": {
+          "markdown": "Verify an audio track (standalone or inside a video): stream presence, duration, mean/max volume, silence verdict.",
+          "schemaSha256": "f8fb8ec27ba92828231cd3593221f520b5b60b45dadf55c2e24683b5bae9479e"
+        },
+        "signature": {
+          "label": "coenx_video_check_audio(...)",
+          "parameters": [
+            {
+              "name": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Project-relative audio/video path or an absolute path inside the active project."
+              }
+            }
+          ],
+          "required": [
+            "path"
+          ],
+          "schemaSha256": "f8fb8ec27ba92828231cd3593221f520b5b60b45dadf55c2e24683b5bae9479e"
+        }
+      }
+    },
+    "coenx_video_check_frame": {
+      "description": "Extract and inspect ONE frame of a rendered video: non-blank luma/saturation checks + per-frame verdict (frame-by-frame QA).",
+      "schemaSha256": "9fc6c081fc8cc104387e9b54c089e010af71d11e7e4110e315e9aacced9349ae",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Video file relative to the active project, or an absolute path inside that project"
+            },
+            "frame": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "Infinity",
+                        "-Infinity",
+                        "NaN"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_check_frame",
+          "kind": "function",
+          "detail": "Extract and inspect ONE frame of a rendered video: non-blank luma/saturation checks + per-frame verdict (frame-by-frame QA).",
+          "insertText": "coenx_video_check_frame"
+        },
+        "hover": {
+          "markdown": "Extract and inspect ONE frame of a rendered video: non-blank luma/saturation checks + per-frame verdict (frame-by-frame QA).",
+          "schemaSha256": "9fc6c081fc8cc104387e9b54c089e010af71d11e7e4110e315e9aacced9349ae"
+        },
+        "signature": {
+          "label": "coenx_video_check_frame(...)",
+          "parameters": [
+            {
+              "name": "frame",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "Infinity",
+                          "-Infinity",
+                          "NaN"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Video file relative to the active project, or an absolute path inside that project"
+              }
+            }
+          ],
+          "required": [
+            "path"
+          ],
+          "schemaSha256": "9fc6c081fc8cc104387e9b54c089e010af71d11e7e4110e315e9aacced9349ae"
+        }
+      }
+    },
+    "coenx_video_check_video": {
+      "description": "Verify a rendered video: streams, duration, fps, resolution, black/blank segments (blackdetect), frozen frames (freezedetect). Returns a verdict.",
+      "schemaSha256": "1b67c0d11055c7db9e4161618a8e0c38b04f9f8ef4465e89af999f6b9a136825",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Project-relative video path or an absolute path inside the active project."
+            },
+            "sampleEverySeconds": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "Infinity",
+                        "-Infinity",
+                        "NaN"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_check_video",
+          "kind": "function",
+          "detail": "Verify a rendered video: streams, duration, fps, resolution, black/blank segments (blackdetect), frozen frames (freezedetect).",
+          "insertText": "coenx_video_check_video"
+        },
+        "hover": {
+          "markdown": "Verify a rendered video: streams, duration, fps, resolution, black/blank segments (blackdetect), frozen frames (freezedetect). Returns a verdict.",
+          "schemaSha256": "1b67c0d11055c7db9e4161618a8e0c38b04f9f8ef4465e89af999f6b9a136825"
+        },
+        "signature": {
+          "label": "coenx_video_check_video(...)",
+          "parameters": [
+            {
+              "name": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Project-relative video path or an absolute path inside the active project."
+              }
+            },
+            {
+              "name": "sampleEverySeconds",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "Infinity",
+                          "-Infinity",
+                          "NaN"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          ],
+          "required": [
+            "path"
+          ],
+          "schemaSha256": "1b67c0d11055c7db9e4161618a8e0c38b04f9f8ef4465e89af999f6b9a136825"
+        }
+      }
+    },
+    "coenx_video_export": {
+      "description": "Render a Coenx CML project with coenx_video_export: format coenx4 (interactive container, default, auto-opens in the Coenx side tab) or mp4 (plain video). Validates first; rejects unbundled fonts. Profiles: low 720p24 fast drafts, balanced 1080p30 default, quality 2160p60 finals. MP4 uses the native Cairo renderer; keep finished pieces at or below 30 seconds at balanced. For style guidance, use .agents/skills/coenx-video-styles and docs/research/motion-graphics. coenx_video_reference belongs to the separate session-runner tool surface and is not registered in this server-agent registry.",
+      "schemaSha256": "f570cb0e87c6ee1e691d4765c95ddc957ca210a53bc396058277121790bf7a5b",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "cml": {
+              "type": "string",
+              "description": "Full CML project source"
+            },
+            "css": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "js": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "filename": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Output base name (no extension); defaults coenx-video"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "format": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Output format: \"coenx4\" (interactive container, default) or \"mp4\" (plain video file)."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "cml"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_export",
+          "kind": "function",
+          "detail": "Render a Coenx CML project with coenx_video_export: format coenx4 (interactive container, default, auto-opens in the Coenx side tab) or mp4 (plain video).",
+          "insertText": "coenx_video_export"
+        },
+        "hover": {
+          "markdown": "Render a Coenx CML project with coenx_video_export: format coenx4 (interactive container, default, auto-opens in the Coenx side tab) or mp4 (plain video). Validates first; rejects unbundled fonts. Profiles: low 720p24 fast drafts, balanced 1080p30 default, quality 2160p60 finals. MP4 uses the native Cairo renderer; keep finished pieces at or below 30 seconds at balanced. For style guidance, use .agents/skills/coenx-video-styles and docs/research/motion-graphics. coenx_video_reference belongs to the separate session-runner tool surface and is not registered in this server-agent registry.",
+          "schemaSha256": "f570cb0e87c6ee1e691d4765c95ddc957ca210a53bc396058277121790bf7a5b"
+        },
+        "signature": {
+          "label": "coenx_video_export(...)",
+          "parameters": [
+            {
+              "name": "cml",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Full CML project source"
+              }
+            },
+            {
+              "name": "css",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "filename",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Output base name (no extension); defaults coenx-video"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "format",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Output format: \"coenx4\" (interactive container, default) or \"mp4\" (plain video file)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "js",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          ],
+          "required": [
+            "cml"
+          ],
+          "schemaSha256": "f570cb0e87c6ee1e691d4765c95ddc957ca210a53bc396058277121790bf7a5b"
+        }
+      }
+    },
+    "coenx_video_lesson": {
+      "description": "Pack a Coenx CML lesson into a self-contained .coenx4 container (embedded media + fonts + player) in renders/<name>.coenx4. Plays in the app CoenX Player tab. Declare interactions (click/timer triggers, set/goto/show/hide actions) so the lesson is playable, and validate before packing.",
+      "schemaSha256": "e5351e1c70bf7fc8d769e69d765321fe1f9c6314d4752db4aaa21a571ab7802c",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "cml": {
+              "type": "string",
+              "description": "Full CML project source"
+            },
+            "css": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "js": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "filename": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "overwrite": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "Replace an existing .coenx4 file after edit permission is granted (default false)"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lesson": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "Mark as a TL lesson container (adds lesson metadata)"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bookId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Source book id for grounded lessons"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "chunkId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Source chunk id for grounded lessons (citations)"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "cml"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_lesson",
+          "kind": "function",
+          "detail": "Pack a Coenx CML lesson into a self-contained .coenx4 container (embedded media + fonts + player) in renders/<name>.coenx4.",
+          "insertText": "coenx_video_lesson"
+        },
+        "hover": {
+          "markdown": "Pack a Coenx CML lesson into a self-contained .coenx4 container (embedded media + fonts + player) in renders/<name>.coenx4. Plays in the app CoenX Player tab. Declare interactions (click/timer triggers, set/goto/show/hide actions) so the lesson is playable, and validate before packing.",
+          "schemaSha256": "e5351e1c70bf7fc8d769e69d765321fe1f9c6314d4752db4aaa21a571ab7802c"
+        },
+        "signature": {
+          "label": "coenx_video_lesson(...)",
+          "parameters": [
+            {
+              "name": "bookId",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Source book id for grounded lessons"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "chunkId",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Source chunk id for grounded lessons (citations)"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "cml",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Full CML project source"
+              }
+            },
+            {
+              "name": "css",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "filename",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "js",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "lesson",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Mark as a TL lesson container (adds lesson metadata)"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "overwrite",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Replace an existing .coenx4 file after edit permission is granted (default false)"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          ],
+          "required": [
+            "cml"
+          ],
+          "schemaSha256": "e5351e1c70bf7fc8d769e69d765321fe1f9c6314d4752db4aaa21a571ab7802c"
+        }
+      }
+    },
+    "coenx_video_make_audio": {
+      "description": "Render a spoken narration WAV through the authenticated local Voice gateway. The server controls the gateway destination; the model cannot supply a URL. Existing WAV files are preserved unless overwrite=true. Returns a saved file path to reference from CML <audio> sources.",
+      "schemaSha256": "f20bc7ca1962feb6c4499c4710b582126d200cd0f74e3f13b09ede4c425510e5",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text to speak (up to 4,000 characters)"
+            },
+            "filename": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "overwrite": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "Replace an existing WAV after edit permission is granted (default false)"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_make_audio",
+          "kind": "function",
+          "detail": "Render a spoken narration WAV through the authenticated local Voice gateway.",
+          "insertText": "coenx_video_make_audio"
+        },
+        "hover": {
+          "markdown": "Render a spoken narration WAV through the authenticated local Voice gateway. The server controls the gateway destination; the model cannot supply a URL. Existing WAV files are preserved unless overwrite=true. Returns a saved file path to reference from CML <audio> sources.",
+          "schemaSha256": "f20bc7ca1962feb6c4499c4710b582126d200cd0f74e3f13b09ede4c425510e5"
+        },
+        "signature": {
+          "label": "coenx_video_make_audio(...)",
+          "parameters": [
+            {
+              "name": "filename",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "overwrite",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Replace an existing WAV after edit permission is granted (default false)"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "text",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Text to speak (up to 4,000 characters)"
+              }
+            }
+          ],
+          "required": [
+            "text"
+          ],
+          "schemaSha256": "f20bc7ca1962feb6c4499c4710b582126d200cd0f74e3f13b09ede4c425510e5"
+        }
+      }
+    },
+    "coenx_video_pack": {
+      "description": "Pack a Coenx CML project into a self-contained .coenx4 container (embedded media + fonts + standalone player) in renders/<name>.coenx4. Declare interactions (click/timer triggers, set/goto/show/hide actions) and validate before packing; interactive backends support buttons, inputs, selects and bound state.",
+      "schemaSha256": "e5351e1c70bf7fc8d769e69d765321fe1f9c6314d4752db4aaa21a571ab7802c",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "cml": {
+              "type": "string",
+              "description": "Full CML project source"
+            },
+            "css": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "js": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "filename": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "overwrite": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "Replace an existing .coenx4 file after edit permission is granted (default false)"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lesson": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "Mark as a TL lesson container (adds lesson metadata)"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bookId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Source book id for grounded lessons"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "chunkId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Source chunk id for grounded lessons (citations)"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "cml"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_pack",
+          "kind": "function",
+          "detail": "Pack a Coenx CML project into a self-contained .coenx4 container (embedded media + fonts + standalone player) in renders/<name>.coenx4.",
+          "insertText": "coenx_video_pack"
+        },
+        "hover": {
+          "markdown": "Pack a Coenx CML project into a self-contained .coenx4 container (embedded media + fonts + standalone player) in renders/<name>.coenx4. Declare interactions (click/timer triggers, set/goto/show/hide actions) and validate before packing; interactive backends support buttons, inputs, selects and bound state.",
+          "schemaSha256": "e5351e1c70bf7fc8d769e69d765321fe1f9c6314d4752db4aaa21a571ab7802c"
+        },
+        "signature": {
+          "label": "coenx_video_pack(...)",
+          "parameters": [
+            {
+              "name": "bookId",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Source book id for grounded lessons"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "chunkId",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Source chunk id for grounded lessons (citations)"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "cml",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Full CML project source"
+              }
+            },
+            {
+              "name": "css",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "filename",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "js",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "lesson",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Mark as a TL lesson container (adds lesson metadata)"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "overwrite",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Replace an existing .coenx4 file after edit permission is granted (default false)"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          ],
+          "required": [
+            "cml"
+          ],
+          "schemaSha256": "e5351e1c70bf7fc8d769e69d765321fe1f9c6314d4752db4aaa21a571ab7802c"
+        }
+      }
+    },
+    "coenx_video_validate": {
+      "description": "Compile + validate a Coenx CML project (markup/css/js) WITHOUT rendering. Reports composition summary, validation issues and font-fallback audit (unknown families -> recommended bundled fallback). Iterate until zero issues, then use coenx_video_check_frame to inspect representative frames before exporting or packing. Never export an unvalidated composition.",
+      "schemaSha256": "8a80c4f022a6adc2705e2cbb26404b5e43ecab65ae45e6e267314aee95ed6c24",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "cml": {
+              "type": "string",
+              "description": "Full CML project source (project.cml content)"
+            },
+            "css": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Optional project.css content"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "js": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Optional project.js data module content"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "cml"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_validate",
+          "kind": "function",
+          "detail": "Compile + validate a Coenx CML project (markup/css/js) WITHOUT rendering.",
+          "insertText": "coenx_video_validate"
+        },
+        "hover": {
+          "markdown": "Compile + validate a Coenx CML project (markup/css/js) WITHOUT rendering. Reports composition summary, validation issues and font-fallback audit (unknown families -> recommended bundled fallback). Iterate until zero issues, then use coenx_video_check_frame to inspect representative frames before exporting or packing. Never export an unvalidated composition.",
+          "schemaSha256": "8a80c4f022a6adc2705e2cbb26404b5e43ecab65ae45e6e267314aee95ed6c24"
+        },
+        "signature": {
+          "label": "coenx_video_validate(...)",
+          "parameters": [
+            {
+              "name": "cml",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Full CML project source (project.cml content)"
+              }
+            },
+            {
+              "name": "css",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Optional project.css content"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "js",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Optional project.js data module content"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          ],
+          "required": [
+            "cml"
+          ],
+          "schemaSha256": "8a80c4f022a6adc2705e2cbb26404b5e43ecab65ae45e6e267314aee95ed6c24"
+        }
+      }
+    },
+    "coenx_video_verify": {
+      "description": "Full pipeline verification of a render/container: file integrity, streams, frame spot-checks, audio checks, and (for .coenx4) container manifest validation. One consolidated verdict.",
+      "schemaSha256": "5dcde8b2fe1e6dcd6391cf927dc34cdab2cf0af8e9ba92381ad0a8079d422ed8",
+      "parameterSchema": {
+        "dialect": "draft-2020-12",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Project-relative artifact path or an absolute path inside the active project."
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {}
+      },
+      "lsp": {
+        "completion": {
+          "label": "coenx_video_verify",
+          "kind": "function",
+          "detail": "Full pipeline verification of a render/container: file integrity, streams, frame spot-checks, audio checks, and (for .coenx4) container manifest validation.",
+          "insertText": "coenx_video_verify"
+        },
+        "hover": {
+          "markdown": "Full pipeline verification of a render/container: file integrity, streams, frame spot-checks, audio checks, and (for .coenx4) container manifest validation. One consolidated verdict.",
+          "schemaSha256": "5dcde8b2fe1e6dcd6391cf927dc34cdab2cf0af8e9ba92381ad0a8079d422ed8"
+        },
+        "signature": {
+          "label": "coenx_video_verify(...)",
+          "parameters": [
+            {
+              "name": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "description": "Project-relative artifact path or an absolute path inside the active project."
+              }
+            }
+          ],
+          "required": [
+            "path"
+          ],
+          "schemaSha256": "5dcde8b2fe1e6dcd6391cf927dc34cdab2cf0af8e9ba92381ad0a8079d422ed8"
+        }
+      }
+    }
+  }
+}

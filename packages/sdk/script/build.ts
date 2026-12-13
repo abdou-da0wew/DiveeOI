@@ -6,12 +6,18 @@ process.chdir(dir)
 
 import { $ } from "bun"
 import path from "path"
+import { normalizeOpenApiDocument } from "./openapi-normalize"
 
 import { createClient } from "@hey-api/openapi-ts"
 
 const generateOpenapi = path.resolve(dir, "../server/script/generate-openapi.ts")
 
 await $`bun run ${generateOpenapi} ${dir}/openapi.json`
+
+const openapiPath = path.resolve(dir, "openapi.json")
+const openapiDocument = (await Bun.file(openapiPath).json()) as Record<string, unknown>
+normalizeOpenApiDocument(openapiDocument)
+await Bun.write(openapiPath, JSON.stringify(openapiDocument, null, 2))
 
 await createClient({
   input: "./openapi.json",
@@ -49,14 +55,13 @@ await createClient({
 const sseTypesPath = "./src/v2/gen/client/types.gen.ts"
 const sseTypesFile = Bun.file(sseTypesPath)
 const sseTypesSource = await sseTypesFile.text()
-const sseTypesPatched = sseTypesSource.replace(
-  "=> Promise<ServerSentEventsResult<TData, TError>>",
-  "=> Promise<ServerSentEventsResult<TData>>",
-)
-if (sseTypesPatched === sseTypesSource) {
+const legacySseResult = "=> Promise<ServerSentEventsResult<TData, TError>>"
+const fixedSseResult = "=> Promise<ServerSentEventsResult<TData>>"
+if (sseTypesSource.includes(legacySseResult)) {
+  await Bun.write(sseTypesPath, sseTypesSource.replace(legacySseResult, fixedSseResult))
+} else if (!sseTypesSource.includes(fixedSseResult)) {
   throw new Error(`SseFn patch did not apply; @hey-api/openapi-ts output may have changed (${sseTypesPath})`)
 }
-await Bun.write(sseTypesPath, sseTypesPatched)
 
 await $`bun prettier --write src/gen`
 await $`bun prettier --write src/v2`

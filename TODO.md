@@ -14,33 +14,43 @@ say this explicitly — do not inherit the Nov 3 test counts by implication.
 
 ---
 
-## 2026-12-04 research follow-ups — current source audit
+## 2026-12-07 follow-up — current source and verification audit
 
-The repository-wide TODO below was produced on 2026-11-22 and remains a historical snapshot. The current feature-specific findings below were audited on `feature/tl-coenx-binary` at `0864839`; see [`docs/research/FEATURE_STATUS_2026-12-04.md`](docs/research/FEATURE_STATUS_2026-12-04.md) for evidence and methods.
+The repository-wide TODO below remains a historical snapshot from 2026-11-22. The current feature status and verification for this working tree are in docs/research/FEATURE_STATUS_2026-12-07.md. The 2026-12-04 research document remains historical evidence and does not supersede this status.
 
 ### Priority 0 — session and data boundaries
 
-- [ ] **Voice gateway isolation:** replace process-global `sessionMode` and `sendToAll()` routing with per-WebSocket/per-session state; test two concurrent sessions and prove transcripts/TTS/state never cross-deliver.
-- [ ] **Voice gateway authentication:** require a session-bound one-time ticket at the gateway's own WebSocket upgrade; bind listen tickets to the authenticated session; require a non-empty bridge secret for `/voice/say`; bind externally managed gateways to loopback or an explicit trusted interface.
-- [ ] **Targeted Learning book scope:** intersect every explicit `bookId`/`bookIds` argument with the active session's authorized/attached book set in `book_search`, `book_read_section`, `book_outline`, and `book_find_term`.
-- [ ] **Grounding fail-closed behavior:** pass actual quoted spans to the verifier; ensure verifier/DB exceptions cannot return `verified: true`; add tests for citation mismatch, unsupported quotes, timeout, and DB failure.
+- [x] Voice gateway isolation/authentication: single-use session-bound tickets, required bridge token, channel-private transcript/TTS routing and a single-active-microphone lease. Deliberate concurrency limit: one microphone-owning channel at a time.
+- [x] Targeted Learning book scope: book-facing handlers validate explicit IDs against the session's attached/authorized book set.
+- [x] Grounding fail-closed: final-answer quoted spans are checked against cited chunks; unavailable storage, database failures and verifier failures never produce a verified result.
 
 ### Priority 1 — correctness and runtime integration
 
-- [ ] **Targeted Learning query path:** route `book_search` through the selected query encoder/native retrieval policy or document and test an intentional exception; verify the expected `divee-query-student/` install path and promotion manifest.
-- [ ] **Voice packaged startup:** remove the Bun-executable-only assumption or ship/spawn a packaged gateway that works with the compiled server binary; add a packaged-binary integration test.
-- [ ] **Voice settings:** wire `autoCorrect`, TTS speed, and voice selection from UI settings to the gateway and test that each setting changes runtime behavior.
-- [ ] **Coenx output path:** make video and audio render outputs resolve under a single session-served directory in development and packaged `$bunfs` builds; test the file endpoint after render completion.
-- [ ] **Coenx lesson builder:** implement a dedicated structured lesson flow that validates retrieved `bookId`/`passageId` provenance, or rename the current generic pack behavior so it does not imply grounded lesson generation.
-- [ ] **Adaptive live resizing:** resize/recreate the I/O governor, tool semaphore, and PTY cache when target profiles change; define behavior for active work during a downgrade.
-- [ ] **Adaptive pressure cache:** key diskstats fallback pressure cache by device and test multi-device sampling; fix NVMe/MMC partition and device-mapper root-device resolution.
+- [x] Targeted Learning query path: book_search follows the selected native/TypeScript engine and query-encoder policy. Student artifact installation/promotion remains separate.
+- [x] Voice packaged startup: companion diveeoi-voice-gateway executable is built and discoverable; staged Linux layout smoke passed. Cross-target releases must provide the matching Rust sidecar.
+- [x] Voice settings source wiring: STT engine/language, auto-correction, auto-speak, TTS speed and voice selection flow into the gateway. Browser behavior E2E remains unverified.
+- [~] Coenx output path: global out-of-worktree fallback is removed. Virtual/out-of-worktree paths fail explicitly. Packaged output needs a real project workspace and file-endpoint integration test.
+- [~] Coenx lesson contract: server alias verifies attached book, current-turn retrieved chunk and chunk/book membership, and writes source metadata. It still needs the full structured interactive lesson/questions/citations flow.
+- [~] Adaptive live resizing: existing I/O lanes, tool concurrency and PTY ticket capacity/TTL follow profile changes. Other long-lived queues/connections still need a consumer-by-consumer audit.
+- [x] Adaptive pressure/device detection: diskstats cache is keyed by device; Linux NVMe/MMC partitions and device-mapper slaves resolve through sysfs.
 
-### Priority 2 — scientific validation
+### Priority 2 — scientific validation and runtime QA
 
-- [ ] **Coenx benchmark suite:** add deterministic full-render fixtures and report compile/raster/asset/encode time, FPS, frame p50/p95, throughput, memory, and visual parity across supported renderers.
-- [ ] **Targeted Learning corpus:** create a labelled Arabic MSA/Egyptian/English/code-switch query set; report Recall@k, MRR@k, nDCG@k, context precision/recall, answer correctness, faithfulness, and latency for retrieval ablations.
-- [ ] **Voice quality suite:** assemble consented speech clips across dialect/noise conditions and report WER/CER, real-time factor, partial/final latency, TTS MOS, first-audio latency, and barge-in stop latency.
-- [ ] **Adaptive workload experiments:** compare static and adaptive policies under repeatable memory/CPU/I/O pressure; report p50/p95 latency, throughput, resource use, queue depth, and whether profile transitions actually change active consumer limits.
+- [ ] Coenx benchmark suite: deterministic full-render fixtures and compile/raster/asset/encode timings, FPS, frame p50/p95, throughput, memory and cross-renderer parity.
+- [ ] Targeted Learning corpus: held-out Arabic MSA/Egyptian/English/code-switch labels; Recall@k, MRR@k, nDCG@k, context precision/recall, correctness, faithfulness and latency. Student-versus-teacher promotion gate remains open.
+- [ ] Voice quality suite: consented dialect/noise clips; WER/CER, real-time factor, partial/final latency, TTS MOS, first-audio and barge-in latency.
+- [ ] Adaptive workload experiments: repeatable static-versus-adaptive pressure tests with p50/p95 latency, throughput, memory, I/O and queue depth.
+- [ ] Browser Voice E2E: real browser microphone capture → authenticated app session → live LLM answer → browser audio playback. The local attempt stalled in OS disk wait before the server/Vite ports opened.
+- [ ] Full Server integration suite and release build: root monorepo typecheck passes, but full Server test teardown/integration and the current-target production build are not yet verified.
+- [ ] Colab training and benchmarks: blocked until the account has compute units; current CLI balance is 0.00.
+
+### Additional source-audit work still open
+
+- [ ] Account ownership / multi-user isolation: define whether JWT accounts are separate tenants or share one server workspace; implement ownership if tenant isolation is intended.
+- [ ] Authentication hardening: login/register throttling, query-string Basic credentials, development fallback credentials and first-account administrator bootstrap-window review.
+- [ ] MCP security: review issuer trust and redirect/credential policy around remote MCP client transports after the SDK upgrade.
+- [ ] Effect error boundaries: continue the separate migration for NamedError, Session.BusyError, session/message error wire shape and HTTP fallback.
+- [ ] Feature/compatibility debt: V2 wait/shell and file-mutation parity, legacy TUI contract, file symbol-search placeholders, and account-level memory identity.
 
 ---
 
@@ -148,6 +158,8 @@ Authoritative sources: `docs/handoffs/coenx-video-renderer-handoff-2026-11-21.md
 `docs/plans/coenx-video-renderer-roadmap.md` (doc). **Update 2026-11-24: WP1–WP6 implemented and verified, WP7 partial
 (planner shipped; telemetry/fixtures/benchmarks remain), WP8 still deferred.** Commits ec7f34d (WP2), de70d71 (WP3+WP5),
 9567046 (WP6), a1143f9 (WP7 planner) and the WP4/UI batch.
+
+**New approved architecture track (2026-12-12):** S01-S20 are approved and implementation is authorized. The live Canvas-first architecture, virtual filesystem sandbox, internal docs/agent-development system, and release gates are tracked separately in [the approved plan](docs/plans/coenx-canvas-first-interactive-simulation-plan.md) and [its execution TODO](docs/plans/coenx-canvas-first-interactive-simulation-TODO.md). This is additive; the existing renderer roadmap and its WP history are preserved.
 
 - [x] **DONE 2026-11-23** **WP2 (P0)** — reusable alpha masks & compositing: `scene.masks[]` resources with node-local
       scaling, node-bounded offscreen compositing on Canvas/Cairo, white-with-alpha SVG emission, budgets (32/scene,
