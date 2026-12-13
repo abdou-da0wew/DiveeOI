@@ -160,7 +160,7 @@ async function sttRoundTrip(wavPath: string, lang: "en" | "ar", engine: "local" 
     await sleep(4); // near-realtime pace so partials behave like live speech
   }
   send({ op: "stt.flush", engine });
-  const fin = await waitFor("stt.final", (m) => (engine === "cloud" ? m.engine === "cloud" : m.engine === undefined) && (lang === "auto" || m.lang === lang), 60_000);
+  const fin = await waitFor("stt.final", (m) => (engine === "cloud" ? m.engine === "cloud" : m.engine === undefined) && m.lang === lang, 60_000);
   return { text: String(fin.text ?? ""), confidence: fin.confidence, wallMs: Date.now() - t0 };
 }
 

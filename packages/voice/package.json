@@ -8,11 +8,17 @@
     "./chunker": "./src/chunker.ts",
     "./glossary": "./src/glossary.ts",
     "./autocorrect": "./src/autocorrect.ts",
-    "./access": "./src/access.ts"
+    "./access": "./src/access.ts",
+    "./speech-text": "./src/speech-text.ts"
   },
   "scripts": {
     "dev": "bun src/server.ts",
     "bench": "bun scripts/bench-voice.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@typescript/native-preview": "catalog:",
+    "@types/bun": "catalog:"
   }
 }

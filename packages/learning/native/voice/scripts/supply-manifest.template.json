@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "collection_id": "voice-runtime-linux-x64",
+  "display_name": "DiveeOI Voice Runtime Supplies",
+  "target": {
+    "os": "linux",
+    "architecture": "x86_64",
+    "abi": "glibc",
+    "runtime": "Rust + ONNX Runtime + Vosk"
+  },
+  "created_at": "2026-12-08",
+  "purpose": "Preserve auditable source archives, extracted third-party runtime assets, model weights, licences, and the project-built Rust voice sidecar for future immutable R3/CDN hosting.",
+  "layout": {
+    "downloads": "downloads/",
+    "extracted": "extracted/",
+    "build_output": "build-output/"
+  },
+  "rehosting": {
+    "immutable": true,
+    "recommended_prefix": "runtime-supplies/voice/linux-x64/",
+    "preserve_original_filenames": true,
+    "verify_sha256_before_publish": true,
+    "include_manifest_and_licence_files": true,
+    "never_upload_secrets": true,
+    "object_key_template": "runtime-supplies/voice/linux-x64/sha256/{sha256_first_2}/{sha256}/{original_filename}"
+  },
+  "symlinks": [
+    {
+      "path": "extracted/lib/libonnxruntime.so",
+      "target": "libonnxruntime.so.1.32.0",
+      "reason": "Stable loader name pointing to the versioned ONNX Runtime CPU library.",
+      "created_by_installer": true
+    }
+  ],
+  "assets": [
+    {
+      "id": "onnxruntime-linux-x64-cpu",
+      "version": "1.32.0",
+      "kind": "native-runtime",
+      "upstream": "Microsoft ONNX Runtime",
+      "distribution": "SourceForge exact project mirror",
+      "source_url": "https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0",
+      "download_url": "https://sourceforge.net/projects/onnx-runtime.mirror/files/v1.32.0/onnxruntime-linux-x64-1.32.0.tgz/download",
+      "filename": "onnxruntime-linux-x64-1.32.0.tgz",
+      "download_path": "downloads/onnxruntime-linux-x64-1.32.0.tgz",
+      "extracted_paths": [
+        "extracted/lib/libonnxruntime.so.1.32.0",
+        "extracted/lib/libonnxruntime_providers_shared.so",
+        "extracted/licenses/onnxruntime/1.32.0"
+      ],
+      "license": "MIT",
+      "reason": "CPU inference runtime for Supertonic 3. The SourceForge project describes this as an exact mirror of the upstream ONNX Runtime release; the compact tarball avoids retaining the much larger cross-platform NuGet bundle."
+    },
+    {
+      "id": "vosk-api-linux-x64",
+      "version": "0.3.45",
+      "kind": "native-library",
+      "upstream": "Alpha Cephei / Vosk API",
+      "distribution": "Official GitHub release",
+      "source_url": "https://github.com/alphacep/vosk-api",
+      "download_url": "https://github.com/alphacep/vosk-api/releases/download/v0.3.45/vosk-linux-x86_64-0.3.45.zip",
+      "filename": "vosk-linux-x86_64-0.3.45.zip",
+      "download_path": "downloads/vosk-linux-x86_64-0.3.45.zip",
+      "extracted_paths": [
+        "extracted/lib/libvosk.so"
+      ],
+      "license": "Apache-2.0",
+      "reason": "Native Vosk shared library required by the Rust speech-recognition sidecar. The original release archive is retained for provenance."
+    },
+    {
+      "id": "vosk-small-en-us-015",
+      "version": "0.15",
+      "kind": "speech-model",
+      "upstream": "Alpha Cephei",
+      "distribution": "Hugging Face community mirror; original model unchanged",
+      "source_url": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
+      "download_url": "https://huggingface.co/grimso/vosk-models/resolve/main/vosk-model-small-en-us-0.15.zip",
+      "filename": "vosk-model-small-en-us-0.15.zip",
+      "download_path": "downloads/vosk-model-small-en-us-0.15.zip",
+      "extracted_paths": [
+        "extracted/models/vosk-model-small-en-us-0.15/"
+      ],
+      "license": "Apache-2.0",
+      "reason": "Small English baseline for local, low-memory speech recognition. The selected mirror preserves the original archive and documents the original Alpha Cephei source.",
+      "expected_sha256": "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
+    },
+    {
+      "id": "vosk-ar-mgb2-04",
+      "version": "0.4",
+      "kind": "speech-model",
+      "upstream": "Alpha Cephei / Kaldi MGB-2 Arabic model",
+      "distribution": "Official Vosk model host",
+      "source_url": "https://alphacephei.com/vosk/models",
+      "download_url": "https://alphacephei.com/vosk/models/vosk-model-ar-mgb2-0.4.zip",
+      "filename": "vosk-model-ar-mgb2-0.4.zip",
+      "download_path": "downloads/vosk-model-ar-mgb2-0.4.zip",
+      "extracted_paths": [
+        "extracted/models/vosk-model-ar-mgb2-0.4/"
+      ],
+      "license": "Apache-2.0",
+      "reason": "Main Arabic local-STT model. MGB-2 is an Arabic broadcast corpus model and it is already the first Arabic candidate in the Voice gateway. This corrects the installer, which previously skipped it."
+    },
+    {
+      "id": "vosk-small-ar-tn-01-linto",
+      "version": "0.1",
+      "kind": "speech-model",
+      "upstream": "Linagora / Alpha Cephei Vosk model catalogue",
+      "distribution": "Official Vosk model host",
+      "source_url": "https://alphacephei.com/vosk/models",
+      "download_url": "https://alphacephei.com/vosk/models/vosk-model-small-ar-tn-0.1-linto.zip",
+      "filename": "vosk-model-small-ar-tn-0.1-linto.zip",
+      "download_path": "downloads/vosk-model-small-ar-tn-0.1-linto.zip",
+      "extracted_paths": [
+        "extracted/models/vosk-model-small-ar-tn-0.1-linto/"
+      ],
+      "license": "Apache-2.0",
+      "reason": "Smaller Arabic fallback. It is Tunisian Arabic, so it must remain labelled as a fallback and not presented as an Egyptian dialect model."
+    },
+    {
+      "id": "vosk-api-license-copying",
+      "version": "0.3.45",
+      "kind": "license-text",
+      "upstream": "Alpha Cephei / Vosk API",
+      "distribution": "Official Vosk API source repository",
+      "source_url": "https://raw.githubusercontent.com/alphacep/vosk-api/v0.3.45/COPYING",
+      "filename": "COPYING",
+      "download_path": "downloads/licenses/vosk-api/0.3.45/COPYING",
+      "license": "Apache-2.0",
+      "reason": "The exact upstream COPYING file for the native Vosk API binary release. Retain beside libvosk.so and its original release archive."
+    },
+    {
+      "id": "vosk-api-release-readme",
+      "version": "0.3.45",
+      "kind": "source-metadata",
+      "upstream": "Alpha Cephei / Vosk API",
+      "distribution": "Official Vosk API source repository",
+      "source_url": "https://raw.githubusercontent.com/alphacep/vosk-api/v0.3.45/README.md",
+      "filename": "README.md",
+      "download_path": "downloads/licenses/vosk-api/0.3.45/README.md",
+      "license": "Apache-2.0",
+      "reason": "Release-source context retained with the binary archive and COPYING file."
+    },
+    {
+      "id": "vosk-model-catalog-snapshot",
+      "version": "2026-12-08",
+      "kind": "licence-provenance",
+      "upstream": "Alpha Cephei / Vosk",
+      "distribution": "Official Vosk model catalogue",
+      "source_url": "https://alphacephei.com/vosk/models",
+      "filename": "catalog.html",
+      "download_path": "downloads/licenses/vosk-models/catalog.html",
+      "license": "Per-model; see official catalogue",
+      "reason": "Point-in-time catalogue snapshot used to record each model's licence. The MGB-2 Arabic model and small Tunisian Arabic model are Apache-2.0; the large LINTO Arabic model is AGPL and is intentionally not selected."
+    }
+  ],
+  "groups": [
+    {
+      "id": "supertonic3-onnx",
+      "version": "3cadd1ee6394adea1bd021217a0e650ede09a323",
+      "upstream": "Supertone",
+      "distribution": "Official Hugging Face model repository",
+      "repository_url": "https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323",
+      "license": "OpenRAIL-M",
+      "reason": "Pinned immutable Supertonic 3 ONNX and style assets for the Rust TTS runtime. Keep its OpenRAIL-M licence file with all weights. The model card lists 31 language support including Arabic; licence restrictions apply to redistribution and hosted use.",
+      "assets": [
+        "onnx/duration_predictor.onnx",
+        "onnx/text_encoder.onnx",
+        "onnx/vector_estimator.onnx",
+        "onnx/vocoder.onnx",
+        "onnx/tts.json",
+        "onnx/unicode_indexer.json",
+        "voice_styles/M1.json",
+        "voice_styles/M2.json",
+        "voice_styles/M3.json",
+        "voice_styles/M4.json",
+        "voice_styles/M5.json",
+        "voice_styles/F1.json",
+        "voice_styles/F2.json",
+        "voice_styles/F3.json",
+        "voice_styles/F4.json",
+        "voice_styles/F5.json"
+      ],
+      "download_directory": "downloads/supertonic-3/",
+      "extracted_directory": "extracted/models/supertonic3/",
+      "license_file": "downloads/supertonic-3/LICENSE",
+      "verification": "pending",
+      "license_url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE",
+      "download_base_url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323"
+    }
+  ]
+}

@@ -42,41 +42,62 @@ use tts::{Engine as TtsEngine, SynthOutcome};
 // ONNX Runtime environment (same discovery order as divee-retrieval embed.rs)
 // ---------------------------------------------------------------------------
 
+fn append_dylib_candidates(out: &mut Vec<PathBuf>, dir: &std::path::Path) {
+    out.push(dir.join("libonnxruntime.so"));
+
+    // Discover versioned libraries as well as the stable unversioned name.
+    // This also works with a package-local runtime under voice-data/lib.
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        let mut candidates: Vec<PathBuf> = entries
+            .flatten()
+            .filter_map(|entry| {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                (name.starts_with("libonnxruntime.so") && name != "libonnxruntime.so")
+                    .then_some(entry.path())
+            })
+            .collect();
+        candidates.sort();
+        candidates.reverse();
+        out.extend(candidates);
+    }
+}
+
 fn dylib_candidates() -> Vec<PathBuf> {
     let mut out = Vec::new();
-    if let Ok(p) = std::env::var("ORT_DYLIB_PATH") {
-        out.push(PathBuf::from(p));
-    }
-    for dir in [
-        "/usr/lib/x86_64-linux-gnu",
-        "/usr/lib/aarch64-linux-gnu",
-        "/usr/local/lib",
-        "/usr/lib",
-    ] {
-        out.push(PathBuf::from(dir).join("libonnxruntime.so"));
-    }
-    // Discover versioned system libraries without depending on Python package layouts.
-    for dir in [
-        "/usr/lib/x86_64-linux-gnu",
-        "/usr/lib/aarch64-linux-gnu",
-        "/usr/local/lib",
-        "/usr/lib",
-        "/opt/onnxruntime/lib",
-    ] {
-        if let Ok(entries) = std::fs::read_dir(dir) {
-            let mut candidates: Vec<PathBuf> = entries
-                .flatten()
-                .filter_map(|entry| {
-                    let name = entry.file_name().to_string_lossy().into_owned();
-                    name.starts_with("libonnxruntime.so")
-                        .then_some(entry.path())
-                })
-                .collect();
-            candidates.sort();
-            candidates.reverse();
-            out.extend(candidates);
+
+    // An explicit file path always wins over automatic discovery.
+    if let Ok(path) = std::env::var("ORT_DYLIB_PATH") {
+        if !path.trim().is_empty() {
+            out.push(PathBuf::from(path));
         }
     }
+
+    // The gateway sets LD_LIBRARY_PATH to the packaged voice-data/lib folder.
+    // Read it here too: dlopen does not expose the loader search path through
+    // a portable API, and ort's init_from requires an explicit file path.
+    let mut search_dirs = Vec::new();
+    for variable in ["DIVEEOI_VOICE_LIB_DIR", "LD_LIBRARY_PATH"] {
+        if let Some(value) = std::env::var_os(variable) {
+            search_dirs.extend(std::env::split_paths(&value));
+        }
+    }
+
+    search_dirs.extend(
+        [
+            "/usr/lib/x86_64-linux-gnu",
+            "/usr/lib/aarch64-linux-gnu",
+            "/usr/local/lib",
+            "/usr/lib",
+            "/opt/onnxruntime/lib",
+        ]
+        .into_iter()
+        .map(PathBuf::from),
+    );
+
+    for dir in search_dirs {
+        append_dylib_candidates(&mut out, &dir);
+    }
+
     out
 }
 
@@ -89,7 +110,7 @@ fn init_ort() -> Result<Arc<ort::environment::Environment>, String> {
         .map_err(|error| format!("cannot load onnxruntime from {}: {error}", dylib.display()))?
         .with_name("divee-voice")
         .build()
-        .map(|env| std::sync::Arc::new(env))
+        .map(std::sync::Arc::new)
         .map_err(|error| format!("onnxruntime init failed: {error}"))
 }
 
@@ -219,9 +240,13 @@ fn main() {
                             let pcm = base64::engine::general_purpose::STANDARD
                                 .decode(b64)
                                 .map_err(|e| anyhow::anyhow!("bad audio base64: {e}"))?;
-                            let samples: Vec<i16> = pcm
-                                .chunks_exact(2)
-                                .map(|c| i16::from_le_bytes([c[0], c[1]]))
+                            let (pcm_samples, trailing) = pcm.as_chunks::<2>();
+                            if !trailing.is_empty() {
+                                anyhow::bail!("PCM audio must contain complete 16-bit samples");
+                            }
+                            let samples: Vec<i16> = pcm_samples
+                                .iter()
+                                .map(|sample| i16::from_le_bytes(*sample))
                                 .collect();
                             let mut failures = Vec::new();
                             {
@@ -381,4 +406,30 @@ fn main() {
 
 mod stt_slices {
     pub const CHUNK: usize = 8192; // 4096 int16 samples per tts.audio frame
+}
+
+#[cfg(test)]
+mod tests {
+    use super::append_dylib_candidates;
+
+    #[test]
+    fn runtime_discovery_includes_packaged_and_versioned_libraries() {
+        let root = std::env::temp_dir().join(format!(
+            "divee-voice-ort-discovery-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).expect("create temporary library directory");
+        std::fs::write(root.join("libonnxruntime.so"), b"runtime").expect("write runtime");
+        std::fs::write(root.join("libonnxruntime.so.1.32.0"), b"versioned")
+            .expect("write versioned runtime");
+
+        let mut candidates = Vec::new();
+        append_dylib_candidates(&mut candidates, &root);
+
+        assert_eq!(candidates.first(), Some(&root.join("libonnxruntime.so")));
+        assert!(candidates.contains(&root.join("libonnxruntime.so.1.32.0")));
+
+        std::fs::remove_dir_all(root).expect("remove temporary library directory");
+    }
 }
