@@ -63,3 +63,43 @@ The repository's normal Bun test preloader installs a global `afterAll` that imp
 ## Git preservation boundary
 
 No files were staged, unstaged, restored, reset, stashed, committed or cleaned as part of this continuation. The repository already had a staged index with unrelated modifications and deletions, including earlier Coenx evidence/artifact paths. The zero-byte `.git/index.lock` was left untouched. See the current root `context.md` and the 2026-12-13 handoff for the exact current porcelain snapshot and protected paths.
+
+## Post-commit packaged sandbox and artifact-ID end-to-end proof
+
+**Recorded:** 2026-12-13 (Africa/Cairo)  
+**Git HEAD at this proof:** `c730089` (`chore(deps): remove superseded patch files`)  
+**Packaged binary:** `packages/server/dist/@diveeoi/server-linux-x64/bin/diveeoi`  
+**ELF build ID:** `b5188e4f53b53f3a346614bd78ba53f2ff234402`  
+**Binary SHA-256:** `3b842ce6946c2e318437e94d352e58a183baba9755092401fad18794b5383104`
+
+The packaged process was started with isolated XDG home/config/data/cache/state/runtime directories, loopback-only HTTP, SSH disabled, and test-only Basic Auth credentials. A local OpenAI-compatible mock model provider on loopback supplied a deterministic tool call. The mock refuses its first completion with HTTP 400 unless the packaged server includes `coenx_sandbox_exec` in the offered tool list; the request succeeded and the mock observed two completions (tool call, then final assistant response). No external model or paid API was used.
+
+### Execution evidence
+
+1. Authenticated `GET /global/health` returned HTTP 200: `{"healthy":true,"version":"1.19.7"}`.
+2. `GET /config/providers?directory=...` exposed the configured test model `coenx-smoke/smoke-model` to the packaged process.
+3. `POST /session` created local session `ses_d8eb14949fferz01VxjhNzwUF1`.
+4. `POST /session/ses_d8eb14949fferz01VxjhNzwUF1/prompt_async` returned HTTP 204. The model issued a real `coenx_sandbox_exec` call.
+5. The persisted session message contains a `coenx_sandbox_exec` tool part with `state.status = completed`, `exitCode = 0`, `timedOut = false`, and `outputTruncated = false`. Measured tool-call duration was 354 ms.
+6. Command executed inside the sandbox:
+
+   ```sh
+   set -eu
+   printf 'packaged-coenx-sandbox-proof\n' > /artifacts/packaged-server-proof.txt
+   sha256sum /artifacts/packaged-server-proof.txt
+   ```
+
+7. The tool imported one artifact into the session catalog:
+   - opaque ID: `art_1c1d039c-2f27-4dbd-84e7-ef8839a51997`
+   - virtual path: `/artifacts/c63b69d1-9662-4a01-ad28-d9bed9507fe4/packaged-server-proof.txt`
+   - size: 29 bytes
+   - MIME: `text/plain`
+   - SHA-256: `914a122e8a76b02ffe9b295f15240d0e255f7d41aa8927bee3e47aba8a94dcd1`
+8. Authenticated `GET /session/{sessionID}/artifact/{artifactID}` returned HTTP 200. Base64-decoded bytes exactly matched `packaged-coenx-sandbox-proof\n`; recomputed SHA-256 matched both the API response and tool metadata.
+9. A second session (`ses_d8ead66b4ffeuI1KxBxXPQCgiv`) listed zero artifacts. Reading the first session's artifact ID through the second session returned HTTP 400 `BadRequest`.
+
+The runtime used Bubblewrap 0.11.1 and `prlimit` from util-linux 2.41.3. This exercises the packaged server's registered tool, real OS sandbox execution, output import, immutable artifact-ID read, and session ownership check through HTTP. It is not a shell-route or handler-only substitute.
+
+**Result: COX-0.5.12 acceptance criteria PASS on the compiled packaged Linux server.** Phase 0 can close. The independent process-count ceiling remains unimplemented; the design target of 64 processes/run is still a security/release blocker and is not claimed as complete by this proof.
+
+Reproduction workspace and logs were retained under `/tmp/coenx-packaged-sandbox-e2e-20261213/`. Temporary credentials and auth cookies are not included in this evidence.

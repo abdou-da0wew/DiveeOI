@@ -55,29 +55,31 @@ The 2026-12-13 handoff contains the detailed current snapshot, test commands, im
 8. Check system memory and process pressure before heavy builds/tests. This host is resource-sensitive.
 9. Mark a task DONE only after its own acceptance evidence passes. A typecheck does not prove browser behavior. A sandbox unit test does not prove packaged server end-to-end behavior.
 10. Keep the current canvas-first plan and the older renderer roadmap separate and cross-referenced.
-11. Do not modify the staged index unless the user explicitly authorizes it. In particular, do not remove `.git/index.lock`.
+11. Always inspect the real index and active lock owner before Git operations. On 2026-12-13 the user explicitly authorized a backup, stash, Git repair and commits; the stale zero-byte lock was preserved rather than discarded.
 
 ## 4. Repository and environment snapshot
 
 - Repository: `/home/ababado/DiveeOI-ai-learning-update`
 - Branch: `task/voice-browser-e2e`
-- HEAD: `4e44bdc35eebf1fbcdeaefc1b78f9258eeca9e53`
+- HEAD: `c730089` (`chore(deps): remove superseded patch files`).
 - Environment during this continuation: Ubuntu 26.04.1 LTS, Bun 1.4.5, server TypeScript check via `tsgo --noEmit`.
 - Host RAM: 7 GiB total; check `free -h` and `uptime` before resource-intensive work.
 - Packaged server build output: `packages/server/dist/@diveeoi/server-linux-x64/bin/diveeoi` (ELF x86-64, 190,671,024 bytes at the last check).
 
-### Git preservation warning
+### Git recovery and current safety state
 
-The worktree was already heavily modified before this continuation. At the latest snapshot:
-- 288 porcelain rows were reported: 9 `MM`, 151 unstaged modifications, 21 staged deletions, 2 unstaged deletions, and 105 untracked paths.
-- 30 tracked paths have staged changes (9 staged modifications + 21 staged deletions); 162 tracked paths have unstaged changes (9 `MM` + 151 modifications + 2 deletions).
-- `.git/index` is 858,221 bytes with a timestamp of 2026-12-08 15:04:24 +0200.
-- `.git/index.lock` exists as a zero-byte file with timestamp 2026-12-08 17:34:39 +0200.
-- Staged deletions include historical Coenx Phase 0 evidence, artifact catalog files/migration/tests, app viewer test, and server Coenx helper/test files.
-- The working tree has recreated some paths whose staged index entries are deletions. In particular, `packages/server/test/tool/coenx-video-inventory.test.ts` is staged deleted but exists as an untracked working-tree file. Do not reconcile this mismatch by staging or restoring anything unless asked.
-- `context.md`, the execution tracker, generated manifests, new specs and several tests are currently untracked in the worktree.
+The user explicitly authorized backup, stash, Git repair, verification and commits on 2026-12-13. This has been completed in a recoverable sequence.
 
-Always capture a fresh `git status --short --branch`, `git diff --cached --name-status`, `git diff --stat`, and index/index.lock state before changing files. Never infer that staged deletions are accidental.
+- Original recovery snapshot: `/tmp/diveeoi-recovery-20261213/` (raw `.git` archive, exact original index, tracked patch, untracked archive, porcelain snapshot, restore instructions, hashes).
+- Large runtime assets: `/var/tmp/diveeoi-recovery-20261213/artifacts.tar.zst` (2,477,067,626 source bytes; archive checksum verified).
+- Post-commit metadata: `/var/tmp/diveeoi-recovery-20261213/post-commit/` (raw `.git` archive, index, branch/HEAD, bundle and SHA-256 manifest).
+- Isolated reconstruction of the original state matched the original `git status --porcelain=v2 -uall` byte-for-byte.
+- The first malformed stash was preserved at `refs/archive/pre-git-repair-invalid-stash`; a normalized replacement stash is valid at `stash@{0}` and was replay-tested with `--index` in an isolated repository.
+- The zero-byte stale `.git/index.lock` was preserved at `.git/index.lock.stale-backup-2026-12-13`. There is no active `.git/index.lock`.
+- Four reviewed commits are present: `37abd9d` Coenx, `d4328c3` voice, `a0a637f` runtime, `c730089` patch cleanup. All are authored by Abdou.
+- Current tracked worktree and index are clean. The only Git status entry is `?? artifacts/`, an intentionally untracked 2.4 GB runtime-supplies directory. Do not stage it or delete it; a verified archive exists under `/var/tmp`.
+
+Current recovery instructions: see `/tmp/diveeoi-recovery-20261213/RESTORE.md`. The raw `.git` archive is authoritative because this repository is shallow and a bundle-only clone did not include all parent history.
 
 ## 5. Current tracker status
 
@@ -85,7 +87,7 @@ The tracker has 101 subtasks:
 
 | Area | Checked | Open | Deferred |
 |---|---:|---:|---:|
-| Phase 0 — existing work and infrastructure | 39 | 1 | 0 |
+| Phase 0 — existing work and infrastructure | 40 | 0 | 0 |
 | Phase 1 — approved contracts/specs | 8 | 0 | 0 |
 | Phase 2 — physics selection spike | 0 | 6 | 0 |
 | Phase 3 — schema and scene graph v2 | 0 | 5 | 0 |
@@ -95,13 +97,13 @@ The tracker has 101 subtasks:
 | Phase 7 — verification and publication | 0 | 7 | 0 |
 | Phase 8 — deferred extension/3D scope | 0 | 0 | 4 |
 | Phase 9 — performance/docs rollout/release | 0 | 6 | 0 |
-| **Total** | **47** | **50** | **4** |
+| **Total** | **48** | **49** | **4** |
 
-The four Phase 8 items are deliberately deferred, not forgotten. Phase 0 still has one open gate: packaged sandbox/artifact end-to-end parity through the compiled server process.
+The four Phase 8 items are deliberately deferred, not forgotten. Phase 0 and Phase 1 are complete. Phase 2 is now active; Phases 3–7 and 9 remain open.
 
-### Remaining Phase 0 task
+### Phase 0 closure — COX-0.5.12 PASS
 
-- **COX-0.5.12** — Run the same sandbox/artifact checks through Bun development and the compiled server. Build and authenticated health startup now pass on both. Sandbox runtime/output/prototype and artifact API tests pass on Bun. The compiled server has not yet been driven through the same sandbox tool + artifact-ID round trip; keep this task open until that evidence exists.
+The compiled Linux server was driven through a real model-issued `coenx_sandbox_exec` call using a local OpenAI-compatible mock provider. The command ran inside Bubblewrap, exited 0, and imported a 29-byte `text/plain` artifact with opaque ID `art_1c1d039c-2f27-4dbd-84e7-ef8839a51997`. Read-by-ID returned HTTP 200 with byte-for-byte equality and matching SHA-256. A second session saw an empty list and received HTTP 400 when reading the first session's artifact. Exact request, IDs, build ID, binary hash and result are recorded in `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
 
 ### Phase 2 — Physics selection spike
 
@@ -211,18 +213,19 @@ Reproduced and fixed the synthetic InstanceRef startup exception at three call s
 
 Added `packages/server/test/setup/ctx7.test.ts` to prove global config is read exactly once and workspace config is not read at process startup.
 
-### COX-0.5.12 packaged build progress
+### COX-0.5.12 packaged sandbox and artifact round trip — DONE
 
-Verified:
-- Bun development server boots and authenticated `/global/health` returns HTTP 200 with `healthy:true`.
-- Full packaged Linux server build succeeds using `DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install`.
-- Packaged binary boots with isolated XDG dirs/auth and returns the same authenticated 200 health response. No missing-InstanceRef failure in either startup log.
-- Sandbox runtime/output/prototype and artifact API tests on the Bun package pass: 9 tests, 0 failures, 65 assertions.
+The packaged binary was launched under isolated XDG directories with loopback-only HTTP, SSH disabled and test-only Basic Auth. An OpenAI-compatible mock provider supplied the real `coenx_sandbox_exec` tool call; it rejects the first completion if the tool is absent from the advertised tool list. The accepted session prompt produced a completed tool part (`exitCode=0`, `timedOut=false`, 354 ms) and imported the artifact into the catalog.
 
-Still open:
-- Run the same actual sandbox command + artifact-ID round trip through the compiled packaged server process. Health-only startup does not close COX-0.5.12.
+- Packaged `/global/health`: HTTP 200, version `1.19.7`.
+- Tool: `coenx_sandbox_exec`; Bubblewrap 0.11.1 and `prlimit` 2.41.3.
+- Output: 29 bytes at `/artifacts/.../packaged-server-proof.txt`.
+- Opaque ID: `art_1c1d039c-2f27-4dbd-84e7-ef8839a51997`.
+- SHA-256: `914a122e8a76b02ffe9b295f15240d0e255f7d41aa8927bee3e47aba8a94dcd1`.
+- Artifact-ID read: HTTP 200; decoded bytes and recomputed hash match.
+- Second-session list: `[]`; cross-session read: HTTP 400 `BadRequest`.
 
-Evidence: `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
+The E2E run directory and request/session logs are retained at `/tmp/coenx-packaged-sandbox-e2e-20261213/`. Evidence: `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
 
 ### Phase 1 specifications completed
 
@@ -267,7 +270,7 @@ DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install
 
 ## 8. Known gaps and hazards
 
-- COX-0.5.12 packaged sandbox/artifact invocation remains open.
+- Sandbox process-count ceiling remains unimplemented; target contract documents 64 processes/run and this remains a security/release blocker. It is separate from the now-passing packaged parity task.
 - Sandbox process-count ceiling is not enforced; target contract documents 64 processes/run and this must stay a release blocker until implemented/tested.
 - The current Coenx language parser is not the full planned compiler/type checker.
 - WebGL2 renderer, Canvas2D parity, full input bridge, deterministic physics adapter and replay are future phases, not complete features.
@@ -276,14 +279,15 @@ DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install
 - Normal server test preloader has an AppRuntime afterAll timeout in this environment; isolate focused tests only when justified and report the exact config used.
 - The host intermittently puts Bun/tsgo processes in uninterruptible disk sleep. Allow for this; do not kill/restart blindly or assume a stalled process is a code deadlock without checking process state.
 
-## 9. Recommended next actions
+## 9. Current execution order
 
-1. Start by reading this file and the 2026-12-13 handoff. Then inspect `git status --short --branch`, `git diff --cached --name-status`, memory/process pressure and index/index.lock state.
-2. Preserve the staged/unstaged Git state exactly. Do not stage, commit, reset, clean, stash or delete the index lock.
-3. Complete COX-0.5.12 by driving the real sandbox tool through the packaged server and proving artifact-ID output/list/read ownership end-to-end. If the route cannot be exercised safely, leave it open with exact missing proof.
-4. Once Phase 0 exits, begin Phase 2. Build reproducible physics fixtures first, then benchmark current solver, Rapier 2D, Box2D 3.1 and Rapier 3D under the approved resource policy. Do not select an engine from reputation or documentation alone.
-5. For every implementation task, create focused tests/evidence and update the tracker/worklog/context only after acceptance criteria pass.
-6. Never claim the full project is complete while Phases 2–7 and 9 remain open.
+1. Phase 0 and Phase 1 are closed. Keep their evidence and avoid reopening completed acceptance criteria without a regression.
+2. Phase 2 is active. Start with COX-2.1: deterministic, repeatable physics fixtures covering body counts, collision-heavy scenes, joints, snapshots and replay. Fixtures must be independent of whichever engine is later selected.
+3. Benchmark the current solver, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM against the same fixture corpus. Measure cold start, bundle size, memory, p50/p95/p99 step latency, snapshot/replay overhead, and browser/Bun/packaged-browser/MP4 parity.
+4. Verify current dependency versions, license terms, determinism promises and upgrade policy before selecting one canonical 2D engine. Do not choose by reputation or documentation alone; record measured rejection reasons.
+5. Keep the process-count ceiling (64 processes/run target) as a security/release blocker until implemented and adversarially tested. The packaged parity E2E does not prove it.
+6. Preserve `artifacts/` as untracked runtime supplies. Do not add it to commits; its verified recovery archive is under `/var/tmp/diveeoi-recovery-20261213/`.
+7. For each task, add fixtures/tests/evidence and update the tracker/worklog/context only after acceptance criteria pass. Never claim the entire project complete while Phases 2–7 and 9 remain open.
 
 ## 10. Handoff maintenance
 

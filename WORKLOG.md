@@ -841,3 +841,13 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Updated root context.md, created docs/handoffs/coenx-canvas-first-agent-handoff-2026-12-13.md, and added evidence docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md.
 - COX-1.5 through COX-1.8 are checked as specification deliverables; no runtime implementation is implied. Phase 8 items are explicitly marked deferred in the tracker.
 - No staging/commit/index repair/cleanup performed. Existing staged deletions and zero-byte .git/index.lock were preserved.
+
+### 2026-12-13 — Git recovery, commits, and packaged sandbox E2E closure
+
+- Created and hash-verified a complete pre-repair recovery snapshot at `/tmp/diveeoi-recovery-20261213/`, including raw `.git` metadata, exact index, tracked patch, untracked archive, porcelain state, and restore instructions. Reconstructed the snapshot in an isolated worktree and verified exact porcelain-v2 status equality.
+- Archived the 2.4 GB runtime-supplies directory to `/var/tmp/diveeoi-recovery-20261213/artifacts.tar.zst`; checksum and decompressed tar integrity verified. The source `artifacts/` remains untracked and untouched.
+- Preserved the stale zero-byte index lock, normalized the index-delete/untracked-path collisions, replay-tested `stash@{0}` with `--index`, and retained the malformed initial stash under `refs/archive/pre-git-repair-invalid-stash`.
+- Committed the existing implementation in four Abdou-authored commits: `37abd9d` Coenx, `d4328c3` voice, `a0a637f` runtime, `c730089` superseded patch cleanup. Post-commit Git metadata and checksums are archived under `/var/tmp/diveeoi-recovery-20261213/post-commit/`.
+- Verified full typecheck (16 successful tasks), frozen-lockfile dry run, generated Coenx API manifest check, and the focused server regression suite (17 passed, 221 assertions).
+- Closed COX-0.5.12 by invoking `coenx_sandbox_exec` through the compiled packaged server using a local OpenAI-compatible test provider. The sandbox command exited 0; a 29-byte artifact was imported and read back by opaque ID with matching SHA-256; cross-session list/read isolation passed (empty list, HTTP 400 on foreign read). Full details are recorded in `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
+- Phase 0 now has 40/40 checked tasks; Phase 1 has 8/8 specification tasks checked. Phase 2 is active. The 64-process/run sandbox ceiling remains an explicit security/release blocker.

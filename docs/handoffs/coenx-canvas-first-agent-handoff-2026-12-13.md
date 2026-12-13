@@ -3,7 +3,7 @@
 **Date:** 2026-12-13 (Africa/Cairo)  
 **Repository:** `/home/ababado/DiveeOI-ai-learning-update`  
 **Branch:** `task/voice-browser-e2e`  
-**HEAD at reconciliation:** `4e44bdc35eebf1fbcdeaefc1b78f9258eeca9e53`  
+**HEAD after Git repair and commits:** `c730089` (`chore(deps): remove superseded patch files`)  
 **Handoff status:** current as of the checks below; capture fresh Git/process state before continuing.  
 **Compact context:** repository-root `context.md`  
 **Execution ledger:** `docs/plans/coenx-canvas-first-interactive-simulation-TODO.md`
@@ -31,7 +31,7 @@ free -h
 uptime
 ~~~
 
-Do not start by staging, committing, resetting, cleaning, stashing, checking out, deleting files, or repairing the Git index. The index already contains important user changes and staged deletions.
+The user explicitly authorized a backup, stash, Git repair, verification and commits after this handoff was first written. That sequence is complete and documented below. For any new mutation, inspect fresh Git/process state and preserve `artifacts/` as untracked runtime supplies.
 
 ## 2. Product objective
 
@@ -80,30 +80,28 @@ The server runtime still uses a manual `Tool.init` list. `COENX_TOOLS` is the ex
 ## 4. Phase/task status
 
 There are 101 stable COX subtasks:
-- 47 checked;
-- 50 open;
+- 48 checked;
+- 49 open;
 - 4 intentionally deferred.
 
-Phase 0: 39 checked, 1 open.  
-Phase 1: 8 checked, 0 open.  
-Phases 2–7 and 9 are implementation work still open.  
-Phase 8 contains four deferred extension/advanced-3D tasks.
+Phase 0: 40 checked, 0 open (DONE).  
+Phase 1: 8 checked, 0 open (DONE as specification deliverables).  
+Phase 2: 0 checked, 6 open (IN_PROGRESS).  
+Phases 3–7 and 9 remain open. Phase 8 contains four intentionally deferred extension/advanced-3D tasks.
 
-### Sole remaining Phase 0 task
+### COX-0.5.12 — packaged sandbox/artifact parity — PASS
 
-**COX-0.5.12 — packaged server parity.**
+The compiled packaged Linux binary has been exercised through its actual agent/session path using a local OpenAI-compatible mock provider. The provider issued a real `coenx_sandbox_exec` call; the packaged process executed it inside Bubblewrap and imported the output into the session artifact catalog.
 
-Completed during this continuation:
-- full packaged Linux server build succeeded;
-- Bun development server boots and authenticated `/global/health` returns 200 / `healthy:true`;
-- packaged `diveeoi` binary boots under the same isolated XDG/auth conditions and returns 200 / `healthy:true`;
-- no synthetic missing-`InstanceRef` startup exception remains in either tested startup log;
-- sandbox runtime/output/prototype + artifact API tests pass on the Bun package.
+- Authenticated health: HTTP 200, version `1.19.7`.
+- Tool part: completed, exit code 0, not timed out, 354 ms.
+- Artifact ID: `art_1c1d039c-2f27-4dbd-84e7-ef8839a51997`.
+- Virtual path: `/artifacts/c63b69d1-9662-4a01-ad28-d9bed9507fe4/packaged-server-proof.txt`.
+- Size: 29 bytes; SHA-256 `914a122e8a76b02ffe9b295f15240d0e255f7d41aa8927bee3e47aba8a94dcd1`.
+- Artifact API read returned HTTP 200 and exact bytes/hash.
+- A second session listed zero artifacts and received HTTP 400 `BadRequest` when attempting to read the first session's artifact.
 
-Still missing:
-- run the actual sandbox tool and prove output import/list/read by artifact ID through the compiled packaged server process. Health-only startup does not prove this end-to-end route.
-
-This item stays open until that round trip is exercised and its result is recorded.
+Full evidence, packaged binary hash/build ID, and request/session proof: `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`. Phase 0 is closed. The sandbox process-count ceiling remains a separate unimplemented security/release blocker (design target: 64 processes/run); do not imply it passed this E2E.
 
 ### Remaining Phase 2–9 tasks
 
@@ -222,59 +220,51 @@ Full command details and evidence boundaries are in `docs/plans/evidence/coenx-p
 
 A normal configured Bun test run passed the Coenx assertions but then timed out an unnamed global afterAll hook while disposing `AppRuntime`. Focused tests were run with the temporary `/tmp/coenx-test-no-preload.toml` config (content: `[test]`) to omit the unrelated global preloader/teardown. Those runs exited 0 and reported all test assertions. Do not change the repository preloader just to hide the timeout; investigate AppRuntime teardown separately if it becomes relevant.
 
-## 7. Current Git safety state
+## 7. Current Git recovery and safety state
 
-The latest exact snapshot reported 288 porcelain rows:
-- 9 MM;
-- 151 unstaged modifications;
-- 21 staged deletions;
-- 2 unstaged deletions;
-- 105 untracked paths.
+The user explicitly authorized backup, stash, Git repair, verification and commits on 2026-12-13. The sequence is complete.
 
-There are 30 tracked staged paths (9 staged modifications + 21 staged deletions) and 162 tracked paths with unstaged changes (9 MM + 151 modifications + 2 deletions). The MM entries are counted in both staged and unstaged totals.
+### Commits (all authored by Abdou)
 
-The index has staged changes unrelated to this work, including staged deletions of:
-- historical Phase 0 evidence files;
-- the app Coenx interactive panel test;
-- DB artifact store/schema migration files and tests;
-- server Coenx path/verification helpers and associated tests.
+- `37abd9d` — `feat(coenx): checkpoint canvas pipeline and sandbox contracts`
+- `d4328c3` — `feat(voice): harden native gateway and conversation turns`
+- `a0a637f` — `fix(runtime): harden workspace services and resource controls`
+- `c730089` — `chore(deps): remove superseded patch files`
 
-The staged index entry for `packages/server/test/tool/coenx-video-inventory.test.ts` is a deletion, while the working tree now contains our replacement test as an untracked file. This mismatch is intentional in the current state and must not be silently resolved.
+### Current Git status
 
-A zero-byte `.git/index.lock` dated 2026-12-08 exists. It was not removed. Do not remove it, rewrite the index or stage/commit our files as “cleanup”.
+- Branch: `task/voice-browser-e2e`; HEAD: `c730089`.
+- No staged paths and no tracked unstaged differences.
+- The only worktree status entry is `?? artifacts/`, a 2.4 GB runtime-supplies directory. It was deliberately not staged or deleted.
+- No active `.git/index.lock` exists. The old zero-byte lock is preserved as `.git/index.lock.stale-backup-2026-12-13` inside `.git`.
+- A usable normalized checkpoint exists at `stash@{0}`; `git stash show` works and replay with `--index` was verified in an isolated clone.
+- The initially malformed stash was preserved at `refs/archive/pre-git-repair-invalid-stash` outside the normal stash stack.
+- `git fsck --full --no-reflogs` exits 0. It reports dangling historical objects only; no missing/corrupt objects were found.
 
-`context.md`, the new specs, new evidence, generated manifests, new tests and the tracker are currently untracked or otherwise part of the pre-existing dirty state. Re-check exact status before touching anything.
+### Recovery snapshots
+
+- Original state: `/tmp/diveeoi-recovery-20261213/`. Its raw `git-metadata.tar.gz`, exact index, tracked patch, untracked archive, porcelain snapshot and restore instructions are SHA-256 verified. An isolated reconstruction matched original porcelain-v2 status byte-for-byte.
+- Runtime supplies: `/var/tmp/diveeoi-recovery-20261213/artifacts.tar.zst`, checksum verified. The source `artifacts/` directory remains intact.
+- Post-commit state: `/var/tmp/diveeoi-recovery-20261213/post-commit/`, with raw Git metadata, index, bundle, HEAD, status and SHA-256 manifest verified.
+
+Use the raw `.git` archive as authoritative: this repository is shallow, and a bundle-only clone does not preserve the required shallow boundary by itself. Restore details are in `/tmp/diveeoi-recovery-20261213/RESTORE.md`.
 
 ## 8. Known blockers and implementation gaps
 
-- **COX-0.5.12:** compiled server sandbox tool + artifact-ID round trip is not yet proven; health-only startup is insufficient.
-- **Sandbox process limits:** no dedicated process-count ceiling is currently enforced. The security spec sets 64 processes/run as a target. Keep the release blocker visible.
-- **Language:** current parser remains a bounded literal-object parser, not the full planned `.coenx.ts` compiler/type checker.
-- **LSP:** generated completion/hover/signature metadata exists; active LSP integration, diagnostics, references, symbols and code actions are still open.
-- **Canvas/WebGL2:** Canvas-first runtime, semantic input bridges, backend parity and context recovery are still future Phase 4.
-- **Physics:** full canonical 2D adapter, replay and deterministic browser/MP4 parity are future Phases 2/5.
-- **Browser/app E2E:** full exact-package Chromium/cross-browser/app/session/artifact/viewer bridge tests are future Phase 7.
-- **Internal docs/agent system:** docs browser, role bootstrap, full skill packs and release automation are still Phase 6/9.
-- **Test harness:** default global AppRuntime afterAll teardown timed out in one combined run; focused test runs use a temporary config to isolate that known issue.
-- **Host IO:** Bun/tsgo may enter uninterruptible disk sleep during load. Check `ps` state/wchan and wait for completion rather than repeatedly starting duplicate work.
+- **Sandbox process limits:** a dedicated process-count ceiling is not enforced. The threat model requires a 64-process/run target; keep this a security/release blocker until implemented and adversarially tested.
+- **Language:** the current parser remains a bounded literal-object parser, not the full planned `.coenx.ts` compiler/type checker.
+- **LSP:** generated completion/hover/signature metadata exists; active LSP integration, diagnostics, references, symbols and code actions remain open.
+- **Canvas/WebGL2:** Canvas-first runtime, semantic/input bridge, Canvas2D parity and WebGL2 are future-phase work, not complete features.
+- **Physics:** no canonical engine has been selected. Phase 2 must benchmark the current solver, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM using common fixtures before selection.
+- **Browser/app E2E:** full Chromium/cross-browser app/session/artifact/viewer E2E remains Phase 7 work.
+- **Test preloader:** normal server preloader has an AppRuntime afterAll timeout in this environment; focused tests may use the documented temporary config, reporting that exact setup.
+- **Resource pressure:** the host is memory/IO sensitive; inspect process state before assuming a stalled Bun/tsgo build is a code deadlock.
 
 ## 9. Recommended next execution
 
-1. Preserve and freshly snapshot Git/process state.
-2. Re-read `COX-0.5.12` and inspect the server/session/tool routes necessary to invoke `coenx_sandbox_exec` through the compiled server.
-3. Use an isolated local project/session and an authenticated client; prove that output written under `/artifacts` is registered, returned by opaque artifact ID, listed and read only within the same session. Verify cross-session denial and hashes. Do not expose test credentials.
-4. Record the actual compiled-server round trip. Only then close COX-0.5.12 and Phase 0.
-5. Start Phase 2 with reproducible benchmarks/fixtures before selecting an engine.
-6. Keep each change task-scoped, tested and evidenced; update tracker, WORKLOG, context and handoff in the same continuation.
-7. Never mark the whole project completed while Phases 2–7 and 9 remain open.
-
-## 10. Working style expected of the next agent
-
-- Inspect source before modifying. Use docs as intent and source/tests as truth.
-- Read the task's relevant package AGENTS.md/README before touching a subsystem.
-- Use Bun scripts and the repository's existing lint/typecheck conventions.
-- Preserve unrelated files and keep each change small enough to verify.
-- Do not replace one active registry with another without proving runtime dependencies.
-- Do not overclaim specs as implementation.
-- Report exact tests, assertion counts, commands and known failures.
-- Leave all Git staging/commit decisions to the user unless explicitly authorized.
+1. Start Phase 2 with COX-2.1. Build a deterministic fixture corpus covering body-count scaling, collision-heavy scenes, joints, snapshots and replay. Fixtures must remain independent of the engine choice.
+2. Benchmark the same fixtures against the current solver, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM. Capture cold start, bundle size, memory, p50/p95/p99 step latency, snapshot/replay overhead, plus browser/Bun/packaged-browser/MP4 parity.
+3. Complete COX-2.5 dependency/license/determinism/upgrade review before COX-2.6 selects one canonical 2D adapter. Record measured rejections; do not choose by reputation alone.
+4. Keep the 64-process/run sandbox ceiling visible as a separate security/release blocker.
+5. Preserve `artifacts/` as untracked supplies. Do not add it to commits; the verified archive exists under `/var/tmp/diveeoi-recovery-20261213/`.
+6. Keep tracker, worklog, context and evidence synchronized after each acceptance gate. Phases 3–7 and 9 are not complete; Phase 8 remains deferred.

@@ -2,9 +2,9 @@
 
 **Plan:** coenx-canvas-first-interactive-simulation-plan.md  
 **Authorization:** Explicitly granted by the user on 2026-12-12 after approval of S01–S20.  
-**Current phase:** Phase 0 — baseline freeze and reconciliation.  
+**Current phase:** Phase 2 — physics selection spike.  
 **Overall status:** ACTIVE.  
-**Last updated:** 2026-12-12 13:12 EET.
+**Last updated:** 2026-12-13 (Africa/Cairo).
 
 This is the execution tracker for the approved plan. It is hierarchical: a parent is not complete while any child is open. Every completed implementation task needs test or inspection evidence, and every artifact-producing task records the exact output path/hash where practical.
 
@@ -33,7 +33,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 ## Phase 0 — Baseline freeze and reconciliation
 
-**Phase status:** IN_PROGRESS  
+**Phase status:** DONE  
 **Exit condition:** baseline is recorded; no existing work was overwritten; verifier false-positive is fixed; canonical tool/docs truth is reconciled; sandboxed workspace storage and direct app preview work end-to-end without BunFS leakage.
 
 ### COX-0.1 — Preserve and inventory the existing worktree
@@ -50,7 +50,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 ### COX-0.2 — Reproduce and record the baseline
 
-**Status:** IN_PROGRESS
+**Status:** DONE
 
 - [x] COX-0.2.1 Run the Coenx package test suite under the approved resource policy.
 - [x] COX-0.2.2 Run TypeScript typecheck under the approved resource policy. Coenx, server, and app `bun run typecheck` all pass using configured `tsgo`; the TypeScript 5.8.2 fallback also passes for Coenx.
@@ -86,7 +86,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 ### COX-0.5 — Session workspace, artifact catalog, and filesystem sandbox
 
-**Status:** IN_PROGRESS — COX-0.5.1 through 0.5.11 are implemented and covered on local Linux; full packaged-server parity (0.5.12) remains open. A separate process-count ceiling is not currently enforced.
+**Status:** DONE — COX-0.5.1 through 0.5.12 have implementation/test evidence, including the compiled packaged-server sandbox/artifact round trip. The independent 64-process/run ceiling remains a tracked security/release blocker; it is not part of the completed packaged-parity proof.
 
 - [x] COX-0.5.1 Approve a session-scoped virtual filesystem rather than a host working-directory convention.
 - [x] COX-0.5.2 Approve common virtual mounts: /workspace, /inputs, /artifacts, /docs, and ephemeral /tmp.
@@ -101,7 +101,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 - [x] COX-0.5.9 Make attachment inputs read-only and generated outputs writable through the same artifact catalog. A separate artifact-ID upload endpoint imports attachments only under /inputs; the sandbox materializes them with mode 0400 and mounts the directory read-only. Commands write under /artifacts tmpfs; validated output bytes are imported as immutable session artifacts. .coenx4, MP4, and narration WAV outputs are also catalog-backed. Ordinary FileApi upload/read/write behavior is unchanged.
 - [x] COX-0.5.10 Execute Coenx POSIX commands inside the dedicated sandbox and prove they cannot read/write the host home, sibling sessions, devices, or network. Server tool registration is live on local Linux. Regression tests verify distinct network namespace/empty route, absent host home and devices, invisible sibling-session data, read-only workspace/inputs/docs, writable bounded artifacts, and private /tmp. Remote SSH and non-Linux sessions fail closed rather than falling back to host execution.
 - [x] COX-0.5.11 Inject the sandbox mount map, command availability, permissions, quotas, and artifact conventions into the agent's built-in session bootstrap. The block is included only for local Linux sessions; remote and non-Linux sessions do not receive misleading instructions. /docs/sandbox-reference.md is bundled into the read-only docs mount.
-- [ ] COX-0.5.12 Run the same checks against Bun development and compiled server binaries. Updated: full packaged Linux server build now succeeds and the compiled binary passes authenticated `/global/health` (200, `healthy:true`) with no missing-InstanceRef startup error. Bun development server passes the same authenticated health smoke; sandbox runtime/output/prototype + artifact API suites pass on the Bun package (9 tests, 65 assertions). The same sandbox/artifact tool round trip has not yet been exercised through the compiled server process, so packaged sandbox parity remains open. Evidence: `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
+- [x] COX-0.5.12 Run the same checks against Bun development and compiled server binaries. Bun development and packaged Linux binary both pass authenticated `/global/health` with no missing-InstanceRef startup failure. The packaged process was then driven through a real `coenx_sandbox_exec` model tool call using a local OpenAI-compatible test provider: command exit 0; one 29-byte output imported with opaque artifact ID `art_1c1d039c-2f27-4dbd-84e7-ef8839a51997`; artifact read by ID returned HTTP 200 and byte/hash equality; a second session saw an empty list and received HTTP 400 when attempting to read the first session's artifact. Evidence and exact hashes: `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
 
 **Evidence:** sandbox threat model, mount contract, automated isolation tests, host-escape attempts, cross-session tests, Bun/compiled E2E logs.
 
@@ -122,8 +122,8 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 ## Phase 1 — Approved product contract and versioned design spec
 
-**Phase status:** TODO  
-**Approval state:** S01–S20 approved; engineering specification and traceability remain to be produced.
+**Phase status:** DONE  
+**Approval state:** S01–S20 approved; engineering specification and traceability deliverables complete. Runtime implementation remains in its later phases.
 
 - [x] COX-1.1 Record output contract, Canvas backends, input/accessibility, scene graph, physics scope, determinism, packaging, privacy, and release decisions.
 - [x] COX-1.2 Record restricted .coenx.ts, typed AST execution, and no arbitrary JavaScript.
@@ -136,7 +136,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 ## Phase 2 — Physics selection spike
 
-**Phase status:** TODO
+**Phase status:** IN_PROGRESS
 
 - [ ] COX-2.1 Build reproducible fixtures for body counts, collision-heavy scenes, joints, snapshots, and deterministic replay.
 - [ ] COX-2.2 Benchmark the current solver, Rapier 2D WASM, Box2D 3.1 WASM, and Rapier 3D WASM.
