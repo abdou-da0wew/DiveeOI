@@ -36,6 +36,8 @@ interface LiveBody {
 
 const MAX_VELOCITY = 4000
 const MAX_DT = 0.1
+// Keep collision separation aligned with the Bun fallback and Rust sidecar.
+const POSITION_CORRECTION_SLOP = 0.001
 
 function clampVelocity(velocity: [number, number]) {
   const speed = Math.hypot(velocity[0], velocity[1])
@@ -69,7 +71,10 @@ export class LivePhysicsWorld {
     for (const spec of settings.bodies) {
       const node = geometry.get(spec.nodeId)
       const size = [spec.size?.[0] ?? node?.width ?? 40, spec.size?.[1] ?? node?.height ?? 40] as [number, number]
-      const center = (spec.position ? [spec.position[0], spec.position[1]] : [node?.x ?? 0, node?.y ?? 0]) as [number, number]
+      const center = (spec.position ? [spec.position[0], spec.position[1]] : [node?.x ?? 0, node?.y ?? 0]) as [
+        number,
+        number,
+      ]
       const mass = spec.isStatic || spec.mass <= 0 ? 0 : spec.mass
       this.bodies.set(spec.nodeId, {
         nodeId: spec.nodeId,
@@ -173,7 +178,8 @@ export class LivePhysicsWorld {
   posesInto(output: Map<string, LivePhysicsPose>): Map<string, LivePhysicsPose> {
     let poolIndex = 0
     for (const body of this.bodies.values()) {
-      const pose = poolIndex < this.posePool.length ? this.posePool[poolIndex] : { x: 0, y: 0, velocityX: 0, velocityY: 0 }
+      const pose =
+        poolIndex < this.posePool.length ? this.posePool[poolIndex] : { x: 0, y: 0, velocityX: 0, velocityY: 0 }
       if (poolIndex >= this.posePool.length) this.posePool.push(pose)
       poolIndex++
       pose.x = body.position[0]
@@ -233,9 +239,7 @@ export class LivePhysicsWorld {
     const ox = (a.size[0] + b.size[0]) / 2 - Math.abs(dx)
     const oy = (a.size[1] + b.size[1]) / 2 - Math.abs(dy)
     if (ox > 0 && oy > 0) {
-      return ox < oy
-        ? { nx: Math.sign(dx || 1), ny: 0, overlap: ox }
-        : { nx: 0, ny: Math.sign(dy || 1), overlap: oy }
+      return ox < oy ? { nx: Math.sign(dx || 1), ny: 0, overlap: ox } : { nx: 0, ny: Math.sign(dy || 1), overlap: oy }
     }
     return undefined
   }
@@ -245,7 +249,7 @@ export class LivePhysicsWorld {
     const invB = b.kinematic || b.isStatic ? 0 : b.invMass
     const total = invA + invB
     if (total > 0) {
-      const correction = Math.max(0, collision.overlap - 0.01) / total
+      const correction = Math.max(0, collision.overlap - POSITION_CORRECTION_SLOP) / total
       a.position[0] -= collision.nx * correction * invA
       a.position[1] -= collision.ny * correction * invA
       b.position[0] += collision.nx * correction * invB
