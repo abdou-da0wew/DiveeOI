@@ -90,14 +90,14 @@ The tracker has 101 subtasks:
 | Phase 0 — existing work and infrastructure | 40 | 0 | 0 |
 | Phase 1 — approved contracts/specs | 8 | 0 | 0 |
 | Phase 2 — physics selection spike | 6 | 0 | 0 |
-| Phase 3 — schema and scene graph v2 | 0 | 5 | 0 |
+| Phase 3 — schema and scene graph v2 | 1 | 4 | 0 |
 | Phase 4 — Canvas-first runtime | 0 | 7 | 0 |
 | Phase 5 — physics integration/replay | 0 | 6 | 0 |
 | Phase 6 — agent language/docs/LSP | 0 | 12 | 0 |
 | Phase 7 — verification and publication | 0 | 7 | 0 |
 | Phase 8 — deferred extension/3D scope | 0 | 0 | 4 |
 | Phase 9 — performance/docs rollout/release | 0 | 6 | 0 |
-| **Total** | **54** | **43** | **4** |
+| **Total** | **55** | **42** | **4** |
 
 The four Phase 8 items are deliberately deferred, not forgotten. Phases 0, 1 and 2 are complete. Phase 3 is now active; Phases 4–7 and 9 remain open.
 
@@ -116,7 +116,7 @@ The compiled Linux server was driven through a real model-issued `coenx_sandbox_
 
 ### Phase 3 — Core schema and scene graph v2
 
-- **COX-3.1** Design versioned schema migration from composition v1.
+- **COX-3.1 DONE** — Defined the composition v1/v2 wire-type and migration contract, one pure version-dispatch boundary, canonical validation order, version-domain separation (composition vs `.coenx4` manifest vs CML), complete JSON ingress inventory, compatibility rollout and COX-3.5 migration test matrix. Exact v2 group/constraint field mapping remains deferred to COX-3.2/3.3. Contract: `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`.
 - **COX-3.2** Add hierarchical groups and reusable prefabs/components.
 - **COX-3.3** Add constraints, physics bodies/colliders/joints and verification metadata.
 - **COX-3.4** Align CML and typed builder output to the same schema.
@@ -285,11 +285,12 @@ DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install
 
 1. Phase 0 and Phase 1 are closed. Keep their evidence and avoid reopening completed acceptance criteria without a regression.
 2. Phase 2 is closed: Box2D 3.3.0 / wrapper 7.0.1 is selected as the canonical 2D engine for Phase 5 integration; Rapier 2D remains a tested fallback only.
-3. Start Phase 3 with COX-3.1: design a versioned schema migration from composition v1. Preserve all existing v1 fixtures and define explicit migration behavior before changing runtime serialization.
-4. Preserve the benchmark, dependency, selection and renderer-parity evidence as acceptance artifacts; keep Box2D snapshot bytes ephemeral and version-bound.
-5. Keep the process-count ceiling (64 processes/run target) as a security/release blocker until implemented and adversarially tested. The packaged parity E2E does not prove it.
-6. Preserve `artifacts/` as untracked runtime supplies. Do not add it to commits; its verified recovery archive is under `/var/tmp/diveeoi-recovery-20261213/`.
-7. For each task, add fixtures/tests/evidence and update the tracker/worklog/context only after acceptance criteria pass. Never claim the entire project complete while Phases 2–7 and 9 remain open.
+3. COX-3.1 is complete as a design contract. Next is COX-3.2: finalize the hierarchical group and reusable prefab/component model, using the v1-to-v2 migration contract without changing current runtime behavior yet.
+4. Coordinate COX-3.3 constraints/physics/verification metadata with the same v2 type design, then COX-3.4 CML/builder parity and COX-3.5 fixture-backed migration implementation.
+5. Preserve all v1 fixtures as permanent compatibility inputs. Keep Box2D snapshot bytes ephemeral and version-bound.
+6. Keep the process-count ceiling (64 processes/run target) as a security/release blocker until implemented and adversarially tested. The packaged parity E2E does not prove it.
+7. Preserve `artifacts/` as untracked runtime supplies. Do not add it to commits; its verified recovery archive is under `/var/tmp/diveeoi-recovery-20261213/`.
+8. For each task, add fixtures/tests/evidence and update the tracker/worklog/context only after acceptance criteria pass. Never claim the entire project complete while Phases 3–7 and 9 remain open.
 
 ## 10. Handoff maintenance
 

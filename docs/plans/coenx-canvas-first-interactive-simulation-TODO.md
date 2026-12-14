@@ -147,9 +147,9 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 ## Phase 3 — Core schema and scene graph v2
 
-**Phase status:** TODO
+**Phase status:** IN PROGRESS
 
-- [ ] COX-3.1 Design versioned schema migration from composition v1.
+- [x] COX-3.1 Design versioned schema migration from composition v1. Contract freezes the v1 field inventory and defines versioned wire types, a pure sequential migration chain, canonical validation order, explicit container/CML version boundaries, all JSON ingress points, forward-read/current-write rollout and the COX-3.5 acceptance matrix. V2 tree/group/constraint field mappings remain deliberately gated by COX-3.2/3.3. Design: `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`.
 - [ ] COX-3.2 Add hierarchical groups and reusable prefabs/components.
 - [ ] COX-3.3 Add constraints, physics bodies/colliders/joints, and verification metadata.
 - [ ] COX-3.4 Align CML and typed builder output to the same schema.

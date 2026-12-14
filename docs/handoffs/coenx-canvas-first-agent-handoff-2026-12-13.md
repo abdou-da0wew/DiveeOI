@@ -81,14 +81,14 @@ The server runtime still uses a manual `Tool.init` list. `COENX_TOOLS` is the ex
 ## 4. Phase/task status
 
 There are 101 stable COX subtasks:
-- 54 checked;
-- 43 open;
+- 55 checked;
+- 42 open;
 - 4 intentionally deferred.
 
 Phase 0: 40 checked, 0 open (DONE).  
 Phase 1: 8 checked, 0 open (DONE as specification deliverables).  
 Phase 2: 6 checked, 0 open (DONE).
-Phases 3–7 and 9 remain open. Phase 8 contains four intentionally deferred extension/advanced-3D tasks.
+Phase 3: 1 checked, 4 open (IN_PROGRESS). Phases 4–7 and 9 remain open. Phase 8 contains four intentionally deferred extension/advanced-3D tasks.
 
 ### COX-0.5.12 — packaged sandbox/artifact parity — PASS
 
@@ -107,7 +107,7 @@ Full evidence, packaged binary hash/build ID, and request/session proof: `docs/p
 ### Remaining Phase 2–9 tasks
 
 - Phase 2: COX-2.1–2.6 DONE. The five-candidate, five-round matrix selected Box2D 3.3.0 through wrapper 7.0.1 as the canonical 2D engine for Phase 5 integration. Dependency/license/security review passed; npm audit reported zero advisories. Rapier 2D remains the fallback candidate. Box2D snapshots are experimental and version-bound. Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`, `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`, `docs/plans/evidence/coenx-phase2-renderer-parity-2026-12-14.md`, `docs/plans/evidence/coenx-phase2-dependency-review-2026-12-14.md` and `docs/plans/evidence/coenx-phase2-engine-selection-2026-12-14.md`.
-- Phase 3: COX-3.1 through COX-3.5 — schema migration v1, hierarchy/prefabs, constraints/physics/verification metadata, shared CML/builder output, legacy fixture migrations.
+- Phase 3: COX-3.1 DONE (versioned v1/v2 migration contract). Open COX-3.2–3.5: hierarchical groups/prefabs, constraints/physics/verification metadata, CML/builder parity and fixture-backed legacy v1 migration. Contract: `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`.
 - Phase 4: COX-4.1 through COX-4.7 — WebGL2 default, complete Canvas2D fallback, all visuals in one visible canvas, centralized input/focus routing, semantic/text bridges, hit testing/coordinate mapping/latency, shader cache/context-loss/resource governor/parity tests.
 - Phase 5: COX-5.1 through COX-5.6 — canonical physics adapter, fixed 60 Hz stepping/event order, input log/snapshots/seek/replay hashes, scene mapping, overload policy and browser/MP4 deterministic parity.
 - Phase 6: COX-6.1 through COX-6.12 — storyboard/test intent, full restricted parser/type checker/AST lowering, active LSP, internal docs browser, Coenx/Motion/DiveeOI docs, agent bootstrap, skill packs, plugin/tool/slash command/hook contracts, generated docs/LSP reconciliation, public/private enforcement.
@@ -271,7 +271,7 @@ Use the raw `.git` archive as authoritative: this repository is shallow, and a b
 ## 9. Recommended next execution
 
 1. Phase 2 is closed with Box2D 3.3.0 / wrapper 7.0.1 selected as the canonical 2D engine for Phase 5. Keep Rapier 2D as the benchmark-backed fallback and do not ship both production runtime engines.
-2. Start Phase 3 at COX-3.1: design versioned composition schema migration from v1. Keep migration pure and fixture-backed; define the v2 contract before modifying the player/runtime implementation.
-4. Keep the 64-process/run sandbox ceiling visible as a separate security/release blocker.
-5. Preserve `artifacts/` as untracked supplies. Do not add it to commits; the verified archive exists under `/var/tmp/diveeoi-recovery-20261213/`.
-6. Keep tracker, worklog, context and evidence synchronized after each acceptance gate. Phases 3–7 and 9 are not complete; Phase 8 remains deferred.
+2. COX-3.1 design is complete. Start COX-3.2 by finalizing the v2 hierarchical group and reusable prefab/component model; use the migration contract as the boundary and do not modify the current v1 runtime prematurely.
+3. Keep the 64-process/run sandbox ceiling visible as a separate security/release blocker.
+4. Preserve `artifacts/` as untracked supplies. Do not add it to commits; the verified archive exists under `/var/tmp/diveeoi-recovery-20261213/`.
+5. Keep tracker, worklog, context and evidence synchronized after each acceptance gate. Phases 3–7 and 9 are not complete; Phase 8 remains deferred.

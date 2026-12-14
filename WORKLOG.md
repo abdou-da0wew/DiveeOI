@@ -890,3 +890,11 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Dependency review: exact package/source pins and license files inspected; Box2D wrapper/core MIT, Rapier official deterministic compatibility packages Apache-2.0; all candidate packages declare zero runtime dependencies. A separate npm audit on the exact candidate graph returned 0 vulnerabilities at every severity.
 - Selected Box2D 3.3.0 / `box2d3-wasm@7.0.1` as the canonical 2D engine for Phase 5 adapter integration. Rapier 2D remains a tested fallback, not a second production runtime engine. Benchmark-only candidate deps remain isolated from the app runtime.
 - Updated reports: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`, `docs/plans/evidence/coenx-phase2-dependency-review-2026-12-14.md` and `docs/plans/evidence/coenx-phase2-engine-selection-2026-12-14.md`. COX-2.5 and COX-2.6 are complete; Phase 2 has 6/6 tasks closed.
+
+### 2026-12-14 — COX-3.1 composition v2 schema and migration contract
+
+- Inventoried the exact v1 composition surface: top-level identity/stage/scenes/audio/initial state/timeline/assets/fonts/provenance; flat ordered scene nodes; paths/clips/masks/paints; effects/animations; interaction actions; 2D/3D physics and current validation rules.
+- Mapped all JSON ingress and schema assumptions: CLI JSON, browser `composition.json` fetch, `.coenx4` browser read, pack/unpack/container validation, server tool, typed authoring, CML compiler and interactive project compiler. Renderers and validators currently assume literal v1.
+- Wrote `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`: freezes `VideoCompositionV1`, defines a distinct `VideoCompositionV2`, a pure sequential v1→v2 normalizer at ingress, canonical validation order, explicit forward-read/current-write behavior, error handling, container/CML version separation, complete field-preservation requirements, rollout sequencing and COX-3.5 acceptance matrix.
+- Explicitly deferred exact v2 field mapping for hierarchical groups/prefabs and constraint/physics/verification metadata to COX-3.2 and COX-3.3; no runtime code or serialized format was changed in this design task.
+- Updated tracker, context, handoff and plans index. Phase 3 now has 1 checked / 4 open; total COX counts are 55 checked, 42 open and 4 deferred.
