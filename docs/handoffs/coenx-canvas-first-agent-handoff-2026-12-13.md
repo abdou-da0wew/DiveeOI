@@ -81,13 +81,13 @@ The server runtime still uses a manual `Tool.init` list. `COENX_TOOLS` is the ex
 ## 4. Phase/task status
 
 There are 101 stable COX subtasks:
-- 51 checked;
-- 46 open;
+- 52 checked;
+- 45 open;
 - 4 intentionally deferred.
 
 Phase 0: 40 checked, 0 open (DONE).  
 Phase 1: 8 checked, 0 open (DONE as specification deliverables).  
-Phase 2: 3 checked, 3 open (IN_PROGRESS).  
+Phase 2: 4 checked, 2 open (IN_PROGRESS).
 Phases 3–7 and 9 remain open. Phase 8 contains four intentionally deferred extension/advanced-3D tasks.
 
 ### COX-0.5.12 — packaged sandbox/artifact parity — PASS
@@ -106,7 +106,7 @@ Full evidence, packaged binary hash/build ID, and request/session proof: `docs/p
 
 ### Remaining Phase 2–9 tasks
 
-- Phase 2: COX-2.1–2.3 DONE. The shared eight-fixture corpus was benchmarked against current custom, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM using four isolated order-rotated rounds, with module/WASM initialization, package/runtime asset bytes, step percentiles, memory observations, checkpoint capture and snapshot restore measurements. Box2D 3.1 led this host's 2D timing matrix but its pinned WASM wrapper does not expose the core native snapshot API; Rapier 2D/3D native snapshot restore hashes passed. Evidence: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`. Open COX-2.4–2.6: browser/Bun/packaged-browser/MP4 parity, dependency/license/determinism/upgrade review, then canonical 2D selection.
+- Phase 2: COX-2.1–2.4 DONE. The shared fixture corpus has been benchmarked in isolated, order-rotated rounds and the reference 2D collision scene passes Bun live/fallback/native, compiled Canvas browser, unpacked `.coenx4` player and decoded-MP4 parity. The parity probe corrected live solver collision slop to match fallback/Rust. Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`, `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md` and `docs/plans/evidence/coenx-phase2-renderer-parity-2026-12-14.md`. Open COX-2.5 dependency/license/determinism/upgrade review and COX-2.6 canonical 2D engine selection.
 - Phase 3: COX-3.1 through COX-3.5 — schema migration v1, hierarchy/prefabs, constraints/physics/verification metadata, shared CML/builder output, legacy fixture migrations.
 - Phase 4: COX-4.1 through COX-4.7 — WebGL2 default, complete Canvas2D fallback, all visuals in one visible canvas, centralized input/focus routing, semantic/text bridges, hit testing/coordinate mapping/latency, shader cache/context-loss/resource governor/parity tests.
 - Phase 5: COX-5.1 through COX-5.6 — canonical physics adapter, fixed 60 Hz stepping/event order, input log/snapshots/seek/replay hashes, scene mapping, overload policy and browser/MP4 deterministic parity.
@@ -271,7 +271,7 @@ Use the raw `.git` archive as authoritative: this repository is shallow, and a b
 ## 9. Recommended next execution
 
 1. COX-2.1–2.3 are complete. Start COX-2.4 with browser/Bun/packaged-browser/MP4 parity over the checked-in fixture corpus. Keep candidate engines isolated under `packages/coenx-video/benchmarks/physics/`; do not add them to production runtime dependencies before COX-2.5 dependency review and the COX-2.6 selection decision.
-2. Implement COX-2.4 browser/Bun/packaged-browser/MP4 parity over the same fixture corpus. Capture exact step hashes, artifact identity and timing parity; distinguish the MP4 bake path from real-time rendering.
+2. Complete COX-2.5 dependency health, licensing, determinism, wrapper maintenance and upgrade review. Then complete COX-2.6 by selecting one canonical 2D engine adapter or documenting measured rejection reasons; account for Box2D 3.1’s wrapper snapshot-binding gap.
 3. Complete COX-2.5 dependency/license/determinism/upgrade review before COX-2.6 selects one canonical 2D adapter. Record measured rejections; do not choose by reputation alone.
 4. Keep the 64-process/run sandbox ceiling visible as a separate security/release blocker.
 5. Preserve `artifacts/` as untracked supplies. Do not add it to commits; the verified archive exists under `/var/tmp/diveeoi-recovery-20261213/`.

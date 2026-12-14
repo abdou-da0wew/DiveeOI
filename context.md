@@ -89,7 +89,7 @@ The tracker has 101 subtasks:
 |---|---:|---:|---:|
 | Phase 0 — existing work and infrastructure | 40 | 0 | 0 |
 | Phase 1 — approved contracts/specs | 8 | 0 | 0 |
-| Phase 2 — physics selection spike | 3 | 3 | 0 |
+| Phase 2 — physics selection spike | 4 | 2 | 0 |
 | Phase 3 — schema and scene graph v2 | 0 | 5 | 0 |
 | Phase 4 — Canvas-first runtime | 0 | 7 | 0 |
 | Phase 5 — physics integration/replay | 0 | 6 | 0 |
@@ -97,7 +97,7 @@ The tracker has 101 subtasks:
 | Phase 7 — verification and publication | 0 | 7 | 0 |
 | Phase 8 — deferred extension/3D scope | 0 | 0 | 4 |
 | Phase 9 — performance/docs rollout/release | 0 | 6 | 0 |
-| **Total** | **51** | **46** | **4** |
+| **Total** | **52** | **45** | **4** |
 
 The four Phase 8 items are deliberately deferred, not forgotten. Phase 0 and Phase 1 are complete. Phase 2 is now active; Phases 3–7 and 9 remain open.
 
@@ -110,8 +110,8 @@ The compiled Linux server was driven through a real model-issued `coenx_sandbox_
 - **COX-2.1 DONE** — eight engine-independent JSON fixtures v1, seeded generation, validator, stable IDs, fixed 1/60 s step and replay checkpoint hashes. Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`. Current solver explicitly rejects joint fixtures because it has no joint model.
 - **COX-2.2 DONE** — Four candidates compared on the same eight-fixture corpus using four isolated, order-rotated process rounds (12 measured full-fixture runs per candidate/fixture). Box2D 3.1 led the 2D timing matrix on this host; Rapier 2D has the native snapshot path. Raw results: `packages/coenx-video/benchmarks/physics/results/physics-matrix-rotated-2026-12-14T00-07-50.542Z.json`. Evidence: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`. No production engine chosen.
 - **COX-2.3 DONE** — Module import/WASM initialization, package/runtime asset bytes, process memory-pressure observations, per-step percentiles, checkpoint capture and snapshot restore measured. Rapier 2D/3D restore hashes match; Box2D 3.1 core snapshot APIs are not exposed by wrapper 4.2.0, so its state checkpoints are JSON-only.
-- **COX-2.4** Compare browser, Bun, packaged browser and MP4 bake parity.
-- **COX-2.5** Verify dependency health, licensing, deterministic guarantees and upgrade policy.
+- **COX-2.4 DONE** — Same 2D physics fixture matched across Bun live, Bun fallback, standard bake/native sidecar, compiled Canvas browser, unpacked `.coenx4` player and decoded MP4. Numeric simulations match to 9 decimal places; browser/MP4 pixel centroids stay within 1.25 px. Fixed live collision slop from 0.01 to the fallback/native 0.001 px. Evidence: `docs/plans/evidence/coenx-phase2-renderer-parity-2026-12-14.md`.
+- **COX-2.5** Verify dependency health, licensing, deterministic guarantees, maintenance status and upgrade policy.
 - **COX-2.6** Select one canonical 2D engine adapter or record measured rejection reasons.
 
 ### Phase 3 — Core schema and scene graph v2
@@ -273,6 +273,7 @@ DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install
 - Sandbox process-count ceiling remains unimplemented; target contract documents 64 processes/run and this remains a security/release blocker. It is separate from the now-passing packaged parity task.
 - Sandbox process-count ceiling is not enforced; target contract documents 64 processes/run and this must stay a release blocker until implemented/tested.
 - The current Coenx language parser is not the full planned compiler/type checker.
+- Physics: COX-2.2–2.4 benchmark and reference-scene parity gates are complete. No canonical engine is selected. Box2D 3.1 led the local 2D timing matrix but its pinned WASM wrapper lacks native snapshot bindings; Rapier 2D supports verified native snapshots. COX-2.5 dependency/upgrade review and COX-2.6 selection remain open.
 - WebGL2 renderer, Canvas2D parity, full input bridge, deterministic physics adapter and replay are future phases, not complete features.
 - The in-app internal docs browser/LSP full implementation and docs/agent setup packs are future Phase 6/9 work. The generated LSP manifest is metadata, not an active LSP implementation.
 - Full Chromium/cross-browser app/session/artifact/viewer E2E is future Phase 7.
@@ -282,9 +283,9 @@ DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install
 ## 9. Current execution order
 
 1. Phase 0 and Phase 1 are closed. Keep their evidence and avoid reopening completed acceptance criteria without a regression.
-2. COX-2.1 through COX-2.3 are complete. Next is COX-2.4: compare the candidate adapters across browser, Bun, packaged browser and MP4 bake using the same corpus. COX-2.5 must audit dependency health, licenses, determinism constraints and wrapper upgrade policy before COX-2.6 selects a canonical 2D engine.
-3. Implement COX-2.4: compare the candidate adapters in browser, Bun, compiled/packaged browser and MP4 bake using the same fixture corpus and deterministic step/input sequence.
-4. Complete COX-2.5: verify dependency health, exact source revisions, licenses, determinism constraints, wrapper maintenance and upgrade policy. Record the Box2D 3.1 snapshot binding gap and the current candidate trade-offs.
+2. COX-2.1–2.4 are complete. Next is COX-2.5: verify current package health/releases, exact source pins, license compatibility, deterministic guarantees, wrapper maintenance and upgrade policy for each candidate. COX-2.6 then selects one canonical 2D adapter or records measured rejection reasons.
+3. Keep the Box2D 3.1 snapshot binding gap and Rapier 2D native snapshot support explicit in the decision record; do not adopt multiple production engines without evidence.
+4. Preserve the current benchmark matrix, source pins and renderer-parity evidence as acceptance artifacts.
 5. Keep the process-count ceiling (64 processes/run target) as a security/release blocker until implemented and adversarially tested. The packaged parity E2E does not prove it.
 6. Preserve `artifacts/` as untracked runtime supplies. Do not add it to commits; its verified recovery archive is under `/var/tmp/diveeoi-recovery-20261213/`.
 7. For each task, add fixtures/tests/evidence and update the tracker/worklog/context only after acceptance criteria pass. Never claim the entire project complete while Phases 2–7 and 9 remain open.

@@ -9,4 +9,6 @@
 - `23-20-27` and `23-23-53` were combined-process runs with cross-candidate module residency and earlier checkpoint-capture behavior.
 - `23-27-32`, `23-30-41`, `23-34-14` and `23-36-29` are intermediate isolated/partially verified runs. They predate the accepted final matrix status semantics or latest four-round matrix.
 
+- `physics-matrix-rotated-2026-12-14T00-32-31.290Z.json` is a second four-round order-rotated confirmation run with the same 12 measured samples/fixture/engine. It remains diagnostic and is not substituted for the accepted report above.
+
 Do not use diagnostic reports for engine selection. Keep them only as development history.

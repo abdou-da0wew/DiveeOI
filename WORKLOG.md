@@ -872,3 +872,11 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - COX-2.2 and COX-2.3 are complete. COX-2.4 browser/packaged-browser/MP4 parity, COX-2.5 dependency/license/determinism/upgrade review and COX-2.6 canonical engine selection remain open. No production engine was selected.
 - Evidence: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`.
 - Repeated the rotated matrix after correcting the aggregate JSON so candidates without a native snapshot implementation report restore verification as not applicable (`null`), not as a passing restore. The final acceptance path is now `packages/coenx-video/benchmarks/physics/results/physics-matrix-rotated-2026-12-14T00-07-50.542Z.json`; the previous 2026-12-13 rotated report remains under `results/diagnostic/`.
+
+### 2026-12-14 — COX-2.4 browser/Bun/packaged/MP4 physics parity
+
+- Added a deterministic 320×180, 30 fps 2D fixture with a moving circle, gravity and a static floor. Compared the live browser player, Bun `LivePhysicsWorld`, TypeScript fallback, standard bake simulation/Rust sidecar, actual unpacked `.coenx4` standalone player, and decoded MP4 frame 30.
+- The first collision probe found a real mismatch: live player collision separation used 0.01 px slop, while fallback and Rust bake used 0.001 px. Unified `LivePhysicsWorld` on the shared 0.001 px contract. Numeric poses and velocities then match across simulation paths to 9 decimal places.
+- Browser and packaged-browser probes drive the actual player through 30 deterministic animation frames; pixel centroids of the unique ball color match within 1.25 stage px. MP4 is rendered with `renderStandardVideo`, decoded with FFmpeg, and checked using the same centroid criterion.
+- Verification: focused parity suite 3 pass / 21 assertions; full Coenx video package suite passed; package typecheck passed; Prettier passed; Oxlint completed with one unrelated pre-existing unused `MOLECULES` warning in `scripts/bench-live-physics.ts` and zero errors.
+- Evidence: `docs/plans/evidence/coenx-phase2-renderer-parity-2026-12-14.md`. COX-2.4 is closed. COX-2.5 dependency/license/determinism/upgrade review and COX-2.6 final engine selection remain open.
