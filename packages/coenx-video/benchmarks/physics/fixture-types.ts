@@ -25,8 +25,8 @@ export type PhysicsFixtureJoint = {
   restLength?: number
   minLength?: number
   maxLength?: number
-  stiffness?: number
-  damping?: number
+  frequencyHz?: number
+  dampingRatio?: number
   lowerLimit?: number
   upperLimit?: number
   motorSpeed?: number

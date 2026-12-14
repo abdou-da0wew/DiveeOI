@@ -7,7 +7,7 @@
       "dependencies": {
         "@dimforge/rapier2d-deterministic-compat": "0.21.0",
         "@dimforge/rapier3d-deterministic-compat": "0.21.0",
-        "box2d3-wasm": "5.2.0",
+        "box2d3-wasm": "4.2.0",
       },
     },
   },
@@ -16,6 +16,6 @@
 
     "@dimforge/rapier3d-deterministic-compat": ["@dimforge/rapier3d-deterministic-compat@0.21.0", "", {}, "sha512-n7JuU62Obljlgq+OeH2DHhTmRSjRzwuJPl54tS9pFIzVQyvXsO5CH+a5KkIRBtnFWDbg1Zicv9BulG0jfBAopA=="],
 
-    "box2d3-wasm": ["box2d3-wasm@5.2.0", "", {}, "sha512-kiOahwg3ZwwC3XCvLb9kSoze2BMzpLQO6ZxSG0q/NsLoU4yc22sOVEFtGbnSmDljJgjEQwd8j/AxCxDnNi+yog=="],
+    "box2d3-wasm": ["box2d3-wasm@4.2.0", "", {}, "sha512-1sZ6Y8NgYvZHeAQ2XIxNakmgCTqqP6HEm6g5ofikf+NHB8S+qsbmFRg/P/oSjqLtySrjCxZhUuHmzvrockbyKw=="],
   }
 }

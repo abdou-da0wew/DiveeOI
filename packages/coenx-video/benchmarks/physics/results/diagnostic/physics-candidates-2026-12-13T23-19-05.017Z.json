@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T23:19:03.622Z",
+  "host": {
+    "platform": "linux",
+    "arch": "x64",
+    "bun": "1.4.5",
+    "cpu": null
+  },
+  "fixtureManifest": "../../test/fixtures/physics/v1/manifest.json",
+  "fixtureIds": [
+    "joints-distance-chain-16",
+    "joints-revolute-chain-08"
+  ],
+  "repetitions": 1,
+  "warmupRunsPerSupportedPair": 1,
+  "methodology": [
+    "All engines receive the same stable insertion order, input event log, 1/60 s timestep, geometry and 100 pixels-per-meter unit conversion.",
+    "One engine initialization (including WASM initialization) is timed separately before warmup. This is not browser page-load or total process cold-start time.",
+    "Each engine/fixture pair gets one unmeasured warmup then N measured full-fixture runs.",
+    "Per-step latency uses a host-side performance.now pair around only the engine step call; it includes timer/JS boundary overhead.",
+    "setupMs covers world/body/collider/joint creation but not module initialization. elapsedMs covers setup, steps, checkpoint capture and cleanup.",
+    "RSS/heap/external/ArrayBuffer deltas are process-level observations around a fixture, not isolated per-engine allocator measurements; Bun GC timing can affect them.",
+    "Install footprint is the full package-directory byte sum, including declarations, JS, maps and WASM assets; it is not compressed browser transfer size.",
+    "Rapier native world snapshots and Box2D/custom JSON state checkpoints are different capabilities and are never compared as equal snapshot implementations.",
+    "Joint fixtures are skipped if unsupported; no adapter may silently discard a fixture constraint.",
+    "Rapier 3D embeds each 2D fixture in the XY plane, with fixed 0.05 m depth and zero z gravity/velocity."
+  ],
+  "results": [
+    {
+      "engine": "box2d3-wasm-box2d-3.1.0",
+      "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+      "initializationMs": 946.0876320000002,
+      "packageBytes": [
+        {
+          "path": "node_modules/box2d3-wasm",
+          "bytes": 1290217
+        }
+      ],
+      "capabilities": {
+        "circles": true,
+        "boxes": true,
+        "distanceJoints": true,
+        "revoluteJoints": true,
+        "determinism": "cross-platform",
+        "nativeSnapshotRestore": false
+      },
+      "fixtures": [
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "joints-distance-chain-16",
+          "bodyCount": 17,
+          "jointCount": 16,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 73.05691999999999,
+            "median": 73.05691999999999,
+            "max": 73.05691999999999
+          },
+          "setupMs": {
+            "median": 1.834639000000152
+          },
+          "stepLatencyMs": {
+            "p50": 0.049786000000040076,
+            "p95": 0.07530599999972765,
+            "p99": 0.09225199999991673
+          },
+          "checkpointStateHash": "ae0616423b07411da1514bf6b5892f2fdc1b1164c82c3faf5e31b578f5945903",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            1761,
+            3030,
+            3066
+          ],
+          "memoryDelta": {
+            "rssBytes": 30347264,
+            "heapUsedBytes": 0,
+            "externalBytes": 1512036,
+            "arrayBuffersBytes": 1512036
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 114143232,
+              "heapUsedBytes": 38699659,
+              "externalBytes": 35063931,
+              "arrayBuffersBytes": 16777312
+            },
+            "after": {
+              "rssBytes": 144490496,
+              "heapUsedBytes": 38699659,
+              "externalBytes": 36575967,
+              "arrayBuffersBytes": 18289348
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        },
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "joints-revolute-chain-08",
+          "bodyCount": 9,
+          "jointCount": 8,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 47.22580599999992,
+            "median": 47.22580599999992,
+            "max": 47.22580599999992
+          },
+          "setupMs": {
+            "median": 0.842822999999953
+          },
+          "stepLatencyMs": {
+            "p50": 0.029563000000052853,
+            "p95": 0.05203399999982139,
+            "p99": 0.1332350000002407
+          },
+          "checkpointStateHash": "9b6ba22df96e01b32fd1de213ed5e043c18c12a1708be0d82d246ac2c760c0e9",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            815,
+            1510,
+            1509
+          ],
+          "memoryDelta": {
+            "rssBytes": 17526784,
+            "heapUsedBytes": 0,
+            "externalBytes": 777522,
+            "arrayBuffersBytes": 777522
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 144883712,
+              "heapUsedBytes": 38699659,
+              "externalBytes": 36575967,
+              "arrayBuffersBytes": 18289348
+            },
+            "after": {
+              "rssBytes": 162410496,
+              "heapUsedBytes": 38699659,
+              "externalBytes": 37353489,
+              "arrayBuffersBytes": 19066870
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        }
+      ]
+    }
+  ]
+}

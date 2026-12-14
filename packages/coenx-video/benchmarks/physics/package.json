@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "fixtures": "bun generate-fixtures.ts",
-    "fixtures:check": "bun generate-fixtures.ts --check"
+    "fixtures:check": "bun generate-fixtures.ts --check",
+    "bench": "bun bench.ts",
+    "bench:matrix": "bun matrix.ts"
   },
   "dependencies": {
     "@dimforge/rapier2d-deterministic-compat": "0.21.0",
     "@dimforge/rapier3d-deterministic-compat": "0.21.0",
-    "box2d3-wasm": "5.2.0"
+    "box2d3-wasm": "4.2.0"
   }
 }

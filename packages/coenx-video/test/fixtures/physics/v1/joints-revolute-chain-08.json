@@ -38,7 +38,7 @@
       "id": "pendulum-0",
       "shape": "box",
       "position": [
-        354,
+        350,
         100
       ],
       "velocity": [
@@ -59,8 +59,8 @@
       "id": "pendulum-1",
       "shape": "box",
       "position": [
-        388,
-        108
+        410,
+        100
       ],
       "velocity": [
         0,
@@ -73,15 +73,15 @@
       "mass": 1.25,
       "restitution": 0.05,
       "friction": 0.5,
-      "angle": 0.12,
+      "angle": 0,
       "angularVelocity": 0
     },
     {
       "id": "pendulum-2",
       "shape": "box",
       "position": [
-        422,
-        116
+        470,
+        100
       ],
       "velocity": [
         0,
@@ -94,15 +94,15 @@
       "mass": 1.25,
       "restitution": 0.05,
       "friction": 0.5,
-      "angle": 0.24,
+      "angle": 0,
       "angularVelocity": 0
     },
     {
       "id": "pendulum-3",
       "shape": "box",
       "position": [
-        456,
-        124
+        530,
+        100
       ],
       "velocity": [
         0,
@@ -115,15 +115,15 @@
       "mass": 1.25,
       "restitution": 0.05,
       "friction": 0.5,
-      "angle": 0.36,
+      "angle": 0,
       "angularVelocity": 0
     },
     {
       "id": "pendulum-4",
       "shape": "box",
       "position": [
-        490,
-        132
+        590,
+        100
       ],
       "velocity": [
         0,
@@ -136,15 +136,15 @@
       "mass": 1.25,
       "restitution": 0.05,
       "friction": 0.5,
-      "angle": 0.48,
+      "angle": 0,
       "angularVelocity": 0
     },
     {
       "id": "pendulum-5",
       "shape": "box",
       "position": [
-        524,
-        140
+        650,
+        100
       ],
       "velocity": [
         0,
@@ -157,15 +157,15 @@
       "mass": 1.25,
       "restitution": 0.05,
       "friction": 0.5,
-      "angle": 0.6,
+      "angle": 0,
       "angularVelocity": 0
     },
     {
       "id": "pendulum-6",
       "shape": "box",
       "position": [
-        558,
-        148
+        710,
+        100
       ],
       "velocity": [
         0,
@@ -178,15 +178,15 @@
       "mass": 1.25,
       "restitution": 0.05,
       "friction": 0.5,
-      "angle": 0.72,
+      "angle": 0,
       "angularVelocity": 0
     },
     {
       "id": "pendulum-7",
       "shape": "box",
       "position": [
-        592,
-        156
+        770,
+        100
       ],
       "velocity": [
         0,
@@ -199,7 +199,7 @@
       "mass": 1.25,
       "restitution": 0.05,
       "friction": 0.5,
-      "angle": 0.84,
+      "angle": 0,
       "angularVelocity": 0
     }
   ],
@@ -210,7 +210,7 @@
       "bodyA": "pivot",
       "bodyB": "pendulum-0",
       "anchorA": [
-        30,
+        0,
         0
       ],
       "anchorB": [

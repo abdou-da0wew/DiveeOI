@@ -89,11 +89,11 @@ function distanceJointFixture(): PhysicsFixture {
       type: "distance",
       bodyA: index === 0 ? "anchor" : `link-${String(index - 1).padStart(2, "0")}`,
       bodyB: id,
-      anchorA: [14, 0],
-      anchorB: [-14, 0],
+      anchorA: [0, 0],
+      anchorB: [0, 0],
       restLength: 28,
-      stiffness: 0.9,
-      damping: 0.1,
+      frequencyHz: 4,
+      dampingRatio: 0.1,
     })
   }
   return fixture(
@@ -113,9 +113,9 @@ function revoluteJointFixture(): PhysicsFixture {
   for (let index = 0; index < 8; index++) {
     const id = `pendulum-${index}`
     bodies.push(
-      body(id, [320 + (index + 1) * 34, 100 + index * 8], {
+      body(id, [350 + index * 60, 100], {
         size: [60, 12],
-        angle: 0.12 * index,
+        angle: 0,
         angularVelocity: 0,
         mass: 1.25,
       }),
@@ -125,7 +125,7 @@ function revoluteJointFixture(): PhysicsFixture {
       type: "revolute",
       bodyA: index === 0 ? "pivot" : `pendulum-${index - 1}`,
       bodyB: id,
-      anchorA: [30, 0],
+      anchorA: index === 0 ? [0, 0] : [30, 0],
       anchorB: [-30, 0],
       lowerLimit: -0.75,
       upperLimit: 0.75,

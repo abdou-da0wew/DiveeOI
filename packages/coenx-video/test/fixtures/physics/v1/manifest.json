@@ -43,14 +43,14 @@
       "category": "joints",
       "bodyCount": 17,
       "jointCount": 16,
-      "sha256": "1c113a8b9af3cb87abf4d394c3059600998fe3d384f7e4342146f4971a1c7905"
+      "sha256": "fc1971ceb967ac64513e84a75f5aa2d21fcb6798139a07e36b4b584256b4c57b"
     },
     {
       "id": "joints-revolute-chain-08",
       "category": "joints",
       "bodyCount": 9,
       "jointCount": 8,
-      "sha256": "50e183b5564cf07159ace206fb818bd5d6fa40d41dff362737b98e15549d8b55"
+      "sha256": "ecbbcf4c0903f0454644e936c8d0105ce516f32b2b73d12746d15ad0b4de1799"
     },
     {
       "id": "snapshot-replay-mixed-012",

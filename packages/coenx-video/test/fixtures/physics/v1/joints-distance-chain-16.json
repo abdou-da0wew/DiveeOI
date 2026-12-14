@@ -362,16 +362,16 @@
       "bodyA": "anchor",
       "bodyB": "link-00",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-01",
@@ -379,16 +379,16 @@
       "bodyA": "link-00",
       "bodyB": "link-01",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-02",
@@ -396,16 +396,16 @@
       "bodyA": "link-01",
       "bodyB": "link-02",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-03",
@@ -413,16 +413,16 @@
       "bodyA": "link-02",
       "bodyB": "link-03",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-04",
@@ -430,16 +430,16 @@
       "bodyA": "link-03",
       "bodyB": "link-04",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-05",
@@ -447,16 +447,16 @@
       "bodyA": "link-04",
       "bodyB": "link-05",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-06",
@@ -464,16 +464,16 @@
       "bodyA": "link-05",
       "bodyB": "link-06",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-07",
@@ -481,16 +481,16 @@
       "bodyA": "link-06",
       "bodyB": "link-07",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-08",
@@ -498,16 +498,16 @@
       "bodyA": "link-07",
       "bodyB": "link-08",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-09",
@@ -515,16 +515,16 @@
       "bodyA": "link-08",
       "bodyB": "link-09",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-10",
@@ -532,16 +532,16 @@
       "bodyA": "link-09",
       "bodyB": "link-10",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-11",
@@ -549,16 +549,16 @@
       "bodyA": "link-10",
       "bodyB": "link-11",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-12",
@@ -566,16 +566,16 @@
       "bodyA": "link-11",
       "bodyB": "link-12",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-13",
@@ -583,16 +583,16 @@
       "bodyA": "link-12",
       "bodyB": "link-13",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-14",
@@ -600,16 +600,16 @@
       "bodyA": "link-13",
       "bodyB": "link-14",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     },
     {
       "id": "distance-15",
@@ -617,16 +617,16 @@
       "bodyA": "link-14",
       "bodyB": "link-15",
       "anchorA": [
-        14,
+        0,
         0
       ],
       "anchorB": [
-        -14,
+        0,
         0
       ],
       "restLength": 28,
-      "stiffness": 0.9,
-      "damping": 0.1
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
     }
   ],
   "inputLog": [],
