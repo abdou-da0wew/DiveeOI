@@ -5,12 +5,13 @@ import { fileURLToPath } from "node:url"
 const root = path.dirname(fileURLToPath(import.meta.url))
 const outputRoot = path.join(root, "results")
 const repetitions = Math.max(1, Math.min(7, Number(process.env.PHYSICS_REPETITIONS ?? 3)))
-const rounds = 4
+const rounds = 5
 const fixtureIds = (process.env.PHYSICS_FIXTURES ?? "").split(",").filter(Boolean)
 const baseOrder = [
   "coenx-live-custom",
   "rapier2d-deterministic-compat",
   "box2d3-wasm-box2d-3.1.0",
+  "box2d3-wasm-box2d-3.3.0",
   "rapier3d-deterministic-compat",
 ]
 
@@ -179,7 +180,7 @@ const aggregated = baseOrder.map((engine) => {
 })
 
 const report = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: new Date().toISOString(),
   fullMatrixWallTimeMs: performance.now() - started,
   host,
@@ -199,7 +200,7 @@ const report = {
     "Per-step latency timers surround only engine.step calls. State extraction and snapshot work occur only at named checkpoints.",
     "Process RSS/heap/external deltas and maximum-RSS high-water growth are coarse host observations, not exact engine-owned allocations. Interpret them as indicative memory pressure, not a heap profiler.",
     "Installed package footprint includes package files. Runtime asset bytes sum the explicit JavaScript glue and WASM payload files; values are uncompressed and are not a compressed network transfer estimate.",
-    "Rapier native snapshots are restored into a fresh world and verified against the exact saved checkpoint hash. Box2D 3.1 core has a native snapshot API, but the selected box2d3-wasm 4.2.0 wrapper does not expose it; that adapter uses JSON state checkpoints only.",
+    "Rapier and Box2D 3.2 native world snapshots are restored or applied in-place and verified against the exact saved checkpoint hash. Box2D 3.1 core has a native snapshot API, but the selected box2d3-wasm 4.2.0 wrapper does not expose it; that adapter uses JSON state checkpoints only.",
     "Snapshot capture and restore timings are reported separately. JSON state checkpoint size/time and native engine snapshot size/time are different operations and should not be treated as equivalent.",
     "Joint fixtures are run only where a candidate implements their constraint types; unsupported constraints are never removed silently.",
   ],

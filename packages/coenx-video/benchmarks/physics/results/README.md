@@ -1,14 +1,11 @@
 # Physics benchmark result archive
 
-`physics-matrix-rotated-2026-12-14T00-07-50.542Z.json` is the accepted COX-2.2/2.3 comparison. It is the four-round, per-candidate-process-isolated, order-rotated run used by the evidence report. It explicitly distinguishes native snapshot restore verification (`true`) from candidates without a native restore implementation (`null`).
+`physics-matrix-rotated-2026-12-14T06-07-40.774Z.json` is the accepted COX-2.2/2.3 matrix. It compares the current TypeScript solver, Rapier 2D deterministic WASM, Box2D 3.1 through wrapper 4.2.0, Box2D 3.3 through current wrapper 7.0.1, and Rapier 3D deterministic WASM. Five isolated candidate-process rounds rotate order; each candidate/fixture has one warmup plus three measured runs per round (15 measured runs). It records per-process checkpoint repeatability and whether native snapshot restore was truly exercised.
 
-`diagnostic/` retains earlier, non-acceptance runs for auditability. They are not interchangeable with the accepted matrix:
+`diagnostic/` retains intermediate and superseded reports for auditability. They are not acceptance matrices:
 
-- `22-04-08` used `box2d3-wasm@5.2.0`, which pins Box2D 3.2.0 rather than 3.1.0. Its Box2D row is excluded from the 3.1 comparison.
-- `23-19-05` is a targeted one-repetition Box2D joint adapter smoke test, not a full-corpus matrix.
-- `23-20-27` and `23-23-53` were combined-process runs with cross-candidate module residency and earlier checkpoint-capture behavior.
-- `23-27-32`, `23-30-41`, `23-34-14` and `23-36-29` are intermediate isolated/partially verified runs. They predate the accepted final matrix status semantics or latest four-round matrix.
+- Earlier Box2D 3.2 / wrapper 6.0.0 matrix and smoke output are diagnostic only. Upstream explicitly warns that v6.0.0 carries a performance/size regression. The selected current candidate is Box2D 3.3.0 / wrapper 7.0.1.
+- The original four-candidate matrix predates the Box2D 3.3 candidate and is superseded by the five-candidate report above.
+- Other reports include a 2026-12-13 Box2D 3.2 run, one-repetition joint smoke tests, combined-process measurements and intermediate order rotations. See the JSON metadata and source pins before reusing any values.
 
-- `physics-matrix-rotated-2026-12-14T00-32-31.290Z.json` is a second four-round order-rotated confirmation run with the same 12 measured samples/fixture/engine. It remains diagnostic and is not substituted for the accepted report above.
-
-Do not use diagnostic reports for engine selection. Keep them only as development history.
+Do not treat snapshot byte counts from different engines as interchangeable formats. Box2D 3.3 and Rapier 2D both pass native restore/hash checks; Box2D 3.1 wrapper 4.2.0 does not expose the core snapshot APIs and reports JSON body-state checkpoints only.

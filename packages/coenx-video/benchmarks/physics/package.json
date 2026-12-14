@@ -11,6 +11,7 @@
   "dependencies": {
     "@dimforge/rapier2d-deterministic-compat": "0.21.0",
     "@dimforge/rapier3d-deterministic-compat": "0.21.0",
-    "box2d3-wasm": "4.2.0"
+    "box2d3-wasm": "4.2.0",
+    "box2d3-wasm-v7": "npm:box2d3-wasm@7.0.1"
   }
 }

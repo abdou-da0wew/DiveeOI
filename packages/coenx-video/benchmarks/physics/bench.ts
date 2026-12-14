@@ -27,6 +27,7 @@ const engineLoaders: Record<string, () => Promise<CandidateAdapter>> = {
   "coenx-live-custom": async () => (await import("./candidates/current-custom")).currentCustom,
   "rapier2d-deterministic-compat": async () => (await import("./candidates/rapier2d")).rapier2d,
   "box2d3-wasm-box2d-3.1.0": async () => (await import("./candidates/box2d3")).box2d3,
+  "box2d3-wasm-box2d-3.3.0": async () => (await import("./candidates/box2d3-v7")).box2d3,
   "rapier3d-deterministic-compat": async () => (await import("./candidates/rapier3d")).rapier3d,
 }
 if (onlyEngines.size !== 1) {
@@ -46,6 +47,7 @@ const packagePaths: Record<string, string[]> = {
   "coenx-live-custom": ["../../src/physics"],
   "rapier2d-deterministic-compat": ["node_modules/@dimforge/rapier2d-deterministic-compat"],
   "box2d3-wasm-box2d-3.1.0": ["node_modules/box2d3-wasm"],
+  "box2d3-wasm-box2d-3.3.0": ["node_modules/box2d3-wasm-v7"],
   "rapier3d-deterministic-compat": ["node_modules/@dimforge/rapier3d-deterministic-compat"],
 }
 const runtimeAssetPaths: Record<string, string[]> = {
@@ -59,6 +61,11 @@ const runtimeAssetPaths: Record<string, string[]> = {
     "node_modules/box2d3-wasm/build/dist/es/entry.mjs",
     "node_modules/box2d3-wasm/build/dist/es/deluxe/Box2D.deluxe.mjs",
     "node_modules/box2d3-wasm/build/dist/es/deluxe/Box2D.deluxe.wasm",
+  ],
+  "box2d3-wasm-box2d-3.3.0": [
+    "node_modules/box2d3-wasm-v7/build/dist/es/entry-compat.mjs",
+    "node_modules/box2d3-wasm-v7/build/dist/es/compat/Box2D.compat.mjs",
+    "node_modules/box2d3-wasm-v7/build/dist/es/compat/Box2D.compat.wasm",
   ],
   "rapier3d-deterministic-compat": [
     "node_modules/@dimforge/rapier3d-deterministic-compat/dist/rapier.mjs",
