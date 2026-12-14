@@ -3,7 +3,8 @@
 **Date:** 2026-12-13 (Africa/Cairo)  
 **Repository:** `/home/ababado/DiveeOI-ai-learning-update`  
 **Branch:** `task/voice-browser-e2e`  
-**HEAD after Git repair and phase-two benchmark commits:** `4955136` (`docs(coenx): record phase two physics benchmark findings`)  
+**Last source-code commit:** `b97e175` (`feat(coenx): add isolated physics engine benchmark matrix`)  
+**Benchmark evidence commit:** `4955136`; subsequent context/handoff pointer refreshes are documentation-only.  
 **Handoff status:** current as of the checks below; capture fresh Git/process state before continuing.  
 **Compact context:** repository-root `context.md`  
 **Execution ledger:** `docs/plans/coenx-canvas-first-interactive-simulation-TODO.md`
@@ -236,9 +237,11 @@ The user explicitly authorized backup, stash, Git repair, verification and commi
 - `b97e175` — `feat(coenx): add isolated physics engine benchmark matrix`
 - `4955136` — `docs(coenx): record phase two physics benchmark findings`
 
+Later context/handoff pointer-refresh commits are documentation-only and do not change the committed implementation.
+
 ### Current Git status
 
-- Branch: `task/voice-browser-e2e`; HEAD: `4955136`.
+- Branch: `task/voice-browser-e2e`; run `git rev-parse HEAD` for the exact current tip. The latest source-code commit is `b97e175`; benchmark evidence is `4955136`.
 - No staged paths and no tracked unstaged differences.
 - The only worktree status entry is `?? artifacts/`, a 2.4 GB runtime-supplies directory. It was deliberately not staged or deleted.
 - No active `.git/index.lock` exists. The old zero-byte lock is preserved as `.git/index.lock.stale-backup-2026-12-13` inside `.git`.

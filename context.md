@@ -61,7 +61,7 @@ The 2026-12-13 handoff contains the detailed current snapshot, test commands, im
 
 - Repository: `/home/ababado/DiveeOI-ai-learning-update`
 - Branch: `task/voice-browser-e2e`
-- HEAD: `4955136` (`docs(coenx): record phase two physics benchmark findings`).
+- Last source-code implementation commit: `b97e175` (`feat(coenx): add isolated physics engine benchmark matrix`). Benchmark evidence commit: `4955136`. Subsequent context/handoff pointer refreshes are documentation-only; run `git rev-parse HEAD` for the exact current branch tip.
 - Environment during this continuation: Ubuntu 26.04.1 LTS, Bun 1.4.5, server TypeScript check via `tsgo --noEmit`.
 - Host RAM: 7 GiB total; check `free -h` and `uptime` before resource-intensive work.
 - Packaged server build output: `packages/server/dist/@diveeoi/server-linux-x64/bin/diveeoi` (ELF x86-64, 190,671,024 bytes at the last check).
@@ -76,7 +76,7 @@ The user explicitly authorized backup, stash, Git repair, verification and commi
 - Isolated reconstruction of the original state matched the original `git status --porcelain=v2 -uall` byte-for-byte.
 - The first malformed stash was preserved at `refs/archive/pre-git-repair-invalid-stash`; a normalized replacement stash is valid at `stash@{0}` and was replay-tested with `--index` in an isolated repository.
 - The zero-byte stale `.git/index.lock` was preserved at `.git/index.lock.stale-backup-2026-12-13`. There is no active `.git/index.lock`.
-- Nine task commits are present, all authored by Abdou: `37abd9d` Coenx pipeline/contracts; `d4328c3` voice; `a0a637f` runtime; `c730089` patch cleanup; `674f26f` packaged parity and phase handoff; `5633b36` physics fixture corpus; `ec8ee49` fixture milestone docs; `b97e175` isolated physics benchmark harness/results; `4955136` benchmark evidence/tracker/handoff.
+- Phase implementation/evidence commits, all authored by Abdou: `37abd9d` Coenx pipeline/contracts; `d4328c3` voice; `a0a637f` runtime; `c730089` patch cleanup; `674f26f` packaged parity and phase handoff; `5633b36` physics fixture corpus; `ec8ee49` fixture milestone docs; `b97e175` isolated physics benchmark harness/results; `4955136` benchmark evidence/tracker/handoff. Later context/handoff pointer refresh commits are documentation-only and do not change source implementation.
 - Current tracked worktree and index are clean. The only Git status entry is `?? artifacts/`, an intentionally untracked 2.4 GB runtime-supplies directory. Do not stage it or delete it; a verified archive exists under `/var/tmp`.
 
 Current recovery instructions: see `/tmp/diveeoi-recovery-20261213/RESTORE.md`. The raw `.git` archive is authoritative because this repository is shallow and a bundle-only clone did not include all parent history.
