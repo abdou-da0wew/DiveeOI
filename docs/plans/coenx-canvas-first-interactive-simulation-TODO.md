@@ -136,7 +136,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 ## Phase 2 — Physics selection spike
 
-**Phase status:** IN_PROGRESS
+**Phase status:** DONE
 
 - [x] COX-2.1 Build reproducible fixtures for body counts, collision-heavy scenes, joints, snapshots, and deterministic replay. Eight engine-independent fixtures v1 are generated with seeded inputs, fixed 1/60 s stepping, stable insertion order, distance/revolute joints and named snapshot checkpoints. Validation: 7 tests / 38 assertions, deterministic replay hashes, package typecheck and formatting pass. Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`.
 - [x] COX-2.2 Benchmark the current solver, Rapier 2D deterministic WASM, Box2D 3.1, current Box2D 3.3, and Rapier 3D WASM. Five isolated, order-rotated process rounds with one warmup and three measured runs per process produced 15 measured full-fixture runs per candidate/fixture. The current-release Box2D 3.3 adapter won all eight supported 2D fixture categories against the other external 2D candidate. Accepted result: `packages/coenx-video/benchmarks/physics/results/physics-matrix-rotated-2026-12-14T06-07-40.774Z.json`. Full source pins, raw distributions and trade-offs: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`.
@@ -150,7 +150,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 **Phase status:** IN PROGRESS
 
 - [x] COX-3.1 Design versioned schema migration from composition v1. Contract freezes the v1 field inventory and defines versioned wire types, a pure sequential migration chain, canonical validation order, explicit container/CML version boundaries, all JSON ingress points, forward-read/current-write rollout and the COX-3.5 acceptance matrix. V2 tree/group/constraint field mappings remain deliberately gated by COX-3.2/3.3. Design: `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`.
-- [ ] COX-3.2 Add hierarchical groups and reusable prefabs/components.
+- [x] COX-3.2 Add hierarchical groups and reusable prefabs/components. Added v2 group/prefab types, bounded structural validation, per-scope path/clip/mask/paint validation, typed parameter bindings and deterministic detached prefab expansion. Focused coverage: 8 tests / 40 assertions; full package: 191 tests / 696 assertions; typecheck/lint pass. Evidence: docs/plans/coenx-hierarchical-groups-and-prefabs-v2.md and docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md. Renderer/MP4/physics integration remains in Phases 4/5.
 - [ ] COX-3.3 Add constraints, physics bodies/colliders/joints, and verification metadata.
 - [ ] COX-3.4 Align CML and typed builder output to the same schema.
 - [ ] COX-3.5 Test legacy v1 fixtures and explicit migration behavior.

@@ -898,3 +898,14 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Wrote `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`: freezes `VideoCompositionV1`, defines a distinct `VideoCompositionV2`, a pure sequential v1→v2 normalizer at ingress, canonical validation order, explicit forward-read/current-write behavior, error handling, container/CML version separation, complete field-preservation requirements, rollout sequencing and COX-3.5 acceptance matrix.
 - Explicitly deferred exact v2 field mapping for hierarchical groups/prefabs and constraint/physics/verification metadata to COX-3.2 and COX-3.3; no runtime code or serialized format was changed in this design task.
 - Updated tracker, context, handoff and plans index. Phase 3 now has 1 checked / 4 open; total COX counts are 55 checked, 42 open and 4 deferred.
+
+### 2026-12-15 — COX-3.2 hierarchical scene graph and reusable prefabs
+
+- Completed the v2 recursive scene graph model: group transforms/compositing, sibling-scoped identity, typed prefab definitions/instances, typed parameter bindings, resource scoping and stable path addresses.
+- Hardened scene/prefab resource validation by reusing existing path, clip-path, mask and paint validators across nested groups and prefab wrappers. Malformed resource collections are rejected without allowing invalid mask shapes to trigger a raw runtime exception.
+- Added bounded effect-chain validation for group and prefab-instance wrappers.
+- Made resolved trees detached from authoring input: visual nodes, group transforms/effects and prefab resource scopes are copied; bindings are applied only to cloned prefab templates.
+- Exported the versioned model and resolver through the Coenx package entry point.
+- Verification: focused tests 8/8 (40 assertions); full package suite 191/191 (696 assertions, 29 files); package typecheck PASS; package lint PASS with one existing unrelated MOLECULES warning and zero errors; Prettier and git diff --check PASS.
+- Evidence: docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md.
+- Boundary: this closes the COX-3.2 model/resolver deliverable only. Renderer/Canvas/MP4/hit-test/physics integration remains in Phases 4/5; COX-3.3/3.4/3.5 remain open.

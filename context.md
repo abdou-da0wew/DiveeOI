@@ -1,10 +1,10 @@
 # Live context: Coenx Canvas-first interactive simulation
 
-**Last reconciled:** 2026-12-14, Africa/Cairo.  
+**Last reconciled:** 2026-12-15, Africa/Cairo.
 **Purpose:** authoritative continuation context for any AI agent resuming this work.  
-**Current handoff:** `docs/handoffs/coenx-canvas-first-agent-handoff-2026-12-13.md`  
-**Latest evidence:** `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`  
-**Source conversation:** `6b1cb9fa-b880-83ea-adf3-9bd51ebdc0e9`, titled “Reformat Chat Archive”.
+**Current handoff:** `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`
+**Latest evidence:** `docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md`
+**Source conversation:** HAR capture `6b1eafca-5390-83ea-9f03-f4ce58ed9b80`, titled “Reconstruct Chat Transcript”. Full transcript bundle: `/home/ababado/Junk/oai/chatgpt_web/6b1eafca-5390-83ea-9f03-f4ce58ed9b80/reconstructed-diveeoi-context/`.
 
 ## 1. Mission and scope
 
@@ -61,7 +61,7 @@ The 2026-12-13 handoff contains the detailed current snapshot, test commands, im
 
 - Repository: `/home/ababado/DiveeOI-ai-learning-update`
 - Branch: `task/voice-browser-e2e`
-- Last source-code implementation commit: `b97e175` (`feat(coenx): add isolated physics engine benchmark matrix`). Benchmark evidence commit: `4955136`. Subsequent context/handoff pointer refreshes are documentation-only; run `git rev-parse HEAD` for the exact current branch tip.
+- Base HEAD before the 2026-12-15 COX-3.2 continuation: `10fe5e021b0f40dd504c97076fc88bdb8613530e` (includes the Box2D 3.3 selection and composition-v2 migration contract). Check `git rev-parse HEAD` for the exact tip after the COX-3.2 changeset.
 - Environment during this continuation: Ubuntu 26.04.1 LTS, Bun 1.4.5, server TypeScript check via `tsgo --noEmit`.
 - Host RAM: 7 GiB total; check `free -h` and `uptime` before resource-intensive work.
 - Packaged server build output: `packages/server/dist/@diveeoi/server-linux-x64/bin/diveeoi` (ELF x86-64, 190,671,024 bytes at the last check).
@@ -77,7 +77,7 @@ The user explicitly authorized backup, stash, Git repair, verification and commi
 - The first malformed stash was preserved at `refs/archive/pre-git-repair-invalid-stash`; a normalized replacement stash is valid at `stash@{0}` and was replay-tested with `--index` in an isolated repository.
 - The zero-byte stale `.git/index.lock` was preserved at `.git/index.lock.stale-backup-2026-12-13`. There is no active `.git/index.lock`.
 - Phase implementation/evidence commits, all authored by Abdou: `37abd9d` Coenx pipeline/contracts; `d4328c3` voice; `a0a637f` runtime; `c730089` patch cleanup; `674f26f` packaged parity and phase handoff; `5633b36` physics fixture corpus; `ec8ee49` fixture milestone docs; `b97e175` isolated physics benchmark harness/results; `4955136` benchmark evidence/tracker/handoff. Later context/handoff pointer refresh commits are documentation-only and do not change source implementation.
-- Current tracked worktree and index are clean. The only Git status entry is `?? artifacts/`, an intentionally untracked 2.4 GB runtime-supplies directory. Do not stage it or delete it; a verified archive exists under `/var/tmp`.
+- The 2026-12-15 continuation snapshot is preserved at `/tmp/diveeoi-resume-backup-20261215-001016/`. It includes the exact index, patches, branch/HEAD metadata and all 570 non-artifact untracked files. The subsequent COX-3.2 edits are captured in `checkpoint-phase3-2/`. The 2.4 GB `artifacts/` supplies remain un-copied; their inventory is `artifacts.inventory.tsv`.
 
 Current recovery instructions: see `/tmp/diveeoi-recovery-20261213/RESTORE.md`. The raw `.git` archive is authoritative because this repository is shallow and a bundle-only clone did not include all parent history.
 
@@ -90,16 +90,16 @@ The tracker has 101 subtasks:
 | Phase 0 — existing work and infrastructure | 40 | 0 | 0 |
 | Phase 1 — approved contracts/specs | 8 | 0 | 0 |
 | Phase 2 — physics selection spike | 6 | 0 | 0 |
-| Phase 3 — schema and scene graph v2 | 1 | 4 | 0 |
+| Phase 3 — schema and scene graph v2 | 2 | 3 | 0 |
 | Phase 4 — Canvas-first runtime | 0 | 7 | 0 |
 | Phase 5 — physics integration/replay | 0 | 6 | 0 |
 | Phase 6 — agent language/docs/LSP | 0 | 12 | 0 |
 | Phase 7 — verification and publication | 0 | 7 | 0 |
 | Phase 8 — deferred extension/3D scope | 0 | 0 | 4 |
 | Phase 9 — performance/docs rollout/release | 0 | 6 | 0 |
-| **Total** | **55** | **42** | **4** |
+| **Total** | **56** | **41** | **4** |
 
-The four Phase 8 items are deliberately deferred, not forgotten. Phases 0, 1 and 2 are complete. Phase 3 is now active; Phases 4–7 and 9 remain open.
+The four Phase 8 items are deliberately deferred, not forgotten. Phases 0, 1 and 2 are complete. Phase 3 is active: COX-3.1 and COX-3.2 are done; COX-3.3–3.5 remain open. Phases 4–7 and 9 remain open.
 
 ### Phase 0 closure — COX-0.5.12 PASS
 
@@ -181,6 +181,17 @@ The compiled Linux server was driven through a real model-issued `coenx_sandbox_
 - **COX-9.4** Complete internal agent setup packs, skills, plugins, commands and hooks; verify consistency.
 - **COX-9.5** Run engineering-owned scripted/manual exploratory testing before user acceptance.
 - **COX-9.6** Complete feature-flag rollout, rollback, compatibility and release checklist.
+
+### Current checkpoint — 2026-12-15
+
+- Phase 2 is DONE: COX-2.1–2.6 are checked; Box2D 3.3.0 via box2d3-wasm@7.0.1 is the selected Phase 5 adapter candidate. Keep its experimental/version-bound snapshot caveat.
+- COX-3.1 is DONE: versioned schema/migration boundary contract.
+- COX-3.2 is DONE as a model/resolver deliverable: recursive group/prefab types, bounded structural validation, scene/prefab resource scopes, group effect validation, typed bindings and deterministic detached expansion. Evidence: docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md.
+- COX-3.3, COX-3.4 and COX-3.5 remain OPEN: constraints/physics/verification metadata; CML/builder parity; frozen-v1 migration tests.
+- Do not claim Canvas/MP4/app runtime support for nested groups/prefabs. Those gates remain Phase 4/5.
+- Latest verified Coenx package result: 191 tests passed, 0 failed, 696 assertions across 29 files; package typecheck passed; lint passed with one unrelated existing warning (MOLECULES in scripts/bench-live-physics.ts).
+- Recovery snapshot for this continuation: /tmp/diveeoi-resume-backup-20261215-001016/. Original index, tracked patch and all 570 non-artifact untracked source/doc/audit files were captured; a Phase 3.2 supplemental checkpoint is under checkpoint-phase3-2/. The 2.4 GB artifacts/ runtime supplies were not copied; an inventory is stored as artifacts.inventory.tsv, and the previously verified archive is referenced above.
+- git status was inspected before editing; .git/index.lock is absent. Preserve artifacts/ and .audit-box2d6/ / .audit-box2d7/ as untracked research/runtime material; never stage them by wildcard.
 
 ## 6. Work completed in the current continuation
 
