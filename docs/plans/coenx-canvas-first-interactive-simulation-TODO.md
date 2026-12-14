@@ -4,7 +4,7 @@
 **Authorization:** Explicitly granted by the user on 2026-12-12 after approval of S01–S20.  
 **Current phase:** Phase 2 — physics selection spike.  
 **Overall status:** ACTIVE.  
-**Last updated:** 2026-12-13 (Africa/Cairo).
+**Last updated:** 2026-12-14 (Africa/Cairo).
 
 This is the execution tracker for the approved plan. It is hierarchical: a parent is not complete while any child is open. Every completed implementation task needs test or inspection evidence, and every artifact-producing task records the exact output path/hash where practical.
 
@@ -139,8 +139,8 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 **Phase status:** IN_PROGRESS
 
 - [x] COX-2.1 Build reproducible fixtures for body counts, collision-heavy scenes, joints, snapshots, and deterministic replay. Eight engine-independent fixtures v1 are generated with seeded inputs, fixed 1/60 s stepping, stable insertion order, distance/revolute joints and named snapshot checkpoints. Validation: 7 tests / 38 assertions, deterministic replay hashes, package typecheck and formatting pass. Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`.
-- [ ] COX-2.2 Benchmark the current solver, Rapier 2D WASM, Box2D 3.1 WASM, and Rapier 3D WASM.
-- [ ] COX-2.3 Measure cold start, bundle size, memory, p50/p95/p99 step latency, and snapshot/replay overhead.
+- [x] COX-2.2 Benchmark the current solver, Rapier 2D WASM, Box2D 3.1 WASM, and Rapier 3D WASM. Four candidate adapters ran the same eight-fixture corpus in four isolated, order-rotated process rounds (12 measured full-fixture runs per candidate/fixture). Results, source pins and limitations: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md` and `packages/coenx-video/benchmarks/physics/results/physics-matrix-rotated-2026-12-14T00-07-50.542Z.json`. No engine selected yet.
+- [x] COX-2.3 Measure cold start, bundle size, memory, p50/p95/p99 step latency, and snapshot/replay overhead. The isolated matrix records module import/WASM initialization, package and runtime asset bytes, process memory-pressure observations, per-step percentile latency, named checkpoint capture and native restore timings. Rapier 2D/3D restore hashes matched; Box2D 3.1 core snapshot APIs are not exposed by wrapper 4.2.0, so its checkpoint measurement is JSON-only and not equivalent. Evidence: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`.
 - [ ] COX-2.4 Compare browser, Bun, packaged browser, and MP4 bake parity.
 - [ ] COX-2.5 Verify dependency health, licensing, deterministic guarantees, and upgrade policy.
 - [ ] COX-2.6 Select one canonical 2D engine adapter or record measured rejection reasons; do not ship two production engines without evidence.

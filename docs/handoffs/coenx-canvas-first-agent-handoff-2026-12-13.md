@@ -80,13 +80,13 @@ The server runtime still uses a manual `Tool.init` list. `COENX_TOOLS` is the ex
 ## 4. Phase/task status
 
 There are 101 stable COX subtasks:
-- 49 checked;
-- 48 open;
+- 51 checked;
+- 46 open;
 - 4 intentionally deferred.
 
 Phase 0: 40 checked, 0 open (DONE).  
 Phase 1: 8 checked, 0 open (DONE as specification deliverables).  
-Phase 2: 1 checked, 5 open (IN_PROGRESS).  
+Phase 2: 3 checked, 3 open (IN_PROGRESS).  
 Phases 3–7 and 9 remain open. Phase 8 contains four intentionally deferred extension/advanced-3D tasks.
 
 ### COX-0.5.12 — packaged sandbox/artifact parity — PASS
@@ -105,7 +105,7 @@ Full evidence, packaged binary hash/build ID, and request/session proof: `docs/p
 
 ### Remaining Phase 2–9 tasks
 
-- Phase 2: COX-2.1 DONE (eight engine-independent fixtures v1 with deterministic generation, structural validation and replay hash tests). Open COX-2.2–2.6: benchmark current/Rapier2D/Box2D3.1/Rapier3D, measure cold start/bundle/memory/p50-p99/snapshot costs, compare browser/Bun/packaged browser/MP4, verify dependency/license/determinism policy, then select one canonical 2D engine.
+- Phase 2: COX-2.1–2.3 DONE. The shared eight-fixture corpus was benchmarked against current custom, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM using four isolated order-rotated rounds, with module/WASM initialization, package/runtime asset bytes, step percentiles, memory observations, checkpoint capture and snapshot restore measurements. Box2D 3.1 led this host's 2D timing matrix but its pinned WASM wrapper does not expose the core native snapshot API; Rapier 2D/3D native snapshot restore hashes passed. Evidence: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`. Open COX-2.4–2.6: browser/Bun/packaged-browser/MP4 parity, dependency/license/determinism/upgrade review, then canonical 2D selection.
 - Phase 3: COX-3.1 through COX-3.5 — schema migration v1, hierarchy/prefabs, constraints/physics/verification metadata, shared CML/builder output, legacy fixture migrations.
 - Phase 4: COX-4.1 through COX-4.7 — WebGL2 default, complete Canvas2D fallback, all visuals in one visible canvas, centralized input/focus routing, semantic/text bridges, hit testing/coordinate mapping/latency, shader cache/context-loss/resource governor/parity tests.
 - Phase 5: COX-5.1 through COX-5.6 — canonical physics adapter, fixed 60 Hz stepping/event order, input log/snapshots/seek/replay hashes, scene mapping, overload policy and browser/MP4 deterministic parity.
@@ -255,15 +255,15 @@ Use the raw `.git` archive as authoritative: this repository is shallow, and a b
 - **Language:** the current parser remains a bounded literal-object parser, not the full planned `.coenx.ts` compiler/type checker.
 - **LSP:** generated completion/hover/signature metadata exists; active LSP integration, diagnostics, references, symbols and code actions remain open.
 - **Canvas/WebGL2:** Canvas-first runtime, semantic/input bridge, Canvas2D parity and WebGL2 are future-phase work, not complete features.
-- **Physics:** no canonical engine has been selected. Phase 2 must benchmark the current solver, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM using common fixtures before selection.
+- **Physics:** COX-2.2/2.3 benchmarks are complete; no canonical engine has been selected. Box2D 3.1 was fastest across this host's 2D fixture timings and has the smallest measured WASM payload, but wrapper 4.2.0 does not bind Box2D core snapshots. Rapier 2D has working native snapshot restore and smaller 2D complexity than Rapier 3D. COX-2.4 browser/MP4 parity and COX-2.5 dependency/upgrade review are required before deciding.
 - **Browser/app E2E:** full Chromium/cross-browser app/session/artifact/viewer E2E remains Phase 7 work.
 - **Test preloader:** normal server preloader has an AppRuntime afterAll timeout in this environment; focused tests may use the documented temporary config, reporting that exact setup.
 - **Resource pressure:** the host is memory/IO sensitive; inspect process state before assuming a stalled Bun/tsgo build is a code deadlock.
 
 ## 9. Recommended next execution
 
-1. COX-2.1 is complete. Start COX-2.2 with comparable adapters over the checked-in fixture corpus. Keep candidate engines isolated under `packages/coenx-video/benchmarks/physics/`; do not add them to production runtime dependencies before measured selection.
-2. Benchmark the same fixtures against the current solver, Rapier 2D WASM, Box2D 3.1 WASM and Rapier 3D WASM. Capture cold start, bundle size, memory, p50/p95/p99 step latency, snapshot/replay overhead, plus browser/Bun/packaged-browser/MP4 parity.
+1. COX-2.1–2.3 are complete. Start COX-2.4 with browser/Bun/packaged-browser/MP4 parity over the checked-in fixture corpus. Keep candidate engines isolated under `packages/coenx-video/benchmarks/physics/`; do not add them to production runtime dependencies before COX-2.5 dependency review and the COX-2.6 selection decision.
+2. Implement COX-2.4 browser/Bun/packaged-browser/MP4 parity over the same fixture corpus. Capture exact step hashes, artifact identity and timing parity; distinguish the MP4 bake path from real-time rendering.
 3. Complete COX-2.5 dependency/license/determinism/upgrade review before COX-2.6 selects one canonical 2D adapter. Record measured rejections; do not choose by reputation alone.
 4. Keep the 64-process/run sandbox ceiling visible as a separate security/release blocker.
 5. Preserve `artifacts/` as untracked supplies. Do not add it to commits; the verified archive exists under `/var/tmp/diveeoi-recovery-20261213/`.
