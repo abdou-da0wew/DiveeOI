@@ -3,7 +3,7 @@
 **Date:** 2026-12-13 (Africa/Cairo)  
 **Repository:** `/home/ababado/DiveeOI-ai-learning-update`  
 **Branch:** `task/voice-browser-e2e`  
-**HEAD after Git repair and commits:** `c730089` (`chore(deps): remove superseded patch files`)  
+**HEAD after Git repair and phase-two benchmark commits:** `4955136` (`docs(coenx): record phase two physics benchmark findings`)  
 **Handoff status:** current as of the checks below; capture fresh Git/process state before continuing.  
 **Compact context:** repository-root `context.md`  
 **Execution ledger:** `docs/plans/coenx-canvas-first-interactive-simulation-TODO.md`
@@ -230,10 +230,15 @@ The user explicitly authorized backup, stash, Git repair, verification and commi
 - `d4328c3` — `feat(voice): harden native gateway and conversation turns`
 - `a0a637f` — `fix(runtime): harden workspace services and resource controls`
 - `c730089` — `chore(deps): remove superseded patch files`
+- `674f26f` — `docs(coenx): close packaged parity and hand off phase two`
+- `5633b36` — `test(coenx): add deterministic physics fixture corpus`
+- `ec8ee49` — `docs(coenx): record phase two fixture milestone`
+- `b97e175` — `feat(coenx): add isolated physics engine benchmark matrix`
+- `4955136` — `docs(coenx): record phase two physics benchmark findings`
 
 ### Current Git status
 
-- Branch: `task/voice-browser-e2e`; HEAD: `c730089`.
+- Branch: `task/voice-browser-e2e`; HEAD: `4955136`.
 - No staged paths and no tracked unstaged differences.
 - The only worktree status entry is `?? artifacts/`, a 2.4 GB runtime-supplies directory. It was deliberately not staged or deleted.
 - No active `.git/index.lock` exists. The old zero-byte lock is preserved as `.git/index.lock.stale-backup-2026-12-13` inside `.git`.
@@ -245,7 +250,7 @@ The user explicitly authorized backup, stash, Git repair, verification and commi
 
 - Original state: `/tmp/diveeoi-recovery-20261213/`. Its raw `git-metadata.tar.gz`, exact index, tracked patch, untracked archive, porcelain snapshot and restore instructions are SHA-256 verified. An isolated reconstruction matched original porcelain-v2 status byte-for-byte.
 - Runtime supplies: `/var/tmp/diveeoi-recovery-20261213/artifacts.tar.zst`, checksum verified. The source `artifacts/` directory remains intact.
-- Post-commit state: `/var/tmp/diveeoi-recovery-20261213/post-commit/`, with raw Git metadata, index, bundle, HEAD, status and SHA-256 manifest verified.
+- Final committed state: `/var/tmp/diveeoi-recovery-20261213/final-state/`, with raw Git metadata, index, bundle, HEAD, status and SHA-256 manifest verified. The earlier `post-commit/` directory is a prior checkpoint.
 
 Use the raw `.git` archive as authoritative: this repository is shallow, and a bundle-only clone does not preserve the required shallow boundary by itself. Restore details are in `/tmp/diveeoi-recovery-20261213/RESTORE.md`.
 
