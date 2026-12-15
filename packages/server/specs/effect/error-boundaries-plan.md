@@ -3,6 +3,10 @@
 Plan for removing `NamedError` as connective tissue while keeping public
 wire contracts stable.
 
+## Current migration status — 2026-12-07
+
+The Effect upgrade to 4.0.0-beta.103 is typechecked across the 17-workspace monorepo (16/16 Turbo tasks). This does not mean the domain-error migration is complete. Remaining work includes Session.BusyError, legacy middleware fallback cleanup, remaining NamedError.create service errors, and a first-class session/message error wire helper. Keep compatibility behavior until those call sites are converted and tested at their public boundaries.
+
 ## Desired Shape
 
 ```text

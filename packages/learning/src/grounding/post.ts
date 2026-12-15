@@ -25,6 +25,34 @@ const isArabic = (text: string) => {
   return letters > 0 && (text.match(/[\u0600-\u06FF]/g)?.length ?? 0) / letters > 0.4
 }
 
+/** Quoted passages are attributed to the citation that immediately follows them. */
+export const extractQuotedSpans = (text: string): string[] => {
+  const spans: string[] = []
+  const patterns = [
+    /"([^"\n]{4,})"/g,
+    /“([^”\n]{4,})”/g,
+    /«([^»\n]{4,})»/g,
+    /「([^」\n]{4,})」/g,
+    /'([^'\n]{4,})'/g,
+  ]
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) {
+      const span = match[1]?.trim()
+      if (span && !spans.includes(span)) spans.push(span)
+      if (spans.length >= 8) return spans
+    }
+  }
+  return spans
+}
+
+const unavailableNote = (arabic: boolean, cause?: unknown): VerifyAnswerResult => {
+  const detail = cause instanceof Error ? cause.message.slice(0, 180) : undefined
+  const base = arabic
+    ? "تعذّر التحقق من المراجع لأن مكتبة الكتب أو خدمة التحقق غير متاحة. لم يتم اعتماد الإجابة على أنها موثّقة."
+    : "Citations could not be verified because the book library or verifier is unavailable. This answer is not marked as grounded."
+  return { verified: false, note: detail ? `${base} (${detail})` : base }
+}
+
 const noteForFailures = (failures: VerifiedCitation[], arabic: boolean) => {
   const bad = failures.map((failure) => {
     const reason = !failure.chunkExists
@@ -62,13 +90,18 @@ const verifyAnswerImpl = async (input: {
     clearRetrieved(input.sessionId)
     return { verified: true }
   }
+  const ar = isArabic(input.answer)
   const runtime = getRuntime()
   const db = runtime?.booksStore.available ? runtime.booksStore.db : null
   if (!db) {
-    clearRetrieved(input.sessionId)
-    return { verified: true }
+    logDiagnostic(
+      "grounding",
+      "verification.unavailable",
+      { sessionId: input.sessionId, reason: "books database unavailable" },
+      "warn",
+    )
+    return unavailableNote(ar)
   }
-  const ar = isArabic(input.answer)
   const cited = extractCitedChunkIds(input.answer)
   logDiagnostic(
     "grounding",
@@ -87,13 +120,47 @@ const verifyAnswerImpl = async (input: {
     return { verified: note === undefined, note }
   }
 
-  const marks = cited.map(() => "?").join(",")
-  const rows = await db.all<{ id: string; text: string }>(`SELECT id, text FROM chunks WHERE id IN (${marks})`, ...cited)
+  let rows: Array<{ id: string; text: string }>
+  try {
+    const marks = cited.map(() => "?").join(",")
+    rows = await db.all<{ id: string; text: string }>(`SELECT id, text FROM chunks WHERE id IN (${marks})`, ...cited)
+  } catch (error) {
+    logDiagnostic(
+      "grounding",
+      "verification.database_failed",
+      { sessionId: input.sessionId, citationCount: cited.length, error: String(error).slice(0, 240) },
+      "error",
+    )
+    return unavailableNote(ar, error)
+  }
   const chunksByText = new Map(rows.map((row) => [row.id, row.text]))
-  const citations: Citation[] = cited.map((chunkId) => ({ chunkId }))
-  const { results, allVerified } = await Effect.runPromise(
-    verify({ citations, retrievedChunkIds: getRetrieved(input.sessionId), chunksByText, mode: "flag", answerText: input.answer }),
-  )
+  const segments = new Map<string, string>()
+  let previousEnd = 0
+  for (const match of input.answer.matchAll(/\[([a-zA-Z0-9_-]+)\]/g)) {
+    const chunkId = match[1]!
+    const start = match.index ?? 0
+    if (!segments.has(chunkId)) segments.set(chunkId, input.answer.slice(previousEnd, start))
+    previousEnd = start + match[0].length
+  }
+  const citations: Citation[] = cited.map((chunkId) => ({
+    chunkId,
+    quotedSpans: extractQuotedSpans(segments.get(chunkId) ?? ""),
+  }))
+  let verification: { results: VerifiedCitation[]; allVerified: boolean }
+  try {
+    verification = await Effect.runPromise(
+      verify({ citations, retrievedChunkIds: getRetrieved(input.sessionId), chunksByText, mode: "flag", answerText: input.answer }),
+    )
+  } catch (error) {
+    logDiagnostic(
+      "grounding",
+      "verification.failed",
+      { sessionId: input.sessionId, citationCount: cited.length, error: String(error).slice(0, 240) },
+      "error",
+    )
+    return unavailableNote(ar, error)
+  }
+  const { results, allVerified } = verification
   const failures = results.filter((result) => !result.verified)
   logDiagnostic(
     "grounding",

@@ -15,7 +15,6 @@
  * env var NAME given in stt.cloud.config at call time.
  */
 import type { Subprocess } from "bun"
-import { dirname } from "node:path"
 
 export interface JsonLineWorker {
   send: (obj: Record<string, unknown>) => void
@@ -28,6 +27,7 @@ type Handler = (m: Msg) => void
 export interface NativeOpts {
   binary: string
   modelsDir: string
+  libDir: string
   supertonicOnnx: string
   supertonicStyles: string
   cloudCfg: { provider: string; baseUrl: string; model: string; apiKeyEnv: string }
@@ -61,7 +61,7 @@ export function spawnNativeBackend(opts: NativeOpts): {
       env: {
         ...process.env,
         // Vendored libvosk.so fallback (build.rs bakes an $ORIGIN rpath too)
-        LD_LIBRARY_PATH: `${dirname(opts.binary)}/../../lib${process.env.LD_LIBRARY_PATH ? `:${process.env.LD_LIBRARY_PATH}` : ""}`,
+        LD_LIBRARY_PATH: `${opts.libDir}${process.env.LD_LIBRARY_PATH ? `:${process.env.LD_LIBRARY_PATH}` : ""}`,
       },
     },
   )

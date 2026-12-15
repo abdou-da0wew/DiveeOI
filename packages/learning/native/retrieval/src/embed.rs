@@ -20,7 +20,7 @@ use std::sync::OnceLock;
 
 use ort::environment::Environment;
 use ort::ep::{CPU, CUDA, ExecutionProviderDispatch};
-use ort::session::{builder::GraphOptimizationLevel, Session};
+use ort::session::{Session, builder::GraphOptimizationLevel};
 use ort::value::Tensor;
 
 pub const MAX_LEN: usize = 128;
@@ -55,16 +55,20 @@ fn find_dylib_uncached() -> Option<PathBuf> {
     }
 
     let mut search_dirs: Vec<PathBuf> = Vec::new();
-    if let Ok(exe) = env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            search_dirs.push(dir.to_path_buf());
-        }
+    if let Ok(exe) = env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        search_dirs.push(dir.to_path_buf());
     }
     if let Ok(home) = env::var("HOME") {
         let local = PathBuf::from(&home).join(".local").join("lib");
         if let Ok(entries) = std::fs::read_dir(&local) {
             for entry in entries.flatten() {
-                let capi = entry.path().join("site-packages").join("onnxruntime").join("capi");
+                let capi = entry
+                    .path()
+                    .join("site-packages")
+                    .join("onnxruntime")
+                    .join("capi");
                 if capi.is_dir() {
                     search_dirs.push(capi);
                 }
@@ -85,11 +89,17 @@ fn find_dylib_uncached() -> Option<PathBuf> {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
             let path = entry.path();
-            if name == "libonnxruntime.so" || name == "libonnxruntime.dylib" || name == "onnxruntime.dll" {
+            if name == "libonnxruntime.so"
+                || name == "libonnxruntime.dylib"
+                || name == "onnxruntime.dll"
+            {
                 plain.get_or_insert(path);
-            } else if name.starts_with("libonnxruntime.so.") || name.starts_with("libonnxruntime.") {
+            } else if name.starts_with("libonnxruntime.so.") || name.starts_with("libonnxruntime.")
+            {
                 versioned.push(path);
-            } else if name.contains("onnxruntime") && (name.contains(".so") || name.contains(".dll") || name.contains(".dylib")) {
+            } else if name.contains("onnxruntime")
+                && (name.contains(".so") || name.contains(".dll") || name.contains(".dylib"))
+            {
                 other.push(path);
             }
         }
@@ -109,8 +119,9 @@ fn init_ort() -> Result<std::sync::Arc<Environment>, String> {
         return result.clone();
     }
     let result = (|| {
-        let dylib = find_dylib()
-            .ok_or("no onnxruntime shared library found (set ORT_DYLIB_PATH or install onnxruntime)")?;
+        let dylib = find_dylib().ok_or(
+            "no onnxruntime shared library found (set ORT_DYLIB_PATH or install onnxruntime)",
+        )?;
         let environment = ort::environment::init_from(&dylib)
             .map_err(|error| format!("cannot load onnxruntime from {}: {error}", dylib.display()))?
             .with_name("divee-retrieval")
@@ -149,7 +160,8 @@ fn has_cuda_provider() -> bool {
             std::fs::read_dir(dir).is_ok_and(|entries| {
                 entries.flatten().any(|entry| {
                     let name = entry.file_name().to_string_lossy().into_owned();
-                    name.starts_with("libonnxruntime_providers_cuda") || name.starts_with("onnxruntime_providers_cuda")
+                    name.starts_with("libonnxruntime_providers_cuda")
+                        || name.starts_with("onnxruntime_providers_cuda")
                 })
             })
         })
@@ -168,8 +180,12 @@ impl StudentEmbedder {
         .into_iter()
         .find(|path| path.is_file())
         .ok_or_else(|| format!("no tokenizer.json under {}", model_dir.display()))?;
-        let mut tokenizer = tokenizers::Tokenizer::from_file(&tokenizer_path)
-            .map_err(|error| format!("cannot load tokenizer {}: {error}", tokenizer_path.display()))?;
+        let mut tokenizer = tokenizers::Tokenizer::from_file(&tokenizer_path).map_err(|error| {
+            format!(
+                "cannot load tokenizer {}: {error}",
+                tokenizer_path.display()
+            )
+        })?;
         tokenizer
             .with_truncation(Some(tokenizers::TruncationParams {
                 max_length: MAX_LEN,
@@ -224,7 +240,12 @@ impl StudentEmbedder {
             .tokenizer
             .encode(text.to_string(), true)
             .map_err(|error| format!("tokenisation failed: {error}"))?;
-        let ids: Vec<i64> = encoding.get_ids().iter().take(MAX_LEN).map(|&id| id as i64).collect();
+        let ids: Vec<i64> = encoding
+            .get_ids()
+            .iter()
+            .take(MAX_LEN)
+            .map(|&id| id as i64)
+            .collect();
         let mask: Vec<i64> = encoding
             .get_attention_mask()
             .iter()

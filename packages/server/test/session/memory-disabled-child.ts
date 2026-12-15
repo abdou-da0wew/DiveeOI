@@ -12,6 +12,7 @@ process.env.DIVEEOI_DISABLE_FEATURES = "memory"
 const { Features } = await import("../../src/features")
 const { SessionMemoryIntegration } = await import("../../src/session/memory")
 const { MemoryScheduler } = await import("../../src/session/memory-scheduler")
+const { MemoryConfig, defaultMemoryConfig } = await import("@diveeoi/memory/config")
 const { memoryExtractRoute } = await import("../../src/server/routes/instance/httpapi/handlers/memory")
 const { readFileSync } = await import("fs")
 const { Effect, Exit, Layer } = await import("effect")
@@ -52,7 +53,13 @@ const exit = await Effect.runPromise(
     yield* sessionMemory.runConsolidationMaintenance()
     return "ok"
   }).pipe(
-    Effect.provide(Layer.mergeAll(MemoryScheduler.defaultLayer, SessionMemoryIntegration.defaultLayer)),
+    Effect.provide(
+      Layer.mergeAll(
+        MemoryScheduler.defaultLayer,
+        SessionMemoryIntegration.defaultLayer,
+        Layer.succeed(MemoryConfig, defaultMemoryConfig),
+      ),
+    ),
     Effect.scoped,
     Effect.exit,
   ),

@@ -40,8 +40,13 @@ function serverFetch() {
   )
 }
 
-function call<A>(effect: () => Promise<{ response: Response; data: A }>) {
-  return Effect.promise(() => effect().then((r) => r))
+function call<A>(effect: () => Promise<{ response?: Response; data: A | undefined }>) {
+  return Effect.promise(async () => {
+    const result = await effect()
+    if (!result.response) throw new Error("SDK request completed without an HTTP response")
+    if (result.data === undefined) throw new Error("SDK request completed without response data")
+    return { response: result.response, data: result.data }
+  })
 }
 
 describe("repro3", () => {

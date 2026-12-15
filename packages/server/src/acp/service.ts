@@ -507,6 +507,7 @@ export function make(input: {
             input.sdk.session.prompt(
               {
                 sessionID: current.id,
+                directory: current.cwd,
                 model: {
                   providerID: selected.providerID,
                   modelID: selected.modelID,
@@ -514,7 +515,6 @@ export function make(input: {
                 ...(variant ? { variant } : {}),
                 parts,
                 ...(modeId ? { agent: modeId } : {}),
-                directory: current.cwd,
               },
               { throwOnError: true },
             ),

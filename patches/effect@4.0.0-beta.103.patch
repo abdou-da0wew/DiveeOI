@@ -1,8 +1,8 @@
 diff --git a/dist/internal/effect.js b/dist/internal/effect.js
-index 1c7b8e7d48cf3411d0922ea5e37e428ef8f3be4e..f1004bbdd4d20e5a4a455a1cb54de7c6b2b4f113 100644
+index c0a5dd34859113a0eda29ed1b013500cf8b11ec8..5fb3a2d3a4ac6e8c08de67c8b97b9b835b1e61b7 100644
 --- a/dist/internal/effect.js
 +++ b/dist/internal/effect.js
-@@ -374,6 +374,9 @@
+@@ -379,6 +379,9 @@ export class FiberImpl {
        cb(this._exit);
        return constVoid;
      }
@@ -12,8 +12,8 @@ index 1c7b8e7d48cf3411d0922ea5e37e428ef8f3be4e..f1004bbdd4d20e5a4a455a1cb54de7c6
      this._observers.push(cb);
      return () => {
        const index = this._observers.indexOf(cb);
-@@ -2263,6 +2266,9 @@
-     if (this.isOpen) {
+@@ -2414,6 +2417,9 @@ class Latch {
+     if (this._isOpen) {
        return resume(void_);
      }
 +    if (this.waiters.length >= 1024) {
@@ -21,4 +21,4 @@ index 1c7b8e7d48cf3411d0922ea5e37e428ef8f3be4e..f1004bbdd4d20e5a4a455a1cb54de7c6
 +    }
      this.waiters.push(resume);
      return sync(() => {
-       const index = this.waiters.indexOf(resume);
+       let index = this.waiters.indexOf(resume);

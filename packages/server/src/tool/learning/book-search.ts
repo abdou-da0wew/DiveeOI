@@ -8,7 +8,11 @@ import { Effect, Schema } from "effect"
 import * as Tool from "../tool"
 import { TargetedLearning } from "@diveeoi/learning"
 import { retrieve } from "@diveeoi/learning/retrieve/hybrid"
-import { embed } from "@diveeoi/learning/embed/pipeline"
+import { prepareQueryEncoder } from "@diveeoi/learning/embed/query-encoder"
+import { nativeEngineStatus } from "@diveeoi/learning/retrieve/native-engine"
+import { getUserSettings } from "@diveeoi/learning/runtime"
+import { withDefaults } from "@diveeoi/learning/settings/defaults"
+import { resolveBookSearchEnginePolicy } from "./book-search-policy"
 import DESCRIPTION from "./book-search.txt"
 import { scopeRequestedBookIds } from "./book-access"
 
@@ -48,42 +52,59 @@ export const BookSearchTool = Tool.define(
             }
           }
 
-          // Try to get a dense vector for the query (will fail gracefully if
-          // the embedding pipeline isn't initialized).
-          const queryVec = yield* embed(params.query).pipe(
-            Effect.matchEffect({
-              onFailure: () => Effect.succeed(null),
-              onSuccess: (v) => Effect.succeed(v),
-            }),
-          )
+          const userSettings = getUserSettings()
+          const settings = withDefaults(userSettings)
+          const retrieval = settings.retrieval as Record<string, unknown>
+          const gateSettings = settings.gate as Record<string, unknown>
+          const language: "en" | "ar" = /[\u0600-\u06FF]/.test(params.query) ? "ar" : "en"
+          const refusalMessages = (gateSettings.refusalMessages ?? {}) as Record<string, string>
+          const native = nativeEngineStatus()
+          const enginePolicy = resolveBookSearchEnginePolicy(settings, native)
+
+          // Native retrieval embeds the short query inside the Rust sidecar,
+          // using the selected promoted student. When native is unavailable,
+          // prepareQueryEncoder chooses the configured student or BGE-M3
+          // teacher. This deliberately matches prepareTargetedTurn.
+          const encoder = enginePolicy.useNative
+            ? undefined
+            : yield* Effect.promise(() => prepareQueryEncoder(userSettings))
+          const queryVec = enginePolicy.useNative
+            ? null
+            : encoder?.ready
+              ? yield* Effect.promise(() => encoder.embed(params.query))
+              : null
 
           const result = yield* retrieve(
             store.db,
             {
               bookIds,
               query: params.query,
-              bm25TopK: 30,
-              denseTopK: 30,
-              rrfK: 60,
-              weightBm25: 1.0,
-              weightDense: 1.0,
-              autoWeightByLanguage: true,
-              finalTopK: 8,
-              parentExpansion: true,
-              parentContextMaxTokens: 2500,
-              queryRewrite: "heuristic",
-              rewriteTurns: 2,
+              bm25TopK: Number(retrieval.bm25TopK ?? 30),
+              denseTopK: Number(retrieval.denseTopK ?? 30),
+              rrfK: Number(retrieval.rrfK ?? 60),
+              weightBm25: Number(retrieval.weightBm25 ?? 1),
+              weightDense: Number(retrieval.weightDense ?? 1),
+              autoWeightByLanguage: retrieval.autoWeightByLanguage !== false,
+              finalTopK: Number(retrieval.finalTopK ?? 8),
+              parentExpansion: retrieval.parentExpansion !== false,
+              parentContextMaxTokens: Number(retrieval.parentContextMaxTokens ?? 2500),
+              queryRewrite:
+                retrieval.queryRewrite === "off" || retrieval.queryRewrite === "llm"
+                  ? retrieval.queryRewrite
+                  : "heuristic",
+              rewriteTurns: Number(retrieval.rewriteTurns ?? 2),
               recentUserTurns: [],
+              engine: enginePolicy.engine,
               gate: {
-                enabled: true,
-                minDenseScore: 0.5,
-                minFusedScore: 0.1,
-                allowSmallTalk: true,
-                language: "en",
+                enabled: gateSettings.enabled !== false,
+                minDenseScore: Number(encoder?.gate?.minDenseScore ?? gateSettings.minDenseScore ?? 0.7),
+                minFusedScore: Number(encoder?.gate?.minFusedScore ?? gateSettings.minFusedScore ?? 0.03),
+                allowSmallTalk: gateSettings.allowSmallTalk !== false,
+                language,
                 libraryAvailable: true,
                 refusalMessages: {
-                  en: "This isn't covered in the selected book(s).",
-                  ar: "هذا الموضوع غير موجود في الكتاب أو الكتب المحددة.",
+                  en: refusalMessages.en ?? "This isn't covered in the selected book(s).",
+                  ar: refusalMessages.ar ?? "هذا الموضوع غير موجود في الكتاب أو الكتب المحددة.",
                 },
               },
             },
@@ -96,7 +117,9 @@ export const BookSearchTool = Tool.define(
               metadata: { gateDecision: result.gateDecision },
               output:
                 result.gateDecision === "refused"
-                  ? "This topic is not covered in the attached book(s)."
+                  ? (language === "ar"
+                    ? refusalMessages.ar ?? "هذا الموضوع غير موجود في الكتاب أو الكتب المحددة."
+                    : refusalMessages.en ?? "This topic is not covered in the attached book(s).")
                   : "No matching passages found.",
             }
           }
@@ -115,6 +138,8 @@ export const BookSearchTool = Tool.define(
               gateDecision: result.gateDecision,
               candidateCount: result.candidates.length,
               totalContextTokens: result.totalContextTokens,
+              queryEncoder: encoder?.encoder ?? (enginePolicy.useNative ? "native" : "none"),
+              queryEncoderReady: enginePolicy.useNative || encoder?.ready === true,
             },
             output: lines.join("\n\n---\n\n"),
           }

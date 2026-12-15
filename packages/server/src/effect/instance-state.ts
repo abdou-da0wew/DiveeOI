@@ -15,13 +15,11 @@ export interface InstanceState<A, E = never, R = never> {
 export const context = Effect.gen(function* () {
   const ctx = yield* InstanceRef
   if (!ctx) {
-    yield* Effect.logWarning("InstanceState.context called without InstanceRef")
-    return {
-      directory: process.cwd(),
-      worktree: process.cwd(),
-      project: { id: "startup" as any, worktree: process.cwd(), time: { created: 0, updated: 0 }, sandboxes: [] },
-      remote: undefined,
-    } as InstanceContext
+    const error = new Error(
+      "InstanceState.context requires an InstanceRef. Refusing to create instance state for a synthetic startup project.",
+    )
+    yield* Effect.logError("InstanceState.context called without InstanceRef", { error })
+    return yield* Effect.die(error)
   }
   return ctx
 })

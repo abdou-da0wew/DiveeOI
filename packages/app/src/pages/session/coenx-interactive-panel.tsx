@@ -4,8 +4,8 @@
 // coenx_video_pack or coenx_video_lesson) inside the session tab strip using
 // the bundled runtime player: live canvas rendering, click/hover/drag input,
 // state-driven interactions and physics. The container is fetched through the
-// standard file endpoint (GET /file, binary base64) and unpacked in the
-// browser with DecompressionStream - no server-side player needed.
+// dedicated session artifact-ID endpoint and unpacked in the browser with
+// DecompressionStream - no server-side player needed.
 
 import { createEffect, createMemo, createResource, createSignal, on, onCleanup, Show } from "solid-js"
 import { IconButton } from "@diveeoi/ui/icon-button"
@@ -22,7 +22,10 @@ const base64ToBytes = (base64: string) => {
 }
 
 export function CoenxInteractivePanel(props: {
-  /** Session-directory-relative path of the .coenx4 container. */
+  /** Opaque artifact ID returned by the Coenx pack tool. */
+  artifactID: string
+  sessionID: string
+  /** Display-only project-relative output path. Never used for file access. */
   path: string
   title?: string
   onClose?: () => void
@@ -57,18 +60,24 @@ export function CoenxInteractivePanel(props: {
   }
 
   const [source] = createResource(
-    () => props.path,
-    async (path) => {
-      const response = await sdk().client.file.read({ path })
-      const content = response.data as { type?: string; content?: string; mimeType?: string }
-      if (content?.type !== "binary" || typeof content.content !== "string" || content.content.length === 0) {
-        throw new Error("not-a-container-file")
+    () => props.artifactID,
+    async (artifactID) => {
+      if (!props.sessionID) throw new Error("missing-session-id")
+      if (!artifactID.startsWith("art_")) throw new Error("invalid-artifact-id")
+      const response = await sdk().client.artifact.read({ sessionID: props.sessionID, artifactID })
+      const content = response.data as { id?: string; contentBase64?: string; mimeType?: string; sha256?: string }
+      if (
+        content?.id !== artifactID ||
+        typeof content.contentBase64 !== "string" ||
+        content.contentBase64.length === 0
+      ) {
+        throw new Error("not-a-container-artifact")
       }
-      return readCoenxBrowser(base64ToBytes(content.content))
+      return readCoenxBrowser(base64ToBytes(content.contentBase64))
     },
   )
 
-  const displayName = createMemo(() => props.title || props.path.split("/").pop() || props.path)
+  const displayName = createMemo(() => props.title || props.path.split("/").pop() || props.artifactID)
 
   // Mount the runtime player once the composition arrives; destroy on change.
   createEffect(
@@ -105,17 +114,32 @@ export function CoenxInteractivePanel(props: {
   )
 
   return (
-    <div class="size-full flex flex-col min-w-0">
+    <div class="size-full flex flex-col min-w-0" data-verification-state="DRAFT">
       <div class="h-9 shrink-0 flex items-center gap-1.5 pl-3 pr-2 border-b border-border-weaker-base">
         <svg viewBox="0 0 20 20" fill="none" class="w-3.5 h-3.5 text-text-weak" aria-hidden="true">
           <rect x="3" y="4.5" width="14" height="11" rx="1.75" stroke="currentColor" stroke-width="1.3" />
-          <path d="M6 12.5v-5l4 2.5-4 2.5Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" />
+          <path
+            d="M6 12.5v-5l4 2.5-4 2.5Z"
+            fill="currentColor"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linejoin="round"
+          />
           <circle cx="13.5" cy="13" r="1.4" fill="currentColor" />
         </svg>
         <div class="text-12-regular text-text-weak truncate flex-1" title={props.path}>
           {displayName()}
         </div>
-        <div class="text-11-regular text-text-weak truncate max-w-40 hidden md:inline" title={language.t("video.interactive.hint")}>
+        <span
+          class="text-10-medium text-text-weak rounded border border-border-weaker-base px-1.5 py-0.5"
+          title="Preview only; verification is pending"
+        >
+          DRAFT
+        </span>
+        <div
+          class="text-11-regular text-text-weak truncate max-w-40 hidden md:inline"
+          title={language.t("video.interactive.hint")}
+        >
           {language.t("video.interactive.hint")}
         </div>
         <Show when={player()}>
@@ -138,7 +162,13 @@ export function CoenxInteractivePanel(props: {
               <Show
                 when={playing()}
                 fallback={
-                  <path d="M6.5 4.5L15 10L6.5 15.5V4.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                  <path
+                    d="M6.5 4.5L15 10L6.5 15.5V4.5Z"
+                    fill="currentColor"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linejoin="round"
+                  />
                 }
               >
                 <rect x="6" y="4.5" width="2.6" height="11" fill="currentColor" />
@@ -147,7 +177,13 @@ export function CoenxInteractivePanel(props: {
             </svg>
           </button>
         </Show>
-        <IconButton icon="close-small" variant="ghost" class="h-6 w-6" onClick={() => props.onClose?.()} aria-label={language.t("video.tab.close")} />
+        <IconButton
+          icon="close-small"
+          variant="ghost"
+          class="h-6 w-6"
+          onClick={() => props.onClose?.()}
+          aria-label={language.t("video.tab.close")}
+        />
       </div>
 
       <Show

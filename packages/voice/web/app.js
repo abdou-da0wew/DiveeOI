@@ -235,6 +235,9 @@ function handleMessage(m) {
     case "teacher-chunk":
       addTeacherBubble(m);
       break;
+    case "tts-audio":
+      if (typeof m.b64 === "string" && m.b64.length > 0) playPcmChunk(m.b64)
+      break
     case "tts-meta":
       if (m.wall_ms) els.mTtsMs.textContent = `${m.wall_ms}ms`;
       break;

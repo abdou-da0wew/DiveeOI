@@ -1,0 +1,47 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "date": "2026-12-05T00:06:22.090Z",
+  "steps": [
+    {
+      "step": "landing",
+      "hints": [
+        "btn[] Sign in",
+        "a[DiveeOI home] DiveeOI",
+        "a[] Create an account",
+        "h[] Welcome back"
+      ]
+    },
+    {
+      "step": "register",
+      "url": "http://127.0.0.1:3000/register",
+      "hints": [
+        "btn[] Create account",
+        "a[DiveeOI home] DiveeOI",
+        "a[] Sign in",
+        "h[] Create your account"
+      ]
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "[global-sdk] event stream error {url: http://127.0.0.1:3000, fetch: webview, error: Error: SSE failed: 500 Internal Server Error\n    at createStream (http://127",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}

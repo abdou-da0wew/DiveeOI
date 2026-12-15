@@ -18,7 +18,7 @@ import { selectVideoEncoder } from "./video-encoder"
 
 const FFMPEG = process.env.COENX_VIDEO_FFMPEG ?? "ffmpeg"
 const FFPROBE = process.env.COENX_VIDEO_FFPROBE ?? "ffprobe"
-let active = false
+let renderQueue: Promise<void> = Promise.resolve()
 
 function physics3dForScene(scene: VideoComposition["scenes"][number]) {
   if (!scene.physics3d) return undefined
@@ -84,8 +84,10 @@ async function verify(file: string, width: number, height: number, audio: boolea
   }
 }
 
-export async function renderNativeVideo(composition: VideoComposition, options: RenderOptions): Promise<RenderResult> {
-  if (active) throw new Error("A native Coenx render is already active")
+async function renderNativeVideoExclusive(
+  composition: VideoComposition,
+  options: RenderOptions,
+): Promise<RenderResult> {
   const profile = profileFrom(options.profile)
   validateComposition(composition, profile)
   const { width, height, fps } = composition.stage
@@ -126,7 +128,6 @@ export async function renderNativeVideo(composition: VideoComposition, options: 
     await rm(tempRoot, { recursive: true, force: true })
     throw error
   }
-  active = true
   const framePath = path.join(tempRoot, "frame.png")
   const encoder = await selectVideoEncoder()
   const args = [
@@ -279,6 +280,29 @@ export async function renderNativeVideo(composition: VideoComposition, options: 
     options.signal?.removeEventListener("abort", abort)
     await native?.close()
     await rm(tempRoot, { recursive: true, force: true }).catch(() => undefined)
-    active = false
+  }
+}
+
+
+/**
+ * Serialize native renderer sessions. The Rust frame adapter and its temporary
+ * renderer state are process-scoped, so concurrent requests must queue rather
+ * than fail with a misleading "already active" error. The lock is released
+ * even when validation, FFmpeg startup, rendering, or verification fails.
+ */
+export async function renderNativeVideo(
+  composition: VideoComposition,
+  options: RenderOptions,
+): Promise<RenderResult> {
+  const previous = renderQueue
+  let release!: () => void
+  renderQueue = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await previous
+  try {
+    return await renderNativeVideoExclusive(composition, options)
+  } finally {
+    release()
   }
 }

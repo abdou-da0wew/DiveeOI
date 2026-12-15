@@ -19,10 +19,10 @@ import { Effect, Option, Schema } from "effect"
  */
 
 /** Stable namespaced identity for one independently refreshable context source. */
-export const Key = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._/-]*$/)).pipe(
-  Schema.brand("SystemContext.Key"),
-)
+const KeyPattern = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._/-]*$/))
+export const Key = KeyPattern.pipe(Schema.brand("SystemContext.Key"))
 export type Key = typeof Key.Type
+const isKey = Schema.is(KeyPattern)
 
 /** Indicates that a source could not be observed without treating it as removed. */
 export const unavailable = Symbol.for("@opencode/SystemContext.Unavailable")
@@ -53,7 +53,12 @@ export const SourceSnapshot = Schema.Struct({
 export type SourceSnapshot = typeof SourceSnapshot.Type
 
 /** Durable structured comparison state for one active context generation. */
-export const Snapshot = Schema.Record(Key, SourceSnapshot)
+export const Snapshot = Schema.Record(Schema.String, SourceSnapshot).pipe(
+  Schema.refine(
+    (snapshot): snapshot is Readonly<Record<string, SourceSnapshot>> => Object.keys(snapshot).every(isKey),
+    { message: "Every system context snapshot key must be namespaced." },
+  ),
+)
 export type Snapshot = Readonly<Record<string, SourceSnapshot>>
 
 export interface Generation {

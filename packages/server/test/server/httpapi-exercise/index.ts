@@ -132,7 +132,8 @@ const studentMemorySeed = Effect.fn("exercise.studentMemorySeed")(function* (ctx
   if (warm.status !== 200) throw new Error(`seed TL warmup failed: ${warm.status} ${warm.text}`)
   const service = yield* Effect.promise(() => import("@diveeoi/learning/memory/service"))
   const written = yield* Effect.promise(() => service.writeStudentMemory({ kind: "goal", text }))
-  if (!written.ok || !written.id) throw new Error(`seed student memory write failed: ${written.reason ?? "unknown"}`)
+  if (!written.ok) throw new Error("seed student memory write failed")
+  if (!written.id) throw new Error("seed student memory write returned no id")
   return { memoryID: written.id }
 })
 
@@ -210,6 +211,32 @@ const consoleLoginSeed = Effect.fn("exercise.consoleLoginSeed")(function* (ctx: 
   check(typeof login.body.attemptID === "string", "seed console login should return an attemptID")
   return { attemptID: login.body.attemptID as string }
 })
+
+const restartSeed = () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const noOpScript = path.join(exerciseGlobalRoot, "restart-child.ts")
+      yield* Effect.promise(() => Bun.write(noOpScript, "process.exit(0)\n"))
+      const originalExit = process.exit
+      const holder = { exitRequested: undefined as number | undefined }
+      Object.defineProperty(process, "exit", {
+        value: (code?: number) => {
+          holder.exitRequested = code ?? 0
+        },
+        configurable: true,
+        writable: true,
+      })
+      const originalArgv = [...process.argv]
+      process.argv = [originalArgv[0]!, noOpScript]
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => {
+          Object.defineProperty(process, "exit", { value: originalExit, configurable: true, writable: true })
+          process.argv = originalArgv
+        }),
+      )
+      return holder
+    }),
+  )
 
 const scenarios: Scenario[] = [
   http.protected
@@ -684,11 +711,11 @@ const scenarios: Scenario[] = [
   http.protected
     .post("/experimental/console/login", "experimental.console.login")
     .probe({ path: "/experimental/console/login", body: { server: 1 } })
-    .seeded(() => fakeConsoleSeed)
+    .seeded(() => Effect.scoped(fakeConsoleSeed))
     .at((ctx) => ({
       path: "/experimental/console/login",
       headers: ctx.headers(),
-      body: { server: ctx.state.url },
+      body: { server: (ctx.state as { url: string }).url },
     }))
     .json(
       200,
@@ -697,10 +724,10 @@ const scenarios: Scenario[] = [
         check(typeof body.attemptID === "string" && body.attemptID.length > 0, "login should return an attempt id")
         check(body.userCode === "EXRC-CODE", "login should surface the console user code")
         check(
-          body.verificationURL === `${ctx.state.url}/device?code=EXRC-CODE`,
+          body.verificationURL === `${(ctx.state as { url: string }).url}/device?code=EXRC-CODE`,
           "login should resolve the verification URL against the console",
         )
-        check(body.server === ctx.state.url, "login should echo the normalized console server")
+        check(body.server === (ctx.state as { url: string }).url, "login should echo the normalized console server")
         check(typeof body.intervalMs === "number" && body.intervalMs >= 0, "login should return the poll interval")
         check(typeof body.expiresInMs === "number" && body.expiresInMs > 0, "login should return the expiry window")
       },
@@ -708,11 +735,11 @@ const scenarios: Scenario[] = [
     ),
   http.protected
     .post("/experimental/console/poll", "experimental.console.poll")
-    .seeded((ctx) => consoleLoginSeed(ctx))
+    .seeded((ctx) => Effect.scoped(consoleLoginSeed(ctx)))
     .at((ctx) => ({
       path: "/experimental/console/poll",
       headers: ctx.headers(),
-      body: { attemptID: ctx.state.attemptID },
+      body: { attemptID: (ctx.state as { attemptID: string }).attemptID },
     }))
     .json(
       200,
@@ -726,11 +753,11 @@ const scenarios: Scenario[] = [
   http.protected
     .post("/experimental/console/cancel", "experimental.console.cancel")
     .mutating()
-    .seeded((ctx) => consoleLoginSeed(ctx))
+    .seeded((ctx) => Effect.scoped(consoleLoginSeed(ctx)))
     .at((ctx) => ({
       path: "/experimental/console/cancel",
       headers: ctx.headers(),
-      body: { attemptID: ctx.state.attemptID },
+      body: { attemptID: (ctx.state as { attemptID: string }).attemptID },
     }))
     .json(
       200,
@@ -2238,7 +2265,7 @@ const scenarios: Scenario[] = [
       (body) => {
         object(body)
         check(
-          ["not-started", "in-progress", "ready", "needs-repair"].includes(body.status),
+          ["not-started", "in-progress", "ready", "needs-repair"].includes(String(body.status)),
           `setup status should be a known literal, got ${body.status}`,
         )
         array(body.steps)
@@ -2246,7 +2273,7 @@ const scenarios: Scenario[] = [
           object(step)
           check(typeof step.name === "string", "setup steps should have names")
           check(
-            ["pending", "running", "complete", "failed", "skipped"].includes(step.status),
+            ["pending", "running", "complete", "failed", "skipped"].includes(String(step.status)),
             "setup steps should report known statuses",
           )
           check(typeof step.attempts === "number", "setup steps should count attempts")
@@ -2274,7 +2301,7 @@ const scenarios: Scenario[] = [
         object(body)
         array(body.steps)
         check(
-          body.steps.every((step: JsonObject) => step.status === "pending"),
+          (body.steps as JsonObject[]).every((step) => step.status === "pending"),
           "repair should reset every step to pending",
         )
       },
@@ -2289,7 +2316,8 @@ const scenarios: Scenario[] = [
     .probe({ path: "/targeted-learning/setup/start", body: { force: 1 } })
     .mutating()
     .seeded((ctx) =>
-      Effect.gen(function* () {
+      Effect.scoped(
+        Effect.gen(function* () {
         // Point the download pipeline at a local server that always answers 404 so the
         // setup fiber fails terminally within the exercise instead of downloading a model.
         const server = Bun.serve({
@@ -2305,7 +2333,8 @@ const scenarios: Scenario[] = [
         })
         if (patched.status !== 200) throw new Error(`seed download endpoint patch failed: ${patched.status} ${patched.text}`)
         return { url: `http://127.0.0.1:${server.port}` }
-      }),
+        }),
+      ),
     )
     .at((ctx) => ({ path: "/targeted-learning/setup/start", headers: ctx.headers(), body: {} }))
     .jsonEffect(
@@ -2315,7 +2344,7 @@ const scenarios: Scenario[] = [
           object(body)
           array(body.steps)
           check(
-            ["not-started", "in-progress", "ready", "needs-repair"].includes(body.status),
+            ["not-started", "in-progress", "ready", "needs-repair"].includes(String(body.status)),
             `setup start should return a known status, got ${body.status}`,
           )
           // Give the probe → preflight → download fiber a moment, then confirm it did NOT
@@ -2360,7 +2389,9 @@ const scenarios: Scenario[] = [
         object(body)
         object(body.values)
         check(body.values.maxBookSizeMB === 150, "settings update should apply the new value")
-        check(isRecord(body.effective["maxBookSizeMB"]), "effective settings should include the patched leaf")
+        object(body.effective)
+        const effective = body.effective as JsonObject
+        check(isRecord(effective["maxBookSizeMB"]), "effective settings should include the patched leaf")
       },
       "status",
     ),
@@ -2411,7 +2442,7 @@ const scenarios: Scenario[] = [
         check(typeof body.freeDiskMB === "number", "probe should report free disk")
         check(typeof body.dataDirWritable === "boolean", "probe should verify the data dir")
         check(
-          ["low", "balanced", "high"].includes(body.recommendedProfile),
+          ["low", "balanced", "high"].includes(String(body.recommendedProfile)),
           "probe should recommend a profile",
         )
       },
@@ -2714,30 +2745,7 @@ const scenarios: Scenario[] = [
     // the seed stubs process.exit and redirects the re-exec target to a no-op script first.
     .onlyIn("coverage", "effect")
     .mutating()
-    .seeded(() =>
-      Effect.gen(function* () {
-        const noOpScript = path.join(exerciseGlobalRoot, "restart-child.ts")
-        yield* Effect.promise(() => Bun.write(noOpScript, "process.exit(0)\n"))
-        const originalExit = process.exit
-        const holder = { exitRequested: undefined as number | undefined }
-        Object.defineProperty(process, "exit", {
-          value: (code?: number) => {
-            holder.exitRequested = code ?? 0
-          },
-          configurable: true,
-          writable: true,
-        })
-        const originalArgv = [...process.argv]
-        process.argv = [originalArgv[0]!, noOpScript]
-        yield* Effect.addFinalizer(() =>
-          Effect.sync(() => {
-            Object.defineProperty(process, "exit", { value: originalExit, configurable: true, writable: true })
-            process.argv = originalArgv
-          }),
-        )
-        return holder
-      }),
-    )
+    .seeded(restartSeed)
     .at((ctx) => ({ path: "/global/restart" }))
     .jsonEffect(
       200,
@@ -2748,7 +2756,7 @@ const scenarios: Scenario[] = [
           // The scheduled exit fires ~500ms after the response; scenarios run sequentially,
           // so the stub is still installed when it fires.
           yield* Effect.sleep("700 millis")
-          check(ctx.state.exitRequested === 0, "the restart should have scheduled a process exit")
+          check((ctx.state as { exitRequested?: number }).exitRequested === 0, "the restart should have scheduled a process exit")
         }),
       "status",
     ),

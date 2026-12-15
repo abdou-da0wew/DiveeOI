@@ -146,13 +146,15 @@ describe("GET /targeted-learning — reads", () => {
     ] as const) {
       db.run(
         "INSERT INTO books (id, slug, title, source_hash, source_path, status, embed_signature, normalizer_version, created_at) VALUES (?, ?, ?, ?, ?, 'complete', 'test-sig', ?, ?)",
-        id,
-        `slug-${id}`,
-        `Book ${id}`,
-        `hash-${id}`,
-        `/tmp/${id}.pdf`,
-        version,
-        Date.now(),
+        [
+          id,
+          `slug-${id}`,
+          `Book ${id}`,
+          `hash-${id}`,
+          `/tmp/${id}.pdf`,
+          version,
+          Date.now(),
+        ],
       )
     }
     try {
@@ -160,7 +162,7 @@ describe("GET /targeted-learning — reads", () => {
       expect(status).toBe(200)
       expect(body.booksNeedingReingest).toBe(1)
     } finally {
-      db.run("DELETE FROM books WHERE id IN (?, ?)", staleId, currentId)
+      db.run("DELETE FROM books WHERE id IN (?, ?)", [staleId, currentId])
       db.close()
     }
   }, HTTP_TIMEOUT)

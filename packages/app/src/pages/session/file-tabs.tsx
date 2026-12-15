@@ -1,3 +1,4 @@
+import { useParams } from "@solidjs/router"
 import { createEffect, createMemo, createSignal, lazy, Match, on, onCleanup, Switch } from "solid-js"
 import { createStore } from "solid-js/store"
 import { Dynamic } from "solid-js/web"
@@ -20,13 +21,13 @@ import { getSessionHandoff } from "@/pages/session/handoff"
 import { useSessionLayout } from "@/pages/session/session-layout"
 import { createSessionTabs } from "@/pages/session/helpers"
 import { bookIdFromTab, pendingBookCite } from "@/pages/session/book-tabs"
-import { pendingVideoDetail, videoPathFromTab } from "@/pages/session/video-tabs"
+import { pendingVideoDetail, videoArtifactIDFromTab, videoPathFromTab } from "@/pages/session/video-tabs"
 
 // Book viewer (Targeted Learning): mounted for `book:<id>` tabs (see book-tabs.ts).
 // Lazy so pdf.js stays out of the initial bundle until a book tab is actually opened.
 const BookPdfPanel = lazy(() => import("@/pages/session/book-pdf-panel").then((m) => ({ default: m.BookPdfPanel })))
 
-// Coenx Video preview: mounted for `video:<path>` tabs (see video-tabs.ts).
+// Coenx Video preview: mounted for workspace-path and artifact-ID video tabs.
 // Lazy so the player stays out of the initial bundle until a video tab opens.
 const VideoPreviewPanel = lazy(() =>
   import("@/pages/session/video-preview-panel").then((m) => ({ default: m.VideoPreviewPanel })),
@@ -184,6 +185,7 @@ function createScrollSync(input: { tab: () => string; view: ReturnType<typeof us
 }
 
 export function FileTabContent(props: { tab: string; closeTab?: (tab: string) => void }) {
+  const params = useParams()
   // Book tabs (`book:<bookId>`) render the PDF viewer instead of a file. The pending
   // cite (book-tabs.ts) carries the citation that opened/focused this tab; its fields
   // only apply when the cite's book matches this tab's book.
@@ -196,10 +198,12 @@ export function FileTabContent(props: { tab: string; closeTab?: (tab: string) =>
   // Video tabs (`video:<path>`) render the Coenx Video preview panel. The pending
   // detail (video-tabs.ts) carries the title of the export that opened this tab.
   const videoPath = createMemo(() => videoPathFromTab(props.tab))
+  const videoArtifactID = createMemo(() => videoArtifactIDFromTab(props.tab))
   const videoCite = createMemo(() => {
     const pending = pendingVideoDetail()
-    if (!pending || pending.path !== videoPath()) return
-    return pending
+    if (!pending) return
+    if (videoArtifactID()) return pending.artifactID === videoArtifactID() ? pending : undefined
+    return pending.path === videoPath() ? pending : undefined
   })
 
   const file = useFile()
@@ -472,10 +476,16 @@ export function FileTabContent(props: { tab: string; closeTab?: (tab: string) =>
 
   return (
     <Switch>
-      <Match when={videoPath()} keyed>
-        {(path) => (
+      <Match when={videoPath() || videoArtifactID()} keyed>
+        {(value) => (
           <Tabs.Content value={props.tab} class="mt-3 relative h-full">
-            <VideoPreviewPanel path={path} title={videoCite()?.title} onClose={() => props.closeTab?.(props.tab)} />
+            <VideoPreviewPanel
+              path={videoPath() ?? videoCite()?.path ?? videoCite()?.title ?? "Coenx artifact"}
+              artifactID={videoArtifactID()}
+              sessionID={params.id ?? ""}
+              title={videoCite()?.title}
+              onClose={() => props.closeTab?.(props.tab)}
+            />
           </Tabs.Content>
         )}
       </Match>

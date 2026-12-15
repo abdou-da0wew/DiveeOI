@@ -55,7 +55,7 @@ export function effectSurfacePixels(width: number, height: number, effects: read
   return (width + pad * 2) * (height + pad * 2)
 }
 
-function validateEffect(nodeId: string, index: number, raw: unknown, width: number, height: number, issues: string[]) {
+function validateEffect(nodeId: string, index: number, raw: unknown, issues: string[]) {
   const label = `node ${nodeId} effect[${index}]`
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     add(issues, false, `${label} is not an effect object`)
@@ -66,7 +66,9 @@ function validateEffect(nodeId: string, index: number, raw: unknown, width: numb
     case "blur": {
       add(
         issues,
-        finite(effect.radius) && (effect.radius as number) >= 0 && (effect.radius as number) <= EFFECT_BUDGETS.maxBlurRadius,
+        finite(effect.radius) &&
+          (effect.radius as number) >= 0 &&
+          (effect.radius as number) <= EFFECT_BUDGETS.maxBlurRadius,
         `${label} blur radius must be between 0 and ${EFFECT_BUDGETS.maxBlurRadius}`,
       )
       break
@@ -84,12 +86,18 @@ function validateEffect(nodeId: string, index: number, raw: unknown, width: numb
       )
       add(
         issues,
-        finite(effect.radius) && (effect.radius as number) >= 0 && (effect.radius as number) <= EFFECT_BUDGETS.maxShadowRadius,
+        finite(effect.radius) &&
+          (effect.radius as number) >= 0 &&
+          (effect.radius as number) <= EFFECT_BUDGETS.maxShadowRadius,
         `${label} drop-shadow radius must be between 0 and ${EFFECT_BUDGETS.maxShadowRadius}`,
       )
       const color = effect.color
       if (color !== undefined)
-        add(issues, typeof color === "string" && HEX_COLOR.test(color), `${label} drop-shadow color must be #RRGGBB or #RRGGBBAA`)
+        add(
+          issues,
+          typeof color === "string" && HEX_COLOR.test(color),
+          `${label} drop-shadow color must be #RRGGBB or #RRGGBBAA`,
+        )
       break
     }
     case "color-adjust": {
@@ -100,7 +108,11 @@ function validateEffect(nodeId: string, index: number, raw: unknown, width: numb
       ] as const) {
         const amount = effect[name]
         if (amount !== undefined)
-          add(issues, finite(amount) && (amount as number) >= 0 && (amount as number) <= max, `${label} ${name} must be between 0 and ${max}`)
+          add(
+            issues,
+            finite(amount) && (amount as number) >= 0 && (amount as number) <= max,
+            `${label} ${name} must be between 0 and ${max}`,
+          )
       }
       const hueRotate = effect.hueRotate
       if (hueRotate !== undefined)
@@ -111,7 +123,10 @@ function validateEffect(nodeId: string, index: number, raw: unknown, width: numb
         )
       add(
         issues,
-        effect.brightness !== undefined || effect.contrast !== undefined || effect.saturate !== undefined || effect.hueRotate !== undefined,
+        effect.brightness !== undefined ||
+          effect.contrast !== undefined ||
+          effect.saturate !== undefined ||
+          effect.hueRotate !== undefined,
         `${label} color-adjust must set at least one of brightness, contrast, saturate or hueRotate`,
       )
       break
@@ -119,27 +134,69 @@ function validateEffect(nodeId: string, index: number, raw: unknown, width: numb
     case "grain": {
       const amount = effect.amount
       if (amount !== undefined)
-        add(issues, finite(amount) && (amount as number) >= 0 && (amount as number) <= EFFECT_BUDGETS.maxGrainAmount, `${label} grain amount must be between 0 and ${EFFECT_BUDGETS.maxGrainAmount}`)
+        add(
+          issues,
+          finite(amount) && (amount as number) >= 0 && (amount as number) <= EFFECT_BUDGETS.maxGrainAmount,
+          `${label} grain amount must be between 0 and ${EFFECT_BUDGETS.maxGrainAmount}`,
+        )
       const size = effect.size
       if (size !== undefined)
-        add(issues, finite(size) && Number.isInteger(size) && (size as number) >= 1 && (size as number) <= EFFECT_BUDGETS.maxGrainSize, `${label} grain size must be an integer between 1 and ${EFFECT_BUDGETS.maxGrainSize}`)
+        add(
+          issues,
+          finite(size) &&
+            Number.isInteger(size) &&
+            (size as number) >= 1 &&
+            (size as number) <= EFFECT_BUDGETS.maxGrainSize,
+          `${label} grain size must be an integer between 1 and ${EFFECT_BUDGETS.maxGrainSize}`,
+        )
       const seed = effect.seed
       if (seed !== undefined)
-        add(issues, finite(seed) && Number.isInteger(seed) && (seed as number) >= 0 && (seed as number) <= EFFECT_BUDGETS.maxSeed, `${label} grain seed must be an integer between 0 and ${EFFECT_BUDGETS.maxSeed}`)
+        add(
+          issues,
+          finite(seed) && Number.isInteger(seed) && (seed as number) >= 0 && (seed as number) <= EFFECT_BUDGETS.maxSeed,
+          `${label} grain seed must be an integer between 0 and ${EFFECT_BUDGETS.maxSeed}`,
+        )
       break
     }
     case "vignette": {
       const strength = effect.strength
       if (strength !== undefined)
-        add(issues, finite(strength) && (strength as number) >= 0 && (strength as number) <= EFFECT_BUDGETS.maxVignetteStrength, `${label} vignette strength must be between 0 and ${EFFECT_BUDGETS.maxVignetteStrength}`)
+        add(
+          issues,
+          finite(strength) && (strength as number) >= 0 && (strength as number) <= EFFECT_BUDGETS.maxVignetteStrength,
+          `${label} vignette strength must be between 0 and ${EFFECT_BUDGETS.maxVignetteStrength}`,
+        )
       const radius = effect.radius
       if (radius !== undefined)
-        add(issues, finite(radius) && (radius as number) >= 0 && (radius as number) <= 1, `${label} vignette radius must be between 0 and 1`)
+        add(
+          issues,
+          finite(radius) && (radius as number) >= 0 && (radius as number) <= 1,
+          `${label} vignette radius must be between 0 and 1`,
+        )
       break
     }
     default:
-      add(issues, false, `${label} has an unsupported effect type (allowed: blur, drop-shadow, color-adjust, grain, vignette)`)
+      add(
+        issues,
+        false,
+        `${label} has an unsupported effect type (allowed: blur, drop-shadow, color-adjust, grain, vignette)`,
+      )
   }
+}
+
+/** Validates the bounded, renderer-independent effect-chain vocabulary. */
+export function validateEffectChain(nodeId: string, raw: unknown, issues: string[]) {
+  if (!Array.isArray(raw)) {
+    add(issues, false, `node ${nodeId} effects must be an array`)
+    return
+  }
+  add(issues, raw.length > 0, `node ${nodeId} effects must be a non-empty array when present`)
+  add(
+    issues,
+    raw.length <= EFFECT_BUDGETS.maxEffectsPerNode,
+    `node ${nodeId} exceeds the ${EFFECT_BUDGETS.maxEffectsPerNode}-effect chain budget`,
+  )
+  raw.forEach((effect, index) => validateEffect(nodeId, index, effect, issues))
 }
 
 /**
@@ -151,15 +208,9 @@ export function validateSceneEffects(scene: Scene, issues: string[]) {
   for (const node of scene.nodes) {
     const effects = "effects" in node ? node.effects : undefined
     if (effects === undefined) continue
-    add(issues, Array.isArray(effects) && effects.length > 0, `node ${node.id} effects must be a non-empty array when present`)
+    validateEffectChain(node.id, effects, issues)
     if (!Array.isArray(effects)) continue
-    add(
-      issues,
-      effects.length <= EFFECT_BUDGETS.maxEffectsPerNode,
-      `node ${node.id} exceeds the ${EFFECT_BUDGETS.maxEffectsPerNode}-effect chain budget`,
-    )
     add(issues, node.kind !== "mesh3d", `3D mesh node ${node.id} cannot carry filter effects`)
-    effects.forEach((effect, index) => validateEffect(node.id, index, effect, node.width, node.height, issues))
     if (node.kind !== "mesh3d") {
       add(
         issues,

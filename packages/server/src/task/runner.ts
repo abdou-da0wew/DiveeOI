@@ -29,6 +29,8 @@ import { EventV2Bridge } from "@/event-v2-bridge"
 import { InstanceStore } from "@/project/instance-store"
 import { InstanceBootstrap } from "@/project/bootstrap"
 import { Config } from "@/config/config"
+import { sendTaskWebhook } from "./webhook"
+import { isTaskTimeoutFailure, matchingOutputHookIndices } from "./hook-policy"
 import {
   sharedAdaptive,
   AdaptiveResourceService,
@@ -85,9 +87,14 @@ export const layer = Layer.effect(
      * Fire the hooks of a task for one trigger. Every dispatch is written to
      * the task's event log, so the UI can show what a task did on its own.
      */
-    const dispatch = Effect.fnUntraced(function* (task: AgentTask.Info, trigger: string, detail?: string) {
-      for (const hook of hooksOf(task)) {
-        if (hook.trigger !== trigger) continue
+    const dispatch = Effect.fnUntraced(function* (
+      task: AgentTask.Info,
+      trigger: string,
+      detail?: string,
+      onlyHookIndex?: number,
+    ) {
+      for (const [hookIndex, hook] of hooksOf(task).entries()) {
+        if (hook.trigger !== trigger || (onlyHookIndex !== undefined && hookIndex !== onlyHookIndex)) continue
         const payload = typeof hook.payload === "string" ? hook.payload : (hook.payload ? JSON.stringify(hook.payload) : "")
         const status = yield* Effect.suspend(() =>
           Effect.gen(function* () {
@@ -108,14 +115,9 @@ export const layer = Layer.effect(
               }
               case "webhook": {
                 if (!payload) return "no webhook url"
-                const response = yield* Effect.promise(() =>
-                  fetch(payload, {
-                    method: "POST",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ taskID: task.id, trigger, detail }),
-                  }).then((res) => res.text()),
-                ).pipe(Effect.catch((err) => Effect.succeed(String(err))))
-                return response.slice(0, 500)
+                return yield* Effect.tryPromise(() =>
+                  sendTaskWebhook(payload, { taskID: task.id, trigger, detail }),
+                ).pipe(Effect.catch((err) => Effect.succeed(String(err).slice(0, 500))))
               }
               case "run_command": {
                 if (!payload) return "no command"
@@ -189,15 +191,29 @@ export const layer = Layer.effect(
 
       if (outcome._tag === "Success") {
         yield* tasks.setStatus(id, "done")
+        const output = outcome.value.parts
+          .filter((part) => part.type === "text")
+          .map((part) => part.text)
+          .join("\n")
         const refreshed = yield* tasks.get(id)
-        if (refreshed) yield* dispatch(refreshed, "on_complete")
+        if (refreshed) {
+          yield* dispatch(refreshed, "on_complete")
+          for (const hookIndex of matchingOutputHookIndices(hooksOf(refreshed), output)) {
+            yield* dispatch(refreshed, "on_output_match", output.slice(0, 2_000), hookIndex)
+          }
+        }
       } else {
         // Keep enough of the cause to be actionable: a 500 char slice hides the frames
         // that say which service was missing.
         const message = outcome._tag === "Failure" ? Cause.pretty(outcome.cause).slice(0, 4000) : "task failed"
         yield* tasks.setStatus(id, "failed", message)
         const refreshed = yield* tasks.get(id)
-        if (refreshed) yield* dispatch(refreshed, "on_fail", message)
+        if (refreshed) {
+          if (isTaskTimeoutFailure(message)) {
+            yield* dispatch(refreshed, "on_timeout", message)
+          }
+          yield* dispatch(refreshed, "on_fail", message)
+        }
       }
 
       // A scheduled task schedules its next run.

@@ -456,9 +456,13 @@ export const layer = Layer.effect(
       }
     }
 
-    const initialCfg = yield* cfgSvc.get()
     const state = yield* InstanceState.make<State>(
       Effect.fn("MCP.state")(function* () {
+        // MCP servers and their settings are workspace-scoped. This initializer
+        // runs on first access after InstanceRef has been provided; reading
+        // Config.get() while constructing the process-wide service layer would
+        // incorrectly require a workspace during server startup.
+        const initialCfg = yield* cfgSvc.get()
         const bridge = yield* EffectBridge.make()
         let config = initialCfg.mcp ?? {}
 

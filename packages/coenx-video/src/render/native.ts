@@ -115,7 +115,7 @@ function supportedNodes(
       // decoded PNG; the native renderer just paints the bitmap.
       const assetPath = imageAssets?.[node.id]
       if (!assetPath) throw new Error(`Native renderer could not resolve video asset: ${node.asset}`)
-      output.push({ ...renderNode, kind: "image", assetPath })
+      output.push({ ...renderNode, kind: "image", assetPath } as Record<string, unknown>)
       continue
     }
     if (node.kind !== "mesh3d") {

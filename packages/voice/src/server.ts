@@ -25,21 +25,32 @@
 import { spawnNativeBackend, type JsonLineWorker } from "./native"
 import { createVoiceChannelLease, isValidBridgeToken, sendToVoiceChannel } from "./access"
 import { createRenderAudioCoordinator } from "./render-audio"
+import {
+  createCancelledTurnRegistry,
+  createVoiceTurnCompletionTracker,
+  removeVoiceTurnJobs,
+} from "./turns"
 import { StreamingChunker } from "./chunker"
 import { correctTranscript } from "./autocorrect"
 import { speakableForm } from "./glossary"
+import { renderSpeechText } from "./speech-text"
 import { TEACHER_TEXTS } from "./teacher-texts"
 import { Buffer } from "node:buffer"
+import { resolveVoiceRuntimePaths } from "./runtime-paths"
+import type { ServerWebSocket } from "bun"
 import process from "node:process"
 
 const PORT = Number(process.env.VOICE_PORT ?? 4747)
 const HOST = process.env.VOICE_HOST ?? "127.0.0.1"
-const PKG = import.meta.dir.replace(/\/src$/, "")
-const CACHE_DIR = `${PKG}/assets/cache`
-
-const NATIVE_DIR = `${PKG}/../learning/native/voice`
-const NATIVE_BIN = `${NATIVE_DIR}/target/release/divee-voice`
-const NATIVE_MODELS = `${NATIVE_DIR}/models`
+const runtimePaths = resolveVoiceRuntimePaths({
+  importMetaDir: import.meta.dir,
+  executablePath: process.execPath,
+  env: process.env,
+})
+const PKG = runtimePaths.packageDir
+const CACHE_DIR = runtimePaths.cacheDir
+const NATIVE_BIN = runtimePaths.nativeBinary
+const NATIVE_MODELS = runtimePaths.modelsDir
 
 const cloudCfg = {
   provider: process.env.VOICE_CLOUD_STT_PROVIDER ?? "groq",
@@ -77,6 +88,7 @@ const config = {
   steps: 5,
   speed: 1.05,
   autoCorrect: true,
+  autoSpeak: true,
   draftMode: false,
   gpu: true,
 }
@@ -88,7 +100,45 @@ let cloudInfo: { provider: string | null; model: string | null; hasKey: boolean 
   hasKey: Boolean(process.env[cloudCfg.apiKeyEnv]),
 }
 let nextTtsId = 1
-const activeTts = new Map<number, { startedAt: number; meta: any; channelID: string | null }>()
+const activeTts = new Map<number, {
+  startedAt: number
+  meta: any
+  channelID: string | null
+  sessionID?: string
+  turnID?: string
+  chunkIndex?: number
+}>()
+const cancelledTurns = createCancelledTurnRegistry()
+const turnCompletions = createVoiceTurnCompletionTracker()
+
+function isTurnCancelled(sessionId: string, turnId: string): boolean {
+  return cancelledTurns.isCancelled(sessionId, turnId)
+}
+
+function hasActiveTurnJobs(sessionId: string, turnId: string): boolean {
+  return [...activeTts.values()].some((job) => job.sessionID === sessionId && job.turnID === turnId)
+}
+
+function sendTurnComplete(sessionId: string, turnId: string, channelID: string, chunk?: number) {
+  sendToChannel(channelID, { type: "tts-complete", turnId, ...(chunk === undefined ? {} : { chunk }) })
+  setState("idle", channelID)
+}
+
+function cancelVoiceTurn(sessionId: string, turnId: string, reason = "interrupted"): number[] {
+  cancelledTurns.cancel(sessionId, turnId)
+  turnCompletions.cancel(sessionId, turnId)
+  const ids = removeVoiceTurnJobs(activeTts, sessionId, turnId)
+  for (const id of ids) {
+    tts?.send({ type: "cancel", id })
+  }
+  const channelID = sessionMode?.sessionId === sessionId ? sessionMode.channelID : null
+  if (channelID) {
+    sendToChannel(channelID, { type: "tts-interrupted", ids, turnId, reason })
+    setState(reason === "superseded" ? "thinking" : "idle", channelID)
+  }
+  log(`voice turn cancelled (${reason}): ${sessionId} / ${turnId}, native jobs=${ids.length}`)
+  return ids
+}
 let turn: { t0: number; firstAudioMs: number | null } | null = null
 const logLines: string[] = []
 // M1 session attachment: set by a `session-listen` WS message from the app's
@@ -186,6 +236,7 @@ function ensureNative() {
   native = spawnNativeBackend({
     binary: NATIVE_BIN,
     modelsDir: NATIVE_MODELS,
+    libDir: runtimePaths.libDir,
     supertonicOnnx: `${NATIVE_MODELS}/supertonic3/onnx`,
     supertonicStyles: `${NATIVE_MODELS}/supertonic3/voice_styles`,
     cloudCfg,
@@ -291,7 +342,6 @@ function acceptTranscript(
     corrected.corrected,
     lang === "ar" ? "ar" : "en",
     engine === "cloud" ? "stt-cloud" : "stt",
-    sessionMode?.channelID,
   )
 }
 
@@ -301,7 +351,7 @@ function handleStudent(
   source: "stt" | "stt-cloud" | "typed" | "inject",
   channelID: string | null | undefined = sessionMode?.channelID,
 ) {
-  turn++
+  turn = { t0: Date.now(), firstAudioMs: null }
   setState("thinking", channelID)
   sendToChannel(channelID, { type: "student-accepted", text, lang, source })
   const reply = pickReply(text, lang)
@@ -309,13 +359,45 @@ function handleStudent(
   void streamTeacher(reply, lang, channelID)
 }
 
-function dispatchChunk(text: string, lang: "en" | "ar", channelID: string | null | undefined = sessionMode?.channelID) {
-  const speakable = speakableForm(text, lang)
-  const id = nextTtsId++
-  activeTts.set(id, { startedAt: Date.now(), meta: null, channelID: channelID ?? null })
+function dispatchChunk(
+  text: string,
+  lang: "en" | "ar",
+  channelID: string | null | undefined = sessionMode?.channelID,
+  turn?: { turnID: string; chunkIndex: number },
+) {
+  if (turn && sessionMode && isTurnCancelled(sessionMode.sessionId, turn.turnID)) return
+  const segments = renderSpeechText(text, { language: lang, baseSpeed: config.speed })
+    .map((segment) => ({ ...segment, text: speakableForm(segment.text, lang) }))
+    .filter((segment) => segment.text.length > 0)
+  if (!segments.length) return
+
+  const displayID = nextTtsId++
   setState("speaking", channelID)
-  sendToChannel(channelID, { type: "teacher-chunk", id, text, lang })
-  tts?.send({ type: "synth", id, text: speakable, lang, steps: config.steps, speed: config.speed })
+  sendToChannel(channelID, {
+    type: "teacher-chunk",
+    id: displayID,
+    text,
+    lang,
+    ...(turn ? { turnId: turn.turnID, chunk: turn.chunkIndex } : {}),
+  })
+  for (const segment of segments) {
+    if (turn && sessionMode && isTurnCancelled(sessionMode.sessionId, turn.turnID)) return
+    const id = nextTtsId++
+    activeTts.set(id, {
+      startedAt: Date.now(),
+      meta: { pauseAfterMs: segment.pauseAfterMs },
+      channelID: channelID ?? null,
+      ...(turn && sessionMode ? { sessionID: sessionMode.sessionId, turnID: turn.turnID, chunkIndex: turn.chunkIndex } : {}),
+    })
+    tts?.send({
+      type: "synth",
+      id,
+      text: segment.text,
+      lang,
+      steps: config.steps,
+      speed: segment.speed,
+    })
+  }
 }
 
 async function streamTeacher(
@@ -365,7 +447,10 @@ function onTtsMessage(m: Record<string, any>) {
     const entry = activeTts.get(m.id)
     if (!entry || entry.meta?.cache) return
     entry.meta = { ...(entry.meta ?? {}), ...m }
-    sendToChannel(entry.channelID, m)
+    sendToChannel(entry.channelID, {
+      ...m,
+      ...(entry.turnID ? { turnId: entry.turnID, chunk: entry.chunkIndex } : {}),
+    })
     return
   }
   if (m.type === "tts-audio") {
@@ -384,18 +469,43 @@ function onTtsMessage(m: Record<string, any>) {
       })
       log(`first-audio latency: ${turn.firstAudioMs}ms`)
     }
-    sendToChannel(entry.channelID, m)
+    sendToChannel(entry.channelID, {
+      ...m,
+      ...(entry.turnID ? { turnId: entry.turnID, chunk: entry.chunkIndex } : {}),
+    })
     return
   }
   if (m.type === "tts-done" || m.type === "tts-cancelled") {
     const entry = activeTts.get(m.id)
+    if (!entry) return
     activeTts.delete(m.id)
-    if (entry?.meta?.cache) {
+    if (entry.meta?.cache) {
       writeCacheWav(m.id, entry.meta.cacheName, entry.meta.sample_rate ?? 44100)
       return
     }
-    sendToChannel(entry?.channelID, m)
-    if (entry?.channelID && ![...activeTts.values()].some((item) => item.channelID === entry.channelID)) {
+    const turnMetadata = entry.turnID ? { turnId: entry.turnID, chunk: entry.chunkIndex } : {}
+    sendToChannel(entry.channelID, { ...m, ...turnMetadata })
+
+    const pauseAfterMs = Number(entry.meta?.pauseAfterMs ?? 0)
+    if (pauseAfterMs > 0) {
+      sendToChannel(entry.channelID, { type: "tts-pause", durationMs: pauseAfterMs, ...turnMetadata })
+    }
+
+    if (entry.sessionID && entry.turnID) {
+      if (turnCompletions.jobsDrained(
+        entry.sessionID,
+        entry.turnID,
+        hasActiveTurnJobs(entry.sessionID, entry.turnID),
+      )) {
+        sendTurnComplete(entry.sessionID, entry.turnID, entry.channelID!, entry.chunkIndex)
+      }
+      return
+    }
+
+    // Legacy/demo speech has no LLM turn ID, so retain its channel-level
+    // completion behavior without letting it complete an app-owned turn.
+    if (entry.channelID && ![...activeTts.values()].some((item) => item.channelID === entry.channelID)) {
+      sendToChannel(entry.channelID, { type: "tts-complete" })
       setState("idle", entry.channelID)
     }
     return
@@ -494,7 +604,7 @@ function serveFile(path: string): Response | null {
 
 let wsSeq = 0
 
-Bun.serve({
+Bun.serve<VoiceSocketData>({
   hostname: HOST,
   port: PORT,
   async fetch(req, server) {
@@ -571,7 +681,9 @@ Bun.serve({
           signal: req.signal,
         })
         const wav = pcmToWav(rendered.pcm, rendered.sampleRate)
-        return new Response(wav, {
+        const wavBody = new ArrayBuffer(wav.byteLength)
+        new Uint8Array(wavBody).set(wav)
+        return new Response(wavBody, {
           headers: {
             "content-type": "audio/wav",
             "content-length": String(wav.length),
@@ -584,6 +696,53 @@ Bun.serve({
         return Response.json({ error: message }, { status })
       }
     }
+    if (url.pathname === "/voice/complete" && req.method === "POST") {
+      if (!isValidBridgeToken(BRIDGE_TOKEN, req.headers.get("x-voice-bridge"))) {
+        return new Response("bridge authentication required", { status: 401 })
+      }
+      const body = (await req.json().catch(() => null)) as {
+        sessionId?: unknown
+        turnId?: unknown
+      } | null
+      const sessionId = typeof body?.sessionId === "string" ? body.sessionId : ""
+      const turnId = typeof body?.turnId === "string" ? body.turnId : ""
+      if (!sessionId || !turnId || turnId.length > 128) {
+        return new Response("sessionId and turnId are required", { status: 400 })
+      }
+      if (!sessionMode || sessionMode.sessionId !== sessionId) {
+        return Response.json({ ok: false, reason: "session not attached" }, { status: 409 })
+      }
+      if (isTurnCancelled(sessionId, turnId)) {
+        return Response.json({ ok: false, reason: "turn cancelled", turnId }, { status: 409 })
+      }
+      const hasJobs = hasActiveTurnJobs(sessionId, turnId)
+      const completed = turnCompletions.request(sessionId, turnId, hasJobs)
+      if (completed) {
+        sendTurnComplete(sessionId, turnId, sessionMode.channelID)
+      }
+      return Response.json({ ok: true, completed, pending: !completed && hasJobs, turnId })
+    }
+    if (url.pathname === "/voice/interrupt" && req.method === "POST") {
+      if (!isValidBridgeToken(BRIDGE_TOKEN, req.headers.get("x-voice-bridge"))) {
+        return new Response("bridge authentication required", { status: 401 })
+      }
+      const body = (await req.json().catch(() => null)) as {
+        sessionId?: unknown
+        turnId?: unknown
+        reason?: unknown
+      } | null
+      const sessionId = typeof body?.sessionId === "string" ? body.sessionId : ""
+      const turnId = typeof body?.turnId === "string" ? body.turnId : ""
+      const reason = typeof body?.reason === "string" ? body.reason.slice(0, 40) : "interrupted"
+      if (!sessionId || !turnId || turnId.length > 128) {
+        return new Response("sessionId and turnId are required", { status: 400 })
+      }
+      if (!sessionMode || sessionMode.sessionId !== sessionId) {
+        return Response.json({ ok: false, reason: "session not attached" }, { status: 409 })
+      }
+      const cancelled = cancelVoiceTurn(sessionId, turnId, reason)
+      return Response.json({ ok: true, cancelled: cancelled.length, turnId })
+    }
     if (url.pathname === "/voice/say" && req.method === "POST") {
       // Session bridge ingest: the main server forwards completed teacher
       // sentences here so the real LLM reply is spoken by the same TTS path.
@@ -594,23 +753,30 @@ Bun.serve({
         text?: unknown
         lang?: unknown
         sessionId?: unknown
+        turnId?: unknown
+        chunk?: unknown
       } | null
       const text = typeof body?.text === "string" ? body.text.trim() : ""
       const lang = body?.lang === "ar" ? "ar" : "en"
+      const sessionId = typeof body?.sessionId === "string" ? body.sessionId : ""
+      const turnId = typeof body?.turnId === "string" ? body.turnId : ""
+      const chunk = Number.isSafeInteger(body?.chunk) && Number(body?.chunk) >= 0 ? Number(body?.chunk) : 0
       if (!text) return new Response("text required", { status: 400 })
-      if (
-        typeof body?.sessionId !== "string" ||
-        !body.sessionId ||
-        !sessionMode ||
-        body.sessionId !== sessionMode.sessionId
-      ) {
+      if (!sessionId || !turnId || turnId.length > 128) {
+        return new Response("sessionId and turnId are required", { status: 400 })
+      }
+      if (!config.autoSpeak) return Response.json({ ok: true, skipped: true, reason: "auto-speak disabled" })
+      if (!sessionMode || sessionId !== sessionMode.sessionId) {
         // Only the currently attached app session may send teacher audio.
         return Response.json({ ok: false, reason: "session not attached" }, { status: 409 })
       }
+      if (isTurnCancelled(sessionId, turnId)) {
+        return Response.json({ ok: false, reason: "turn cancelled", turnId }, { status: 409 })
+      }
       ensureTts()
       setState("speaking", sessionMode.channelID)
-      dispatchChunk(text, lang, sessionMode.channelID)
-      return Response.json({ ok: true, lang })
+      dispatchChunk(text, lang, sessionMode.channelID, { turnID: turnId, chunkIndex: chunk })
+      return Response.json({ ok: true, lang, turnId, chunk })
     }
     if (url.pathname.startsWith("/cache/")) {
       const name = url.pathname.slice("/cache/".length).replace(/[^a-zA-Z0-9.-]/g, "")
@@ -656,7 +822,11 @@ Bun.serve({
         ensureStt()
         ensureTts()
         if (config.sttEngine === "cloud") ensureCloudStt()
-        const bytes = msg instanceof ArrayBuffer ? new Uint8Array(msg) : new Uint8Array((msg as DataView).buffer)
+        const bytes = msg instanceof ArrayBuffer
+          ? new Uint8Array(msg)
+          : ArrayBuffer.isView(msg)
+            ? new Uint8Array(msg.buffer, msg.byteOffset, msg.byteLength)
+            : new Uint8Array(0)
         const b64 = Buffer.from(bytes).toString("base64")
         const worker = config.sttEngine === "cloud" ? cloud : stt
         worker?.send({ type: "audio", b64, lang: config.sttLang })
@@ -690,6 +860,7 @@ Bun.serve({
           if (Number.isFinite(Number(m.speed))) config.speed = Math.min(2, Math.max(0.5, Number(m.speed)))
           if (typeof m.voice === "string" && /^[A-Z][0-9]$/.test(m.voice)) config.voice = m.voice
           if (typeof m.autoCorrect === "boolean") config.autoCorrect = m.autoCorrect
+          if (typeof m.autoSpeak === "boolean") config.autoSpeak = m.autoSpeak
           if (typeof m.draftMode === "boolean") config.draftMode = m.draftMode
           if (typeof m.gpu === "boolean") config.gpu = m.gpu
           stt?.send({ type: "reset" })

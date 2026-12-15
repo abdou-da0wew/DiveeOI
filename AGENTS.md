@@ -11,7 +11,7 @@ Start with `PROJECT_GUIDE.md` for the package/source map and `CONTEXT.md` for th
 ## Key Facts an Agent Would Miss
 
 - **TUI was removed** — all TUI/CLI code (`src/plugin/tui/`, `src/config/tui*`, `src/stubs/tui-*`, `src/cli/`, TUI tests) was deleted. Do not reference or attempt to use TUI features. `@diveeoi/plugin/tui` exists but is dead code.
-- **Effect version**: `4.0.0-beta.74` — beta APIs like `Effect.fn`, `Effect.callback`, and `effect/unstable/*` are in use. Check the catalog version before upgrading.
+- **Effect version**: `4.0.0-beta.103` — beta APIs like `Effect.fn`, `Effect.callback`, and `effect/unstable/*` are in use. Check the catalog version before upgrading.
 - **Typecheck command**: `bun turbo typecheck` (runs per-package via tsgo). Some packages (`db`, `api`) wrap it in `systemd-run --user --scope -p MemoryMax=1.8G` for memory-constrained environments.
 - **Targeted Learning owns separate persistence** — `packages/learning` stores the book library in `books.db` and student memories in `student.db`; do not describe all product state as one SQLite file. Read `packages/learning/AGENTS.md` before changing it.
 - **Remote SSH credentials are server-owned** — saved profiles and encrypted secrets are shared per server instance, not per browser account. Keep strict known_hosts verification and shell argument quoting intact; see `docs/remote-sessions.md`.
@@ -22,7 +22,7 @@ Start with `PROJECT_GUIDE.md` for the package/source map and `CONTEXT.md` for th
 - **Self-reexport pattern**: `export * as Foo from "./foo"` at the bottom of each module file. Consumers do `import { Foo } from "@/foo/foo"`. See `packages/server/AGENTS.md` for full details.
 - **Tests must be host-agnostic (standing rule, 2026-11-26)** — never write tests that hardcode host-specific paths (e.g. `/home/z/...` or any absolute machine path), machine limits (CPU count, memory size, ports tied to a host) or environment-specific constraints. Derive paths from `import.meta.url` / `os.tmpdir()` / fixtures, discover limits from the system under test, and size assumptions from the thing being tested — so suites pass on any machine and in CI.
 - **Module shape**: flat top-level exports + self-reexport. No `export namespace`, no barrel `index.ts` in multi-sibling directories.
-- **`as never` casts at `LayerNode.make` call sites** — needed because Effect v4 beta.74 propagates `unknown` as RIn when layers with opaque RIn are composed via `Layer.provide`/`Layer.provideMerge`.
+- **`as never` casts at `LayerNode.make` call sites** — needed because Effect v4 beta.103 propagates `unknown` as RIn when layers with opaque RIn are composed via `Layer.provide`/`Layer.provideMerge`.
 - **`testEffect()`** from `test/lib/effect.ts` is the shared Effect test runner. All packages use it.
 - **Type errors with `Context.Service<Self, Interface>()`** — structural type conflicts between different Service classes are a known TypeScript limitation. Fix: widen body types to `Body<A,E2,any>`.
 
@@ -47,7 +47,7 @@ Start with `PROJECT_GUIDE.md` for the package/source map and `CONTEXT.md` for th
 
 ## Architecture Notes
 
-- **Stack**: TypeScript 5.8, Bun 1.3.14, Effect-TS 4.0.0-beta.74, SolidJS 1.9, Vite 7.1, Tailwind 4.1, Drizzle ORM 1.0 RC2, SQLite.
+- **Stack**: TypeScript 5.8, Bun 1.4.5, Effect-TS 4.0.0-beta.103, SolidJS 1.9, Vite 7.1, Tailwind 4.1, Drizzle ORM 1.0 RC2, SQLite.
 - **Server**: Effect-TS `HttpRouter`/`HttpApi` framework. All business logic is Effect layers. Entry: `packages/server/src/main.ts`.
 - **Auth**: Authentication supports Basic and JWT/account modes; default `DIVEEOI_AUTH_MODE` is `both`. Production must use explicit strong credentials/secrets. See `docs/security-auth.md`.
 - **Database**: SQLite via Drizzle ORM with a custom `effect-drizzle-sqlite` bridge. 35+ migrations in `packages/db/src/database/migration/`.

@@ -131,7 +131,7 @@ export class SyncTimeoutError extends Schema.TaggedErrorClass<SyncTimeoutError>(
 
 export class SyncAbortedError extends Schema.TaggedErrorClass<SyncAbortedError>()("WorkspaceSyncAbortedError", {
   message: Schema.String,
-  cause: Schema.optional(Schema.Defect),
+  cause: Schema.optional(Schema.Defect()),
 }) {}
 
 type CreateError = Auth.AuthError
@@ -217,7 +217,7 @@ export const layer = Layer.effect(
     })
 
     const parseSSE = Effect.fn("Workspace.parseSSE")(function* (
-      stream: Stream.Stream<Uint8Array, unknown>,
+      stream: Stream.Stream<Uint8Array, HttpClientError.HttpClientError>,
       onEvent: (event: unknown) => Effect.Effect<void>,
     ) {
       yield* stream.pipe(
@@ -484,6 +484,7 @@ export const layer = Layer.effect(
       yield* FiberMap.run(
         syncFibers,
         space.id,
+      )(
         // tapError records the failure (status + log) but re-fails, so the
         // fiber exits as a failure and FiberMap drops it — a later startSync
         // sees no live fiber and restarts the listener (the restart guard at

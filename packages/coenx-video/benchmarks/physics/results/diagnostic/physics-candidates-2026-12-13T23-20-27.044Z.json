@@ -1,0 +1,2065 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T23:20:08.762Z",
+  "host": {
+    "platform": "linux",
+    "arch": "x64",
+    "bun": "1.4.5",
+    "cpu": null
+  },
+  "fixtureManifest": "../../test/fixtures/physics/v1/manifest.json",
+  "fixtureIds": [
+    "body-count-016",
+    "body-count-064",
+    "body-count-256",
+    "body-count-512",
+    "collision-dense-128",
+    "joints-distance-chain-16",
+    "joints-revolute-chain-08",
+    "snapshot-replay-mixed-012"
+  ],
+  "repetitions": 3,
+  "warmupRunsPerSupportedPair": 1,
+  "methodology": [
+    "All engines receive the same stable insertion order, input event log, 1/60 s timestep, geometry and 100 pixels-per-meter unit conversion.",
+    "One engine initialization (including WASM initialization) is timed separately before warmup. This is not browser page-load or total process cold-start time.",
+    "Each engine/fixture pair gets one unmeasured warmup then N measured full-fixture runs.",
+    "Per-step latency uses a host-side performance.now pair around only the engine step call; it includes timer/JS boundary overhead.",
+    "setupMs covers world/body/collider/joint creation but not module initialization. elapsedMs covers setup, steps, checkpoint capture and cleanup.",
+    "RSS/heap/external/ArrayBuffer deltas are process-level observations around a fixture, not isolated per-engine allocator measurements; Bun GC timing can affect them.",
+    "Install footprint is the full package-directory byte sum, including declarations, JS, maps and WASM assets; it is not compressed browser transfer size.",
+    "Rapier native world snapshots and Box2D/custom JSON state checkpoints are different capabilities and are never compared as equal snapshot implementations.",
+    "Joint fixtures are skipped if unsupported; no adapter may silently discard a fixture constraint.",
+    "Rapier 3D embeds each 2D fixture in the XY plane, with fixed 0.05 m depth and zero z gravity/velocity."
+  ],
+  "results": [
+    {
+      "engine": "coenx-live-custom",
+      "version": "workspace-head",
+      "initializationMs": 0.02950799999996434,
+      "packageBytes": [
+        {
+          "path": "../../src/physics",
+          "bytes": 24598
+        }
+      ],
+      "capabilities": {
+        "circles": true,
+        "boxes": true,
+        "distanceJoints": false,
+        "revoluteJoints": false,
+        "determinism": "same-runtime",
+        "nativeSnapshotRestore": false
+      },
+      "fixtures": [
+        {
+          "engine": "coenx-live-custom",
+          "version": "workspace-head",
+          "fixtureId": "body-count-016",
+          "bodyCount": 16,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 7.083636999999953,
+            "median": 8.416902999999934,
+            "max": 10.733578999999963
+          },
+          "setupMs": {
+            "median": 0.1161979999999403
+          },
+          "stepLatencyMs": {
+            "p50": 0.020195000000057917,
+            "p95": 0.03279299999996965,
+            "p99": 0.05255499999998392
+          },
+          "checkpointStateHash": "3c730895b7725289c450d1ed96f7bf4b72f558c25902a57562e14a3da58a26ca",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            761,
+            761,
+            761
+          ],
+          "memoryDelta": {
+            "rssBytes": 14811136,
+            "heapUsedBytes": 3981312,
+            "externalBytes": 418216,
+            "arrayBuffersBytes": 418216
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 50814976,
+              "heapUsedBytes": 3762176,
+              "externalBytes": 0,
+              "arrayBuffersBytes": 0
+            },
+            "after": {
+              "rssBytes": 65626112,
+              "heapUsedBytes": 7743488,
+              "externalBytes": 418216,
+              "arrayBuffersBytes": 418216
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": false,
+            "revoluteJoints": false,
+            "determinism": "same-runtime",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Custom TypeScript LivePhysicsWorld, tested only on the same Bun/host runtime; no cross-platform determinism claim.",
+            "Collision detection is pairwise O(n^2); no broad-phase acceleration is present in this implementation.",
+            "The live solver has no joints or native snapshot/restore; fixture capture is JSON state only."
+          ]
+        },
+        {
+          "engine": "coenx-live-custom",
+          "version": "workspace-head",
+          "fixtureId": "body-count-064",
+          "bodyCount": 64,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 19.392579999999953,
+            "median": 19.85234299999979,
+            "max": 34.41900600000008
+          },
+          "setupMs": {
+            "median": 0.5101729999998952
+          },
+          "stepLatencyMs": {
+            "p50": 0.07790999999997439,
+            "p95": 0.08907499999986612,
+            "p99": 0.500676999999996
+          },
+          "checkpointStateHash": "e659e81d5bfcc437e422f9034658b5a48dbcf6cfb4a2f740d6ee06d341a73801",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            3089,
+            3089,
+            3089
+          ],
+          "memoryDelta": {
+            "rssBytes": 7544832,
+            "heapUsedBytes": -4554849,
+            "externalBytes": 1328276,
+            "arrayBuffersBytes": 642389
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 65888256,
+              "heapUsedBytes": 7809024,
+              "externalBytes": 418216,
+              "arrayBuffersBytes": 418216
+            },
+            "after": {
+              "rssBytes": 73433088,
+              "heapUsedBytes": 3254175,
+              "externalBytes": 1746492,
+              "arrayBuffersBytes": 1060605
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": false,
+            "revoluteJoints": false,
+            "determinism": "same-runtime",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Custom TypeScript LivePhysicsWorld, tested only on the same Bun/host runtime; no cross-platform determinism claim.",
+            "Collision detection is pairwise O(n^2); no broad-phase acceleration is present in this implementation.",
+            "The live solver has no joints or native snapshot/restore; fixture capture is JSON state only."
+          ]
+        },
+        {
+          "engine": "coenx-live-custom",
+          "version": "workspace-head",
+          "fixtureId": "body-count-256",
+          "bodyCount": 256,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 165.03294200000005,
+            "median": 191.76119199999994,
+            "max": 202.08805299999995
+          },
+          "setupMs": {
+            "median": 0.3933839999999691
+          },
+          "stepLatencyMs": {
+            "p50": 1.037023999999974,
+            "p95": 1.57143700000006,
+            "p99": 4.034810000000107
+          },
+          "checkpointStateHash": "0ee5bb921bd4d4e073131eb1aa99e92c7c16a721d850b1fb637ff6c4eb5c92f8",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            12449,
+            12449,
+            12449
+          ],
+          "memoryDelta": {
+            "rssBytes": 2609152,
+            "heapUsedBytes": 621942,
+            "externalBytes": 431403,
+            "arrayBuffersBytes": 369525
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 73433088,
+              "heapUsedBytes": 3254175,
+              "externalBytes": 1746492,
+              "arrayBuffersBytes": 1060605
+            },
+            "after": {
+              "rssBytes": 76042240,
+              "heapUsedBytes": 3876117,
+              "externalBytes": 2177895,
+              "arrayBuffersBytes": 1430130
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": false,
+            "revoluteJoints": false,
+            "determinism": "same-runtime",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Custom TypeScript LivePhysicsWorld, tested only on the same Bun/host runtime; no cross-platform determinism claim.",
+            "Collision detection is pairwise O(n^2); no broad-phase acceleration is present in this implementation.",
+            "The live solver has no joints or native snapshot/restore; fixture capture is JSON state only."
+          ]
+        },
+        {
+          "engine": "coenx-live-custom",
+          "version": "workspace-head",
+          "fixtureId": "body-count-512",
+          "bodyCount": 512,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 589.0608109999998,
+            "median": 615.5089629999998,
+            "max": 1001.0172499999999
+          },
+          "setupMs": {
+            "median": 0.8379879999997684
+          },
+          "stepLatencyMs": {
+            "p50": 4.4178249999999935,
+            "p95": 7.98930399999972,
+            "p99": 19.665577000000212
+          },
+          "checkpointStateHash": "5e191f56fb856483524db213c00c5577cd70eff8526cb5de6b6a318f3632dc5b",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            24951,
+            24951,
+            24951
+          ],
+          "memoryDelta": {
+            "rssBytes": 8810496,
+            "heapUsedBytes": 2317829,
+            "externalBytes": -224976,
+            "arrayBuffersBytes": -328062
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 76042240,
+              "heapUsedBytes": 3876117,
+              "externalBytes": 2177895,
+              "arrayBuffersBytes": 1430130
+            },
+            "after": {
+              "rssBytes": 84852736,
+              "heapUsedBytes": 6193946,
+              "externalBytes": 1952919,
+              "arrayBuffersBytes": 1102068
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": false,
+            "revoluteJoints": false,
+            "determinism": "same-runtime",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Custom TypeScript LivePhysicsWorld, tested only on the same Bun/host runtime; no cross-platform determinism claim.",
+            "Collision detection is pairwise O(n^2); no broad-phase acceleration is present in this implementation.",
+            "The live solver has no joints or native snapshot/restore; fixture capture is JSON state only."
+          ]
+        },
+        {
+          "engine": "coenx-live-custom",
+          "version": "workspace-head",
+          "fixtureId": "collision-dense-128",
+          "bodyCount": 128,
+          "jointCount": 0,
+          "steps": 180,
+          "elapsedMs": {
+            "min": 292.3454149999998,
+            "median": 294.6924079999999,
+            "max": 357.37154999999984
+          },
+          "setupMs": {
+            "median": 0.14942499999961
+          },
+          "stepLatencyMs": {
+            "p50": 1.1816210000006322,
+            "p95": 3.164918999999827,
+            "p99": 5.449551000000611
+          },
+          "checkpointStateHash": "0b0457581a520c57f2aa2f953d2806598f7ded6dbdd2315689f519ef15ea0206",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            10036,
+            10230,
+            10213
+          ],
+          "memoryDelta": {
+            "rssBytes": 958464,
+            "heapUsedBytes": 1183449,
+            "externalBytes": -410737,
+            "arrayBuffersBytes": -1009406
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 84852736,
+              "heapUsedBytes": 6193946,
+              "externalBytes": 1952919,
+              "arrayBuffersBytes": 1102068
+            },
+            "after": {
+              "rssBytes": 85811200,
+              "heapUsedBytes": 7377395,
+              "externalBytes": 1542182,
+              "arrayBuffersBytes": 92662
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": false,
+            "revoluteJoints": false,
+            "determinism": "same-runtime",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Custom TypeScript LivePhysicsWorld, tested only on the same Bun/host runtime; no cross-platform determinism claim.",
+            "Collision detection is pairwise O(n^2); no broad-phase acceleration is present in this implementation.",
+            "The live solver has no joints or native snapshot/restore; fixture capture is JSON state only."
+          ]
+        },
+        {
+          "fixtureId": "joints-distance-chain-16",
+          "skipped": "distance joints unsupported"
+        },
+        {
+          "fixtureId": "joints-revolute-chain-08",
+          "skipped": "revolute joints unsupported"
+        },
+        {
+          "engine": "coenx-live-custom",
+          "version": "workspace-head",
+          "fixtureId": "snapshot-replay-mixed-012",
+          "bodyCount": 12,
+          "jointCount": 0,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 11.892385999999533,
+            "median": 14.311461999999665,
+            "max": 16.318115000000034
+          },
+          "setupMs": {
+            "median": 0.024785999999949127
+          },
+          "stepLatencyMs": {
+            "p50": 0.00993300000027375,
+            "p95": 0.01629400000001624,
+            "p99": 0.028280999999878986
+          },
+          "checkpointStateHash": "1cb55d80a3929b0f1db505bf5e050f33eaf27c15e995bce0cf4f27c7e667f6b3",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            990,
+            1344,
+            1332,
+            1334,
+            1336
+          ],
+          "memoryDelta": {
+            "rssBytes": 2359296,
+            "heapUsedBytes": 319927,
+            "externalBytes": 101672,
+            "arrayBuffersBytes": -9055
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 85811200,
+              "heapUsedBytes": 7377395,
+              "externalBytes": 1542182,
+              "arrayBuffersBytes": 92662
+            },
+            "after": {
+              "rssBytes": 88170496,
+              "heapUsedBytes": 7697322,
+              "externalBytes": 1643854,
+              "arrayBuffersBytes": 83607
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": false,
+            "revoluteJoints": false,
+            "determinism": "same-runtime",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Custom TypeScript LivePhysicsWorld, tested only on the same Bun/host runtime; no cross-platform determinism claim.",
+            "Collision detection is pairwise O(n^2); no broad-phase acceleration is present in this implementation.",
+            "The live solver has no joints or native snapshot/restore; fixture capture is JSON state only."
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "rapier2d-deterministic-compat",
+      "version": "0.21.0",
+      "initializationMs": 144.29268499999944,
+      "packageBytes": [
+        {
+          "path": "node_modules/@dimforge/rapier2d-deterministic-compat",
+          "bytes": 12220934
+        }
+      ],
+      "capabilities": {
+        "circles": true,
+        "boxes": true,
+        "distanceJoints": true,
+        "revoluteJoints": true,
+        "determinism": "cross-platform",
+        "nativeSnapshotRestore": true
+      },
+      "fixtures": [
+        {
+          "engine": "rapier2d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "body-count-016",
+          "bodyCount": 16,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 17.60808999999972,
+            "median": 21.337556999999833,
+            "max": 55.54885699999977
+          },
+          "setupMs": {
+            "median": 3.3423359999997047
+          },
+          "stepLatencyMs": {
+            "p50": 0.03814700000020821,
+            "p95": 0.4820190000000366,
+            "p99": 1.3247910000000047
+          },
+          "checkpointStateHash": "080d7ff41ab143bf37bdba085f5062597dfc72380d7dbd95c89c1a3454dbf067",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            9088,
+            10777,
+            10777
+          ],
+          "memoryDelta": {
+            "rssBytes": 23420928,
+            "heapUsedBytes": -1035326,
+            "externalBytes": 4113372,
+            "arrayBuffersBytes": 3038831
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 95117312,
+              "heapUsedBytes": 13482824,
+              "externalBytes": 7311384,
+              "arrayBuffersBytes": 2457012
+            },
+            "after": {
+              "rssBytes": 118538240,
+              "heapUsedBytes": 12447498,
+              "externalBytes": 11424756,
+              "arrayBuffersBytes": 5495843
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "Stage pixels are converted to meters with 100 px/m; the world uses y-down gravity.",
+            "Distance joints use Rapier spring constraints. Fixture frequency/damping ratio are translated to stiffness/damping using the pair's reduced mass; angular anchor inertia is not included in that approximation.",
+            "Snapshot capture is measured at declared checkpoints; the first snapshot is restored as a validity check."
+          ]
+        },
+        {
+          "engine": "rapier2d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "body-count-064",
+          "bodyCount": 64,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 31.70536599999923,
+            "median": 49.049352,
+            "max": 65.85581899999943
+          },
+          "setupMs": {
+            "median": 1.3396999999995387
+          },
+          "stepLatencyMs": {
+            "p50": 0.07319900000038615,
+            "p95": 0.2632610000000568,
+            "p99": 1.0252660000005562
+          },
+          "checkpointStateHash": "8018937ff7fefd81581e1c2eedb5f6930237f3d342b952dcd68adb1e0722d404",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            30912,
+            37785,
+            37785
+          ],
+          "memoryDelta": {
+            "rssBytes": 25042944,
+            "heapUsedBytes": 1914285,
+            "externalBytes": 239178,
+            "arrayBuffersBytes": -105379
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 118800384,
+              "heapUsedBytes": 12447498,
+              "externalBytes": 11424756,
+              "arrayBuffersBytes": 5495843
+            },
+            "after": {
+              "rssBytes": 143843328,
+              "heapUsedBytes": 14361783,
+              "externalBytes": 11663934,
+              "arrayBuffersBytes": 5390464
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "Stage pixels are converted to meters with 100 px/m; the world uses y-down gravity.",
+            "Distance joints use Rapier spring constraints. Fixture frequency/damping ratio are translated to stiffness/damping using the pair's reduced mass; angular anchor inertia is not included in that approximation.",
+            "Snapshot capture is measured at declared checkpoints; the first snapshot is restored as a validity check."
+          ]
+        },
+        {
+          "engine": "rapier2d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "body-count-256",
+          "bodyCount": 256,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 115.99009599999954,
+            "median": 122.07235599999967,
+            "max": 122.53444899999977
+          },
+          "setupMs": {
+            "median": 4.718141999999716
+          },
+          "stepLatencyMs": {
+            "p50": 0.19748400000025867,
+            "p95": 0.5384240000003047,
+            "p99": 2.3843219999998837
+          },
+          "checkpointStateHash": "09ad194a62395b57421e7cd9d5b35e5f7463408633083bfd0d99585d7a372d6c",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            118208,
+            145817,
+            145817
+          ],
+          "memoryDelta": {
+            "rssBytes": -12222464,
+            "heapUsedBytes": 5561767,
+            "externalBytes": 6718013,
+            "arrayBuffersBytes": 4990855
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 143843328,
+              "heapUsedBytes": 14361783,
+              "externalBytes": 11663934,
+              "arrayBuffersBytes": 5390464
+            },
+            "after": {
+              "rssBytes": 131620864,
+              "heapUsedBytes": 19923550,
+              "externalBytes": 18381947,
+              "arrayBuffersBytes": 10381319
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "Stage pixels are converted to meters with 100 px/m; the world uses y-down gravity.",
+            "Distance joints use Rapier spring constraints. Fixture frequency/damping ratio are translated to stiffness/damping using the pair's reduced mass; angular anchor inertia is not included in that approximation.",
+            "Snapshot capture is measured at declared checkpoints; the first snapshot is restored as a validity check."
+          ]
+        },
+        {
+          "engine": "rapier2d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "body-count-512",
+          "bodyCount": 512,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 237.600281,
+            "median": 250.83555700000034,
+            "max": 260.44081600000027
+          },
+          "setupMs": {
+            "median": 6.033455000000686
+          },
+          "stepLatencyMs": {
+            "p50": 0.49072699999851466,
+            "p95": 1.2736150000000634,
+            "p99": 4.030617000000348
+          },
+          "checkpointStateHash": "2b7079376a23811ccb622a1e7edbacdcb62357480a2721b7a25874a08850aa9b",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            234604,
+            289861,
+            289861
+          ],
+          "memoryDelta": {
+            "rssBytes": 15654912,
+            "heapUsedBytes": 1162608,
+            "externalBytes": -415077,
+            "arrayBuffersBytes": -2742118
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 131620864,
+              "heapUsedBytes": 19923550,
+              "externalBytes": 18381947,
+              "arrayBuffersBytes": 10381319
+            },
+            "after": {
+              "rssBytes": 147275776,
+              "heapUsedBytes": 21086158,
+              "externalBytes": 17966870,
+              "arrayBuffersBytes": 7639201
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "Stage pixels are converted to meters with 100 px/m; the world uses y-down gravity.",
+            "Distance joints use Rapier spring constraints. Fixture frequency/damping ratio are translated to stiffness/damping using the pair's reduced mass; angular anchor inertia is not included in that approximation.",
+            "Snapshot capture is measured at declared checkpoints; the first snapshot is restored as a validity check."
+          ]
+        },
+        {
+          "engine": "rapier2d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "collision-dense-128",
+          "bodyCount": 128,
+          "jointCount": 0,
+          "steps": 180,
+          "elapsedMs": {
+            "min": 267.0236499999992,
+            "median": 267.3488159999997,
+            "max": 297.25935500000014
+          },
+          "setupMs": {
+            "median": 1.361573000000135
+          },
+          "stepLatencyMs": {
+            "p50": 0.541877999999997,
+            "p95": 2.088826000001063,
+            "p99": 5.006364000000758
+          },
+          "checkpointStateHash": "c199d0066b1079ae1641088c0a5d1c468a3e5f2152d4681ddb53ed7ff26dcc89",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            60056,
+            97858,
+            84842
+          ],
+          "memoryDelta": {
+            "rssBytes": -11440128,
+            "heapUsedBytes": -4765227,
+            "externalBytes": -4325504,
+            "arrayBuffersBytes": -2168382
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 148193280,
+              "heapUsedBytes": 21086158,
+              "externalBytes": 17966870,
+              "arrayBuffersBytes": 7639201
+            },
+            "after": {
+              "rssBytes": 136753152,
+              "heapUsedBytes": 16320931,
+              "externalBytes": 13641366,
+              "arrayBuffersBytes": 5470819
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "Stage pixels are converted to meters with 100 px/m; the world uses y-down gravity.",
+            "Distance joints use Rapier spring constraints. Fixture frequency/damping ratio are translated to stiffness/damping using the pair's reduced mass; angular anchor inertia is not included in that approximation.",
+            "Snapshot capture is measured at declared checkpoints; the first snapshot is restored as a validity check."
+          ]
+        },
+        {
+          "engine": "rapier2d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "joints-distance-chain-16",
+          "bodyCount": 17,
+          "jointCount": 16,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 49.98911399999997,
+            "median": 51.73373900000115,
+            "max": 63.78540199999952
+          },
+          "setupMs": {
+            "median": 0.9999950000001263
+          },
+          "stepLatencyMs": {
+            "p50": 0.0950250000005326,
+            "p95": 0.16663399999924877,
+            "p99": 0.5109000000011292
+          },
+          "checkpointStateHash": "4d1a0b07643699d9db45a2daeef1481418d0c872a42ba82b8893eb5173b0070c",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            14722,
+            18045,
+            17593
+          ],
+          "memoryDelta": {
+            "rssBytes": 2867200,
+            "heapUsedBytes": 0,
+            "externalBytes": 2388536,
+            "arrayBuffersBytes": 2388536
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 136753152,
+              "heapUsedBytes": 16320931,
+              "externalBytes": 13641366,
+              "arrayBuffersBytes": 5470819
+            },
+            "after": {
+              "rssBytes": 139620352,
+              "heapUsedBytes": 16320931,
+              "externalBytes": 16029902,
+              "arrayBuffersBytes": 7859355
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "Stage pixels are converted to meters with 100 px/m; the world uses y-down gravity.",
+            "Distance joints use Rapier spring constraints. Fixture frequency/damping ratio are translated to stiffness/damping using the pair's reduced mass; angular anchor inertia is not included in that approximation.",
+            "Snapshot capture is measured at declared checkpoints; the first snapshot is restored as a validity check."
+          ]
+        },
+        {
+          "engine": "rapier2d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "joints-revolute-chain-08",
+          "bodyCount": 9,
+          "jointCount": 8,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 39.81323499999962,
+            "median": 43.475515999998606,
+            "max": 46.544793999999456
+          },
+          "setupMs": {
+            "median": 0.41455800000039744
+          },
+          "stepLatencyMs": {
+            "p50": 0.10893799999939802,
+            "p95": 0.16810099999929662,
+            "p99": 0.489372000000003
+          },
+          "checkpointStateHash": "792712f1f3eb9a37c9553d769207e7f02eba88ce9804643967f3a3f090719e8e",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            8482,
+            13365,
+            13105
+          ],
+          "memoryDelta": {
+            "rssBytes": -1249280,
+            "heapUsedBytes": 201867,
+            "externalBytes": -1170943,
+            "arrayBuffersBytes": -1339410
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 139620352,
+              "heapUsedBytes": 16320931,
+              "externalBytes": 16029902,
+              "arrayBuffersBytes": 7859355
+            },
+            "after": {
+              "rssBytes": 138371072,
+              "heapUsedBytes": 16522798,
+              "externalBytes": 14858959,
+              "arrayBuffersBytes": 6519945
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "Stage pixels are converted to meters with 100 px/m; the world uses y-down gravity.",
+            "Distance joints use Rapier spring constraints. Fixture frequency/damping ratio are translated to stiffness/damping using the pair's reduced mass; angular anchor inertia is not included in that approximation.",
+            "Snapshot capture is measured at declared checkpoints; the first snapshot is restored as a validity check."
+          ]
+        },
+        {
+          "engine": "rapier2d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "snapshot-replay-mixed-012",
+          "bodyCount": 12,
+          "jointCount": 0,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 30.575364000000263,
+            "median": 31.7251580000011,
+            "max": 34.75340200000028
+          },
+          "setupMs": {
+            "median": 0.28745299999900453
+          },
+          "stepLatencyMs": {
+            "p50": 0.05829300000004878,
+            "p95": 0.0811969999995199,
+            "p99": 0.13042400000085763
+          },
+          "checkpointStateHash": "617adae74a1511cb63ac7e732fb519bff2f10e76a12ce508f947c17d990c7d23",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            7336,
+            9737,
+            9672,
+            9930,
+            10182
+          ],
+          "memoryDelta": {
+            "rssBytes": 638976,
+            "heapUsedBytes": 367195,
+            "externalBytes": -892707,
+            "arrayBuffersBytes": -1122902
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 138371072,
+              "heapUsedBytes": 16522798,
+              "externalBytes": 14858959,
+              "arrayBuffersBytes": 6519945
+            },
+            "after": {
+              "rssBytes": 139010048,
+              "heapUsedBytes": 16889993,
+              "externalBytes": 13966252,
+              "arrayBuffersBytes": 5397043
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "Stage pixels are converted to meters with 100 px/m; the world uses y-down gravity.",
+            "Distance joints use Rapier spring constraints. Fixture frequency/damping ratio are translated to stiffness/damping using the pair's reduced mass; angular anchor inertia is not included in that approximation.",
+            "Snapshot capture is measured at declared checkpoints; the first snapshot is restored as a validity check."
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "box2d3-wasm-box2d-3.1.0",
+      "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+      "initializationMs": 294.18945800000074,
+      "packageBytes": [
+        {
+          "path": "node_modules/box2d3-wasm",
+          "bytes": 1290217
+        }
+      ],
+      "capabilities": {
+        "circles": true,
+        "boxes": true,
+        "distanceJoints": true,
+        "revoluteJoints": true,
+        "determinism": "cross-platform",
+        "nativeSnapshotRestore": false
+      },
+      "fixtures": [
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "body-count-016",
+          "bodyCount": 16,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 27.610280999999304,
+            "median": 28.33710599999904,
+            "max": 34.468150000000605
+          },
+          "setupMs": {
+            "median": 1.2782229999993433
+          },
+          "stepLatencyMs": {
+            "p50": 0.02538800000002084,
+            "p95": 0.047958000001017353,
+            "p99": 0.15653399999973772
+          },
+          "checkpointStateHash": "080d7ff41ab143bf37bdba085f5062597dfc72380d7dbd95c89c1a3454dbf067",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            1729,
+            1729,
+            1729
+          ],
+          "memoryDelta": {
+            "rssBytes": 6467584,
+            "heapUsedBytes": 307175,
+            "externalBytes": -413239,
+            "arrayBuffersBytes": -441991
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 172179456,
+              "heapUsedBytes": 51564394,
+              "externalBytes": 47843594,
+              "arrayBuffersBytes": 22215530
+            },
+            "after": {
+              "rssBytes": 178647040,
+              "heapUsedBytes": 51871569,
+              "externalBytes": 47430355,
+              "arrayBuffersBytes": 21773539
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        },
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "body-count-064",
+          "bodyCount": 64,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 63.98182300000008,
+            "median": 64.60244100000091,
+            "max": 72.22985900000094
+          },
+          "setupMs": {
+            "median": 1.7948789999991277
+          },
+          "stepLatencyMs": {
+            "p50": 0.035006000000066706,
+            "p95": 0.053778999999849475,
+            "p99": 0.12028500000087661
+          },
+          "checkpointStateHash": "8018937ff7fefd81581e1c2eedb5f6930237f3d342b952dcd68adb1e0722d404",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            6929,
+            6929,
+            6929
+          ],
+          "memoryDelta": {
+            "rssBytes": 35663872,
+            "heapUsedBytes": 0,
+            "externalBytes": 3485253,
+            "arrayBuffersBytes": 3428200
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 178647040,
+              "heapUsedBytes": 51871569,
+              "externalBytes": 47430355,
+              "arrayBuffersBytes": 21773539
+            },
+            "after": {
+              "rssBytes": 214310912,
+              "heapUsedBytes": 51871569,
+              "externalBytes": 50915608,
+              "arrayBuffersBytes": 25201739
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        },
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "body-count-256",
+          "bodyCount": 256,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 225.19475899999998,
+            "median": 228.1549559999985,
+            "max": 242.4884720000009
+          },
+          "setupMs": {
+            "median": 5.953234000000521
+          },
+          "stepLatencyMs": {
+            "p50": 0.07089199999973061,
+            "p95": 0.10517499999878055,
+            "p99": 0.23600099999930535
+          },
+          "checkpointStateHash": "09ad194a62395b57421e7cd9d5b35e5f7463408633083bfd0d99585d7a372d6c",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            27201,
+            27201,
+            27201
+          ],
+          "memoryDelta": {
+            "rssBytes": 16867328,
+            "heapUsedBytes": 461540,
+            "externalBytes": -2441843,
+            "arrayBuffersBytes": -2558346
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 214310912,
+              "heapUsedBytes": 51871569,
+              "externalBytes": 50915608,
+              "arrayBuffersBytes": 25201739
+            },
+            "after": {
+              "rssBytes": 231178240,
+              "heapUsedBytes": 52333109,
+              "externalBytes": 48473765,
+              "arrayBuffersBytes": 22643393
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        },
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "body-count-512",
+          "bodyCount": 512,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 451.4274569999998,
+            "median": 461.10961000000134,
+            "max": 465.4104349999998
+          },
+          "setupMs": {
+            "median": 14.083577999999761
+          },
+          "stepLatencyMs": {
+            "p50": 0.12098599999990256,
+            "p95": 0.20200199999999313,
+            "p99": 0.6241710000012972
+          },
+          "checkpointStateHash": "2b7079376a23811ccb622a1e7edbacdcb62357480a2721b7a25874a08850aa9b",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            54519,
+            54519,
+            54519
+          ],
+          "memoryDelta": {
+            "rssBytes": 6627328,
+            "heapUsedBytes": 1308479,
+            "externalBytes": 2603266,
+            "arrayBuffersBytes": 2184936
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 231178240,
+              "heapUsedBytes": 52333109,
+              "externalBytes": 48473765,
+              "arrayBuffersBytes": 22643393
+            },
+            "after": {
+              "rssBytes": 237805568,
+              "heapUsedBytes": 53641588,
+              "externalBytes": 51077031,
+              "arrayBuffersBytes": 24828329
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        },
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "collision-dense-128",
+          "bodyCount": 128,
+          "jointCount": 0,
+          "steps": 180,
+          "elapsedMs": {
+            "min": 253.84100599999874,
+            "median": 257.0130479999989,
+            "max": 284.0013889999991
+          },
+          "setupMs": {
+            "median": 2.1908839999996417
+          },
+          "stepLatencyMs": {
+            "p50": 0.30292999999983294,
+            "p95": 0.6423230000000331,
+            "p99": 1.3152030000001105
+          },
+          "checkpointStateHash": "12db6bf5ff59894531ea5aa8804578061397769302fe0367610b1d15067beb2f",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            13855,
+            22661,
+            22564
+          ],
+          "memoryDelta": {
+            "rssBytes": 4382720,
+            "heapUsedBytes": 278212,
+            "externalBytes": 259672,
+            "arrayBuffersBytes": 149956
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 237805568,
+              "heapUsedBytes": 53641588,
+              "externalBytes": 51077031,
+              "arrayBuffersBytes": 24828329
+            },
+            "after": {
+              "rssBytes": 242188288,
+              "heapUsedBytes": 53919800,
+              "externalBytes": 51336703,
+              "arrayBuffersBytes": 24978285
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        },
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "joints-distance-chain-16",
+          "bodyCount": 17,
+          "jointCount": 16,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 43.667325000000346,
+            "median": 45.947158000000854,
+            "max": 46.24586499999896
+          },
+          "setupMs": {
+            "median": 0.7059229999995296
+          },
+          "stepLatencyMs": {
+            "p50": 0.03576900000007299,
+            "p95": 0.047157000000879634,
+            "p99": 0.06213900000147987
+          },
+          "checkpointStateHash": "ae0616423b07411da1514bf6b5892f2fdc1b1164c82c3faf5e31b578f5945903",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            1761,
+            3030,
+            3066
+          ],
+          "memoryDelta": {
+            "rssBytes": 6410240,
+            "heapUsedBytes": 82570,
+            "externalBytes": -1378693,
+            "arrayBuffersBytes": -1421999
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 242188288,
+              "heapUsedBytes": 53919800,
+              "externalBytes": 51336703,
+              "arrayBuffersBytes": 24978285
+            },
+            "after": {
+              "rssBytes": 248598528,
+              "heapUsedBytes": 54002370,
+              "externalBytes": 49958010,
+              "arrayBuffersBytes": 23556286
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        },
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "joints-revolute-chain-08",
+          "bodyCount": 9,
+          "jointCount": 8,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 28.904884999999922,
+            "median": 30.893856999999116,
+            "max": 37.756628000001
+          },
+          "setupMs": {
+            "median": 0.5752909999991971
+          },
+          "stepLatencyMs": {
+            "p50": 0.029289000000062515,
+            "p95": 0.03595099999984086,
+            "p99": 0.07106700000076671
+          },
+          "checkpointStateHash": "9b6ba22df96e01b32fd1de213ed5e043c18c12a1708be0d82d246ac2c760c0e9",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            815,
+            1510,
+            1509
+          ],
+          "memoryDelta": {
+            "rssBytes": -1699840,
+            "heapUsedBytes": 0,
+            "externalBytes": 1555044,
+            "arrayBuffersBytes": 1555044
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 245760000,
+              "heapUsedBytes": 54002370,
+              "externalBytes": 49958010,
+              "arrayBuffersBytes": 23556286
+            },
+            "after": {
+              "rssBytes": 244060160,
+              "heapUsedBytes": 54002370,
+              "externalBytes": 51513054,
+              "arrayBuffersBytes": 25111330
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        },
+        {
+          "engine": "box2d3-wasm-box2d-3.1.0",
+          "version": "Box2D 3.1.0 (box2d3-wasm wrapper 4.2.0)",
+          "fixtureId": "snapshot-replay-mixed-012",
+          "bodyCount": 12,
+          "jointCount": 0,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 34.48157100000026,
+            "median": 47.50956500000029,
+            "max": 48.94204399999944
+          },
+          "setupMs": {
+            "median": 0.3468990000001213
+          },
+          "stepLatencyMs": {
+            "p50": 0.031006999999590334,
+            "p95": 0.041811999999481486,
+            "p99": 0.17218300000058662
+          },
+          "checkpointStateHash": "762d28c02bc8a0a791b33d3eaf375bedb3efc12fc72a1770cda5d4470065ccf2",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            1709,
+            1699,
+            1766,
+            1791,
+            1833
+          ],
+          "memoryDelta": {
+            "rssBytes": -290816,
+            "heapUsedBytes": 138338,
+            "externalBytes": -1950971,
+            "arrayBuffersBytes": -2027629
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 244191232,
+              "heapUsedBytes": 54002370,
+              "externalBytes": 51513054,
+              "arrayBuffersBytes": 25111330
+            },
+            "after": {
+              "rssBytes": 243900416,
+              "heapUsedBytes": 54140708,
+              "externalBytes": 49562083,
+              "arrayBuffersBytes": 23083701
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": false
+          },
+          "adapterNotes": [
+            "Pinned box2d3-wasm wrapper 4.2.0 at wrapper commit e41bdb9; its Box2D submodule is 0f2b024, whose CMake project version is 3.1.0.",
+            "Box2D 3.1 wrapper exposes no native world snapshot/restore/record API; snapshotBytes reports JSON body-state checkpoint size and is not comparable to Rapier native snapshots.",
+            "Body mass is approximated by area-normalized shape density; coordinate scale is 100 px/m.",
+            "Box2D 3.1 joint anchors use the versioned localAnchorA/localAnchorB API; spring frequency and damping ratio are passed through directly."
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "rapier3d-deterministic-compat",
+      "version": "0.21.0",
+      "initializationMs": 219.46729400000004,
+      "packageBytes": [
+        {
+          "path": "node_modules/@dimforge/rapier3d-deterministic-compat",
+          "bytes": 15125817
+        }
+      ],
+      "capabilities": {
+        "circles": true,
+        "boxes": true,
+        "distanceJoints": true,
+        "revoluteJoints": true,
+        "determinism": "cross-platform",
+        "nativeSnapshotRestore": true
+      },
+      "fixtures": [
+        {
+          "engine": "rapier3d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "body-count-016",
+          "bodyCount": 16,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 15.24440599999798,
+            "median": 20.98425099999804,
+            "max": 44.41116199999851
+          },
+          "setupMs": {
+            "median": 1.4339579999996204
+          },
+          "stepLatencyMs": {
+            "p50": 0.061947000001964625,
+            "p95": 0.11715499999991152,
+            "p99": 1.7943650000015623
+          },
+          "checkpointStateHash": "080d7ff41ab143bf37bdba085f5062597dfc72380d7dbd95c89c1a3454dbf067",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            12096,
+            11840,
+            11840
+          ],
+          "memoryDelta": {
+            "rssBytes": 24170496,
+            "heapUsedBytes": 0,
+            "externalBytes": 3451048,
+            "arrayBuffersBytes": 3451048
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 190345216,
+              "heapUsedBytes": 61541267,
+              "externalBytes": 55739155,
+              "arrayBuffersBytes": 25039723
+            },
+            "after": {
+              "rssBytes": 214515712,
+              "heapUsedBytes": 61541267,
+              "externalBytes": 59190203,
+              "arrayBuffersBytes": 28490771
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "2D fixture is embedded in the XY plane of a 3D world with 0.05 m box depth and zero z gravity/velocity.",
+            "Distance joints are spring approximations; compare their stability separately from Box2D's fixed-length distance joint.",
+            "Snapshot capture and restoration use native Rapier world snapshots."
+          ]
+        },
+        {
+          "engine": "rapier3d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "body-count-064",
+          "bodyCount": 64,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 37.31563299999834,
+            "median": 37.32118899999841,
+            "max": 37.58074200000192
+          },
+          "setupMs": {
+            "median": 2.510804999998072
+          },
+          "stepLatencyMs": {
+            "p50": 0.06297699999777251,
+            "p95": 0.12751399999979185,
+            "p99": 0.34278400000039255
+          },
+          "checkpointStateHash": "8018937ff7fefd81581e1c2eedb5f6930237f3d342b952dcd68adb1e0722d404",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            42928,
+            41904,
+            41904
+          ],
+          "memoryDelta": {
+            "rssBytes": 23330816,
+            "heapUsedBytes": 0,
+            "externalBytes": 6251528,
+            "arrayBuffersBytes": 6251528
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 214646784,
+              "heapUsedBytes": 61541267,
+              "externalBytes": 59190203,
+              "arrayBuffersBytes": 28490771
+            },
+            "after": {
+              "rssBytes": 237977600,
+              "heapUsedBytes": 61541267,
+              "externalBytes": 65441731,
+              "arrayBuffersBytes": 34742299
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "2D fixture is embedded in the XY plane of a 3D world with 0.05 m box depth and zero z gravity/velocity.",
+            "Distance joints are spring approximations; compare their stability separately from Box2D's fixed-length distance joint.",
+            "Snapshot capture and restoration use native Rapier world snapshots."
+          ]
+        },
+        {
+          "engine": "rapier3d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "body-count-256",
+          "bodyCount": 256,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 153.94284200000038,
+            "median": 159.61777799999982,
+            "max": 179.78406000000177
+          },
+          "setupMs": {
+            "median": 5.813603999999032
+          },
+          "stepLatencyMs": {
+            "p50": 0.23955199999909382,
+            "p95": 0.7167919999992591,
+            "p99": 3.2560239999984333
+          },
+          "checkpointStateHash": "09ad194a62395b57421e7cd9d5b35e5f7463408633083bfd0d99585d7a372d6c",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            166256,
+            162160,
+            162160
+          ],
+          "memoryDelta": {
+            "rssBytes": 28020736,
+            "heapUsedBytes": 7816868,
+            "externalBytes": 2157575,
+            "arrayBuffersBytes": -1333660
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 238108672,
+              "heapUsedBytes": 61541267,
+              "externalBytes": 65441731,
+              "arrayBuffersBytes": 34742299
+            },
+            "after": {
+              "rssBytes": 266129408,
+              "heapUsedBytes": 69358135,
+              "externalBytes": 67599306,
+              "arrayBuffersBytes": 33408639
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "2D fixture is embedded in the XY plane of a 3D world with 0.05 m box depth and zero z gravity/velocity.",
+            "Distance joints are spring approximations; compare their stability separately from Box2D's fixed-length distance joint.",
+            "Snapshot capture and restoration use native Rapier world snapshots."
+          ]
+        },
+        {
+          "engine": "rapier3d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "body-count-512",
+          "bodyCount": 512,
+          "jointCount": 0,
+          "steps": 120,
+          "elapsedMs": {
+            "min": 286.45796399999745,
+            "median": 321.053441,
+            "max": 323.7422809999989
+          },
+          "setupMs": {
+            "median": 11.800208999997267
+          },
+          "stepLatencyMs": {
+            "p50": 0.5434559999994235,
+            "p95": 0.9061099999998987,
+            "p99": 4.24317499999961
+          },
+          "checkpointStateHash": "2b7079376a23811ccb622a1e7edbacdcb62357480a2721b7a25874a08850aa9b",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            330696,
+            322504,
+            322504
+          ],
+          "memoryDelta": {
+            "rssBytes": 21868544,
+            "heapUsedBytes": 10193723,
+            "externalBytes": 6988246,
+            "arrayBuffersBytes": 2476171
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 266260480,
+              "heapUsedBytes": 69358135,
+              "externalBytes": 67599306,
+              "arrayBuffersBytes": 33408639
+            },
+            "after": {
+              "rssBytes": 288129024,
+              "heapUsedBytes": 79551858,
+              "externalBytes": 74587552,
+              "arrayBuffersBytes": 35884810
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "2D fixture is embedded in the XY plane of a 3D world with 0.05 m box depth and zero z gravity/velocity.",
+            "Distance joints are spring approximations; compare their stability separately from Box2D's fixed-length distance joint.",
+            "Snapshot capture and restoration use native Rapier world snapshots."
+          ]
+        },
+        {
+          "engine": "rapier3d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "collision-dense-128",
+          "bodyCount": 128,
+          "jointCount": 0,
+          "steps": 180,
+          "elapsedMs": {
+            "min": 87.97904700000072,
+            "median": 102.56001299999843,
+            "max": 111.30337200000213
+          },
+          "setupMs": {
+            "median": 2.2328750000015134
+          },
+          "stepLatencyMs": {
+            "p50": 0.0919209999992745,
+            "p95": 0.13427999999839813,
+            "p99": 0.2466920000006212
+          },
+          "checkpointStateHash": "6ba4b5dadc47dd9e9ea37f8dfdbe3f768be874a05a887689b530ac618ac3606c",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            84128,
+            82080,
+            82080
+          ],
+          "memoryDelta": {
+            "rssBytes": -12808192,
+            "heapUsedBytes": 504592,
+            "externalBytes": 2919587,
+            "arrayBuffersBytes": 2493307
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 288260096,
+              "heapUsedBytes": 79551858,
+              "externalBytes": 74587552,
+              "arrayBuffersBytes": 35884810
+            },
+            "after": {
+              "rssBytes": 275451904,
+              "heapUsedBytes": 80056450,
+              "externalBytes": 77507139,
+              "arrayBuffersBytes": 38378117
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "2D fixture is embedded in the XY plane of a 3D world with 0.05 m box depth and zero z gravity/velocity.",
+            "Distance joints are spring approximations; compare their stability separately from Box2D's fixed-length distance joint.",
+            "Snapshot capture and restoration use native Rapier world snapshots."
+          ]
+        },
+        {
+          "engine": "rapier3d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "joints-distance-chain-16",
+          "bodyCount": 17,
+          "jointCount": 16,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 20.98505600000135,
+            "median": 21.383984000000055,
+            "max": 25.312560999998823
+          },
+          "setupMs": {
+            "median": 1.3963389999989886
+          },
+          "stepLatencyMs": {
+            "p50": 0.022795000000769505,
+            "p95": 0.027227999999013264,
+            "p99": 0.06882599999880767
+          },
+          "checkpointStateHash": "7b439042e4fbb16edf4eaeafc9d62ae0f26f55d65b7019c670d8ca0a21edeb85",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            20567,
+            19903,
+            19903
+          ],
+          "memoryDelta": {
+            "rssBytes": 6029312,
+            "heapUsedBytes": 0,
+            "externalBytes": 1801940,
+            "arrayBuffersBytes": 1801940
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 275451904,
+              "heapUsedBytes": 80056450,
+              "externalBytes": 77507139,
+              "arrayBuffersBytes": 38378117
+            },
+            "after": {
+              "rssBytes": 281481216,
+              "heapUsedBytes": 80056450,
+              "externalBytes": 79309079,
+              "arrayBuffersBytes": 40180057
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "2D fixture is embedded in the XY plane of a 3D world with 0.05 m box depth and zero z gravity/velocity.",
+            "Distance joints are spring approximations; compare their stability separately from Box2D's fixed-length distance joint.",
+            "Snapshot capture and restoration use native Rapier world snapshots."
+          ]
+        },
+        {
+          "engine": "rapier3d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "joints-revolute-chain-08",
+          "bodyCount": 9,
+          "jointCount": 8,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 14.518415999998979,
+            "median": 14.65940799999953,
+            "max": 14.906424000000698
+          },
+          "setupMs": {
+            "median": 0.5941280000006373
+          },
+          "stepLatencyMs": {
+            "p50": 0.017109000000345986,
+            "p95": 0.02156499999910011,
+            "p99": 0.05331400000068243
+          },
+          "checkpointStateHash": "a128b1d87e2c494aab674c7d38188c3e0f875c6a6361cd4d3456c07c96dc35cf",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            11503,
+            11159,
+            11159
+          ],
+          "memoryDelta": {
+            "rssBytes": 1404928,
+            "heapUsedBytes": 401007,
+            "externalBytes": -6062367,
+            "arrayBuffersBytes": -6367548
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 281481216,
+              "heapUsedBytes": 80056450,
+              "externalBytes": 79309079,
+              "arrayBuffersBytes": 40180057
+            },
+            "after": {
+              "rssBytes": 282886144,
+              "heapUsedBytes": 80457457,
+              "externalBytes": 73246712,
+              "arrayBuffersBytes": 33812509
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "2D fixture is embedded in the XY plane of a 3D world with 0.05 m box depth and zero z gravity/velocity.",
+            "Distance joints are spring approximations; compare their stability separately from Box2D's fixed-length distance joint.",
+            "Snapshot capture and restoration use native Rapier world snapshots."
+          ]
+        },
+        {
+          "engine": "rapier3d-deterministic-compat",
+          "version": "0.21.0",
+          "fixtureId": "snapshot-replay-mixed-012",
+          "bodyCount": 12,
+          "jointCount": 0,
+          "steps": 240,
+          "elapsedMs": {
+            "min": 14.644595000001573,
+            "median": 15.046267999998236,
+            "max": 26.07772599999953
+          },
+          "setupMs": {
+            "median": 0.3632519999991928
+          },
+          "stepLatencyMs": {
+            "p50": 0.01772500000151922,
+            "p95": 0.02383199999894714,
+            "p99": 0.04603500000303029
+          },
+          "checkpointStateHash": "fa3dee4cc865ce6e33e7fc07cea2f9b719a6f09d967c5e1888097276968a1585",
+          "repeatDeterminism": {
+            "identicalFinalHash": true,
+            "identicalCheckpointHashes": true
+          },
+          "snapshotBytes": [
+            9588,
+            9396,
+            9396,
+            9396,
+            9396
+          ],
+          "memoryDelta": {
+            "rssBytes": -3960832,
+            "heapUsedBytes": 0,
+            "externalBytes": 1414292,
+            "arrayBuffersBytes": 1414292
+          },
+          "memorySamples": {
+            "before": {
+              "rssBytes": 282886144,
+              "heapUsedBytes": 80457457,
+              "externalBytes": 73246712,
+              "arrayBuffersBytes": 33812509
+            },
+            "after": {
+              "rssBytes": 278925312,
+              "heapUsedBytes": 80457457,
+              "externalBytes": 74661004,
+              "arrayBuffersBytes": 35226801
+            }
+          },
+          "capabilities": {
+            "circles": true,
+            "boxes": true,
+            "distanceJoints": true,
+            "revoluteJoints": true,
+            "determinism": "cross-platform",
+            "nativeSnapshotRestore": true
+          },
+          "adapterNotes": [
+            "2D fixture is embedded in the XY plane of a 3D world with 0.05 m box depth and zero z gravity/velocity.",
+            "Distance joints are spring approximations; compare their stability separately from Box2D's fixed-length distance joint.",
+            "Snapshot capture and restoration use native Rapier world snapshots."
+          ]
+        }
+      ]
+    }
+  ]
+}

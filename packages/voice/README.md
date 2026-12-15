@@ -8,7 +8,7 @@ The Voice Mode gateway and worker orchestration package. It provides the browser
 - **Cloud STT:** optional OpenAI-compatible transcription endpoint, called from the Rust sidecar. Audio leaves the device only when Cloud is selected.
 - **TTS:** Supertonic-3 ONNX runs in the Rust sidecar. CUDA is used when the installed ONNX Runtime exposes a working CUDA execution provider; otherwise synthesis falls back to CPU.
 - **Resource bounds:** TTS uses 1–4 intra-op threads (gateway default: 2). CUDA sessions use a per-session arena cap of 256 MiB by default, configurable with DIVEEOI_VOICE_GPU_MEMORY_MB and clamped to 128–384 MiB.
-- **No Python speech runtime:** the Python Vosk, Whisper, cloud-STT, and Supertonic worker scripts were removed. The gateway cannot spawn them or fall back to them.
+- **No Python speech runtime:** the Python Vosk, Whisper, cloud-STT, and Supertonic worker scripts were removed. The gateway cannot spawn them or fall back to them. A source scan of the Voice gateway, native sidecar and server bridge found no Python STT/TTS subprocess path.
 - **App bridge:** the main server forwards assistant text deltas to the gateway and routes recognized student transcripts to the active session.
 - **Session isolation:** the main server issues one-time tickets. The gateway validates its shared bridge token, binds sockets to a session/channel, permits only one active microphone lease, and routes transcripts/audio only to the owning channel. The gateway binds to loopback by default.
 - **Interaction:** draft-first input, manual Hear, language/engine settings, interruption handling, and explicit session-rejection UI states are implemented in the app/gateway path.
@@ -29,11 +29,13 @@ From the repository root:
     bun --cwd packages/voice test
     bun --cwd packages/voice run dev
 
-The gateway requires the Rust sidecar at packages/learning/native/voice/target/release/divee-voice and an ONNX Runtime shared library. Set ORT_DYLIB_PATH when the runtime is not discoverable in standard system library directories. A CUDA-enabled ONNX Runtime plus its CUDA/cuDNN dependencies is required for GPU inference; a CPU-only runtime is supported and falls back to CPU automatically. No Python package or worker is required for speech inference.
+The gateway requires the Rust sidecar at packages/learning/native/voice/target/release/divee-voice and an ONNX Runtime shared library. On Linux x64, packages/learning/native/voice/scripts/fetch-models.sh installs the CPU runtime (Microsoft.ML.OnnxRuntime 1.32.0), its provider-shared library, libvosk, and the model assets into the voice data directory. The Rust sidecar discovers ONNX Runtime in DIVEEOI_VOICE_LIB_DIR and LD_LIBRARY_PATH, or through an explicit ORT_DYLIB_PATH. A CUDA-enabled ONNX Runtime plus its CUDA/cuDNN dependencies is required for GPU inference; a CPU-only runtime is supported and falls back to CPU automatically. No Python package or worker is required for speech inference.
 
-## Verification — 2026-12-06
+## Verification — 2026-12-07
 
-- Voice unit suite: **33 tests / 87 assertions** across render coordination, access control/channel leases, autocorrection, and streaming chunking.
+- Voice package typecheck passes; the package suite passes 37 tests.
+- Standalone packaged gateway compiled and started from the staged voice-data layout; /healthz returned ok and an unauthenticated render request returned 401.
+- Voice unit suite: **37 tests** across render coordination, access control/channel leases, autocorrection, and streaming chunking.
 - Server bridge test: **1 test / 16 assertions**, including authenticated audio-render forwarding.
 - Rust native Supertonic: **3.236 seconds** of 44.1 kHz audio generated in **495 ms** (RTF 0.153), 35 audio chunks, using CPU ONNX Runtime.
 - Authenticated gateway route: health returned 200; missing bridge token returned 401; authenticated POST /voice/render-audio returned 200 and a valid mono 44.1 kHz PCM16 WAV (358,662 bytes, 4.066 seconds).

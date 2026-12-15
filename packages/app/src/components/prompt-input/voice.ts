@@ -1,6 +1,8 @@
 import { createEffect, on, onCleanup, createSignal } from "solid-js"
 import { createStore } from "solid-js/store"
 import { authFetch } from "@/utils/auth-client"
+import { createVoiceBargeInGate } from "./voice-barge-in"
+import { createVoicePlaybackTurnGuard } from "./voice-playback-turn"
 
 /**
  * Voice-mode client for the prompt input (M1).
@@ -23,10 +25,16 @@ export interface VoiceClientOptions {
   sessionID: () => string | undefined
   sttEngine: () => "local" | "cloud"
   sttLang: () => "auto" | "en" | "ar"
+  autoCorrect?: () => boolean
+  autoSpeak?: () => boolean
+  ttsSpeed?: () => number
+  ttsVoice?: () => string
   /** Prefer CUDA for native Supertonic TTS when the installed ONNX Runtime supports it. */
   gpu?: () => boolean
   /** Draft mode: gateway keeps the HUD listening; the pill holds the draft for review. */
   draftMode?: () => boolean
+  /** Abort the attached LLM session when the user explicitly interrupts spoken output. */
+  onInterrupt?: () => void | Promise<void>
   /** Recognized transcript ready for the prompt input (already auto-corrected). */
   onFinal: (text: string, lang: "en" | "ar") => void
 }
@@ -62,6 +70,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
   // ---------------------------------------------------------------- audio ---
   let ttsSampleRate = 44100
   const playback = { ctx: null as AudioContext | null, queue: [] as AudioBufferSourceNode[], nextTime: 0 }
+  const playbackTurns = createVoicePlaybackTurnGuard()
 
   function playbackCtx(): AudioContext | null {
     try {
@@ -101,7 +110,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
     }
   }
 
-  function stopAllPlayback() {
+  function stopAllPlayback(clearTurn = true) {
     for (const src of [...playback.queue]) {
       try {
         src.stop()
@@ -111,9 +120,11 @@ export function createVoiceClient(options: VoiceClientOptions) {
     }
     playback.queue.length = 0
     playback.nextTime = 0
+    if (clearTurn) playbackTurns.clear()
   }
 
   // ------------------------------------------------------------------ mic ---
+  const bargeInGate = createVoiceBargeInGate({ minimumSpeechFrames: 2 })
   const mic = {
     stream: null as MediaStream | null,
     node: null as ScriptProcessorNode | null,
@@ -150,6 +161,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
     mic.on = true
     mic.silenceMs = 0
     mic.sawSpeech = false
+    bargeInGate.reset()
     processor.onaudioprocess = (event) => {
       if (!mic.on) return
       const input = event.inputBuffer.getChannelData(0)
@@ -158,6 +170,9 @@ export function createVoiceClient(options: VoiceClientOptions) {
       // endpointing: 600ms of silence after speech triggers a flush
       let peak = 0
       for (let i = 0; i < input.length; i++) peak = Math.max(peak, Math.abs(input[i]))
+      if (bargeInGate.observe(peak, VOICE_THRESHOLD, store.status === "speaking")) {
+        bargeIn()
+      }
       if (peak > VOICE_THRESHOLD) {
         mic.sawSpeech = true
         mic.silenceMs = 0
@@ -166,6 +181,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
         if (mic.silenceMs >= ENDPOINT_SILENCE_MS) {
           mic.sawSpeech = false
           mic.silenceMs = 0
+          bargeInGate.reset()
           send({ type: "stt-flush" })
         }
       }
@@ -190,6 +206,37 @@ export function createVoiceClient(options: VoiceClientOptions) {
   function send(obj: Record<string, unknown>, target: WebSocket | null = ws) {
     if (target && target.readyState === WebSocket.OPEN) target.send(JSON.stringify(obj))
   }
+
+  function sendVoiceConfig(target: WebSocket | null = ws) {
+    send(
+      {
+        type: "voice-config",
+        sttEngine: options.sttEngine(),
+        sttLang: options.sttLang(),
+        autoCorrect: options.autoCorrect?.() ?? true,
+        autoSpeak: options.autoSpeak?.() ?? true,
+        speed: options.ttsSpeed?.() ?? 1.05,
+        voice: options.ttsVoice?.() ?? "M1",
+        draftMode: options.draftMode?.(),
+        gpu: options.gpu?.() ?? true,
+      },
+      target,
+    )
+  }
+
+  // Settings are reactive. Keep a connected voice session in sync rather than
+  // only reading values once when the websocket first opens.
+  createEffect(() => {
+    options.sttEngine()
+    options.sttLang()
+    options.autoCorrect?.()
+    options.autoSpeak?.()
+    options.ttsSpeed?.()
+    options.ttsVoice?.()
+    options.gpu?.()
+    options.draftMode?.()
+    if (ws?.readyState === WebSocket.OPEN) sendVoiceConfig(ws)
+  })
 
   function handleMessage(m: Record<string, any>) {
     switch (m.type) {
@@ -232,19 +279,48 @@ export function createVoiceClient(options: VoiceClientOptions) {
       case "session-student":
         options.onFinal(String(m.text ?? ""), m.lang === "ar" ? "ar" : "en")
         break
-      case "tts-audio":
+      case "teacher-chunk": {
+        const turnID = typeof m.turnId === "string" ? m.turnId : null
+        if (playbackTurns.current() !== turnID) {
+          stopAllPlayback()
+          playbackTurns.adopt(turnID)
+        }
+        break
+      }
+      case "tts-audio": {
+        const turnID = typeof m.turnId === "string" ? m.turnId : undefined
+        if (!playbackTurns.acceptsAudio(turnID)) break
         playPcmChunk(String(m.b64 ?? ""))
         break
-      case "tts-interrupted":
+      }
+      case "tts-interrupted": {
+        const turnID = typeof m.turnId === "string" ? m.turnId : undefined
+        if (!playbackTurns.acceptsControl(turnID)) break
         stopAllPlayback()
         resolveSpeakers()
         break
+      }
       case "tts-done":
+        // A reply can contain multiple independently styled speech segments.
+        // Resolve only when the gateway confirms that the whole queue drained.
+        break
+      case "tts-pause": {
+        const turnID = typeof m.turnId === "string" ? m.turnId : undefined
+        if (!playbackTurns.acceptsAudio(turnID)) break
+        const ctx = playbackCtx()
+        const durationMs = Number(m.durationMs)
+        if (ctx && Number.isFinite(durationMs)) {
+          playback.nextTime = Math.max(playback.nextTime, ctx.currentTime) + Math.min(1500, Math.max(0, durationMs)) / 1000
+        }
+        break
+      }
+      case "tts-complete":
+      case "tts-cancelled": {
+        const turnID = typeof m.turnId === "string" ? m.turnId : undefined
+        if (!playbackTurns.finish(turnID)) break
         resolveSpeakers()
         break
-      case "tts-cancelled":
-        resolveSpeakers()
-        break
+      }
       default:
         break
     }
@@ -311,17 +387,7 @@ export function createVoiceClient(options: VoiceClientOptions) {
         },
         socket,
       )
-      send(
-        {
-          type: "voice-config",
-          sttEngine: options.sttEngine(),
-          sttLang: options.sttLang(),
-          autoCorrect: true,
-          draftMode: options.draftMode?.(),
-          gpu: options.gpu?.() ?? true,
-        },
-        socket,
-      )
+      sendVoiceConfig(socket)
       setStore("status", "idle")
       setStore("notice", null)
       void startMic().catch((error: unknown) => {
@@ -427,18 +493,26 @@ export function createVoiceClient(options: VoiceClientOptions) {
   /** Toggle from the mic pill. Tapping while the teacher speaks = barge-in. */
   function toggle() {
     if (store.status === "speaking") {
-      stopAllPlayback()
-      send({ type: "barge-in" })
+      bargeIn()
       return
     }
     if (store.status === "off") void enable()
     else void disable()
   }
 
-  /** Stop teacher audio now and cancel the gateway's TTS queue (barge-in). */
+  /** Stop spoken output immediately and abort the attached LLM turn. */
   function bargeIn() {
-    stopAllPlayback()
+    // Keep the turn identity until the gateway's interruption acknowledgement
+    // arrives, but reject all further PCM immediately.
+    playbackTurns.cancel()
+    stopAllPlayback(false)
+    resolveSpeakers()
     send({ type: "barge-in" })
+    const sessionID = options.sessionID()
+    if (!sessionID || !options.onInterrupt) return
+    void Promise.resolve(options.onInterrupt()).catch(() => {
+      setStore("notice", "Could not interrupt the active DiveeOI response.")
+    })
   }
 
   /**

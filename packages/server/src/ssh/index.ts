@@ -240,7 +240,9 @@ export const node = LayerNode.make(layer, [Config.node, AgentTask.node])
  */
 export const maybeStart = Effect.fn("SshServer.maybeStart")(function* () {
   const configService = yield* Config.Service
-  const config = yield* configService.get()
+  // The SSH listener is process-wide and starts before any workspace context
+  // exists. Its settings therefore belong to global config, not Config.get().
+  const config = yield* configService.getGlobal()
   const settings = config.ssh ?? {}
   const enabled =
     process.env.DIVEEOI_SSH_ENABLED === undefined

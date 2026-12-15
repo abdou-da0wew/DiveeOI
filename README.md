@@ -29,7 +29,7 @@ Targeted Learning and the distilled query encoder are configurable features. The
 
 ### Requirements
 
-- **Bun 1.3.14** (pinned by the repository's `packageManager` field)
+- **Bun 1.4.5** (pinned by the repository's `packageManager` field)
 - **Node.js 22 or newer** for secondary tooling
 - A supported Linux/macOS development environment; the server's Node SQLite bridge exists for secondary runtime paths, but Bun is the primary development/runtime path
 

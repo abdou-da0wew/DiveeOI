@@ -1,12 +1,14 @@
 # CONTEXT — DiveeOI current engineering hand-off
 
-- **Snapshot:** 2026-12-04
+- **Snapshot:** 2026-12-15 current-checkout overlay; sections below retain historical feature-audit notes from 2026-12-04
 - **Repository:** `/home/ababado/DiveeOI-ai-learning-update`
-- **Branch:** `feature/tl-coenx-binary`
-- **Source checkpoint:** `0864839`
+- **Current branch:** `task/voice-browser-e2e`
+- **Current HEAD:** `5c3c309` (COX-3.2 commit; COX-3.3 changes are uncommitted)
+- **Current Coenx handoff:** `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`
+- **Current Coenx context:** `context.md`
 - **Runtime:** repository-local Bun at `~/.bun/bin/bun`; the exact version was not recorded during this documentation refresh
 
-This file is the current source and verification hand-off. `WORKLOG.md` remains chronological, `CHANGELOG.md` records release-facing changes, and `DECISIONS.md` records durable technical choices. Previous deployment observations are historical and remain in the dated release hand-offs; do not infer the current running service version from this checkout.
+`WORKLOG.md` remains chronological, `CHANGELOG.md` records release-facing changes, and `DECISIONS.md` records durable technical choices. This file preserves the wider DiveeOI feature context and older 2026-12-04 audit details. For the active Coenx implementation state, do not use those historical branch/HEAD references: read `context.md`, the current dated Coenx handoff above, and the live execution tracker. Previous deployment observations are historical; do not infer the current running service version from this checkout.
 
 ## Repository and deployment state
 

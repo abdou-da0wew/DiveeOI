@@ -482,10 +482,15 @@ export function DialogConnectProvider(props: { provider: string }) {
       }
 
       setFormStore("error", undefined)
+      const methodIndex = store.methodIndex
+      if (methodIndex === undefined) {
+        setFormStore("error", language.t("common.requestFailed"))
+        return
+      }
       const result = await serverSDK()
         .client.provider.oauth.callback({
           providerID: props.provider,
-          method: store.methodIndex,
+          method: methodIndex,
           code,
         })
         .then((value) => (value.error ? { ok: false as const, error: value.error } : { ok: true as const }))
@@ -535,10 +540,15 @@ export function DialogConnectProvider(props: { provider: string }) {
 
     onMount(() => {
       void (async () => {
+        const methodIndex = store.methodIndex
+        if (methodIndex === undefined) {
+          if (alive.value) dispatch({ type: "auth.error", error: language.t("common.requestFailed") })
+          return
+        }
         const result = await serverSDK()
           .client.provider.oauth.callback({
             providerID: props.provider,
-            method: store.methodIndex,
+            method: methodIndex,
           })
           .then((value) => (value.error ? { ok: false as const, error: value.error } : { ok: true as const }))
           .catch((error) => ({ ok: false as const, error }))

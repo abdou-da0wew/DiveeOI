@@ -1,0 +1,647 @@
+{
+  "schemaVersion": 1,
+  "id": "joints-distance-chain-16",
+  "category": "joints",
+  "description": "One anchored chain with 16 distance constraints",
+  "coordinateSystem": "stage-pixels-y-down",
+  "unitScale": {
+    "pixelsPerMeter": 100
+  },
+  "fixedTimeStepSeconds": 0.016666666666666666,
+  "durationSteps": 240,
+  "gravity": [
+    0,
+    240
+  ],
+  "bodies": [
+    {
+      "id": "anchor",
+      "shape": "box",
+      "position": [
+        160,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mass": 0,
+      "isStatic": true,
+      "restitution": 0.05,
+      "friction": 0.5
+    },
+    {
+      "id": "link-00",
+      "shape": "box",
+      "position": [
+        188,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-01",
+      "shape": "box",
+      "position": [
+        216,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-02",
+      "shape": "box",
+      "position": [
+        244,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-03",
+      "shape": "box",
+      "position": [
+        272,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-04",
+      "shape": "box",
+      "position": [
+        300,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-05",
+      "shape": "box",
+      "position": [
+        328,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-06",
+      "shape": "box",
+      "position": [
+        356,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-07",
+      "shape": "box",
+      "position": [
+        384,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-08",
+      "shape": "box",
+      "position": [
+        412,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-09",
+      "shape": "box",
+      "position": [
+        440,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-10",
+      "shape": "box",
+      "position": [
+        468,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-11",
+      "shape": "box",
+      "position": [
+        496,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-12",
+      "shape": "box",
+      "position": [
+        524,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-13",
+      "shape": "box",
+      "position": [
+        552,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-14",
+      "shape": "box",
+      "position": [
+        580,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    },
+    {
+      "id": "link-15",
+      "shape": "box",
+      "position": [
+        608,
+        80
+      ],
+      "velocity": [
+        0,
+        0
+      ],
+      "size": [
+        24,
+        12
+      ],
+      "mass": 1,
+      "restitution": 0.05,
+      "friction": 0.5,
+      "angle": 0
+    }
+  ],
+  "joints": [
+    {
+      "id": "distance-00",
+      "type": "distance",
+      "bodyA": "anchor",
+      "bodyB": "link-00",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-01",
+      "type": "distance",
+      "bodyA": "link-00",
+      "bodyB": "link-01",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-02",
+      "type": "distance",
+      "bodyA": "link-01",
+      "bodyB": "link-02",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-03",
+      "type": "distance",
+      "bodyA": "link-02",
+      "bodyB": "link-03",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-04",
+      "type": "distance",
+      "bodyA": "link-03",
+      "bodyB": "link-04",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-05",
+      "type": "distance",
+      "bodyA": "link-04",
+      "bodyB": "link-05",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-06",
+      "type": "distance",
+      "bodyA": "link-05",
+      "bodyB": "link-06",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-07",
+      "type": "distance",
+      "bodyA": "link-06",
+      "bodyB": "link-07",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-08",
+      "type": "distance",
+      "bodyA": "link-07",
+      "bodyB": "link-08",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-09",
+      "type": "distance",
+      "bodyA": "link-08",
+      "bodyB": "link-09",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-10",
+      "type": "distance",
+      "bodyA": "link-09",
+      "bodyB": "link-10",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-11",
+      "type": "distance",
+      "bodyA": "link-10",
+      "bodyB": "link-11",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-12",
+      "type": "distance",
+      "bodyA": "link-11",
+      "bodyB": "link-12",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-13",
+      "type": "distance",
+      "bodyA": "link-12",
+      "bodyB": "link-13",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-14",
+      "type": "distance",
+      "bodyA": "link-13",
+      "bodyB": "link-14",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    },
+    {
+      "id": "distance-15",
+      "type": "distance",
+      "bodyA": "link-14",
+      "bodyB": "link-15",
+      "anchorA": [
+        0,
+        0
+      ],
+      "anchorB": [
+        0,
+        0
+      ],
+      "restLength": 28,
+      "frequencyHz": 4,
+      "dampingRatio": 0.1
+    }
+  ],
+  "inputLog": [],
+  "snapshots": [
+    {
+      "id": "joints-distance-chain-16-step-0",
+      "completedSteps": 0
+    },
+    {
+      "id": "joints-distance-chain-16-step-120",
+      "completedSteps": 120
+    },
+    {
+      "id": "joints-distance-chain-16-step-240",
+      "completedSteps": 240
+    }
+  ]
+}

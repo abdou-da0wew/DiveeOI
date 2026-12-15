@@ -150,3 +150,68 @@ test("grounding retry returns one repair prompt, then falls back to a final warn
   expect(final.retryPrompt).toBeUndefined()
   expect(final.note).toContain("could not be verified")
 })
+
+test("verifier checks quoted spans in the final answer against the cited chunk", async () => {
+  resetRetrieved("quoted-session")
+  recordRetrieved("quoted-session", [chunkId])
+  const row = await store.db.get("SELECT text FROM chunks WHERE id = ?", chunkId)
+  const groundedSpan = String(row.text).slice(0, 48).trim()
+  expect(groundedSpan.length).toBeGreaterThan(4)
+
+  const good = await verifyAnswerNote({
+    sessionId: "quoted-session",
+    answer: `The source states "${groundedSpan}" [${chunkId}].`,
+  })
+  expect(good).toBeNull()
+
+  const fabricated = await verifyAnswerNote({
+    sessionId: "quoted-session",
+    answer: `The source states "this fabricated passage is not present in the book" [${chunkId}].`,
+  })
+  expect(fabricated).toContain("quoted text does not match")
+})
+
+test("verifier fails closed when the book database is unavailable", async () => {
+  const runtime = {
+    dataDir: dir,
+    modelDir: join(dir, "models"),
+    booksStore: { available: false, db: null },
+    manifest: PINNED_MANIFEST,
+  }
+  setRuntime(runtime as any)
+  try {
+    const result = await verifyAnswer({
+      sessionId: "missing-db-session",
+      answer: `A cited statement [${chunkId}].`,
+    })
+    expect(result.verified).toBe(false)
+    expect(result.note).toContain("could not be verified")
+    expect(result.retryPrompt).toBeUndefined()
+  } finally {
+    setRuntime({ dataDir: dir, modelDir: join(dir, "models"), booksStore: store, manifest: PINNED_MANIFEST })
+  }
+})
+
+test("verifier fails closed when the book database query fails", async () => {
+  const runtime = {
+    dataDir: dir,
+    modelDir: join(dir, "models"),
+    booksStore: {
+      available: true,
+      db: { all: async () => { throw new Error("injected database failure") } },
+    },
+    manifest: PINNED_MANIFEST,
+  }
+  setRuntime(runtime as any)
+  try {
+    const result = await verifyAnswer({
+      sessionId: "database-error-session",
+      answer: `A cited statement [${chunkId}].`,
+    })
+    expect(result.verified).toBe(false)
+    expect(result.note).toContain("could not be verified")
+    expect(result.note).toContain("injected database failure")
+  } finally {
+    setRuntime({ dataDir: dir, modelDir: join(dir, "models"), booksStore: store, manifest: PINNED_MANIFEST })
+  }
+})

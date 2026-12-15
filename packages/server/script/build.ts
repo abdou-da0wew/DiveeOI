@@ -215,6 +215,102 @@ if (shouldBuildBinary) {
     },
   })
 
+  // The voice gateway is a separate companion executable so packaged DiveeOI
+  // can start it without depending on a Bun installation or a source checkout.
+  const gatewaySource = path.resolve(dir, "../voice/src/server.ts")
+  const gatewayName = item.os === "win32" ? "diveeoi-voice-gateway.exe" : "diveeoi-voice-gateway"
+  const gatewayBuild = await Bun.build({
+    entrypoints: [gatewaySource],
+    tsconfig: path.resolve(dir, "../voice/tsconfig.json"),
+    target: "bun",
+    format: "esm",
+    minify: true,
+    sourcemap: sourcemapsFlag ? "linked" : "none",
+    compile: {
+      autoloadBunfig: false,
+      autoloadDotenv: false,
+      autoloadTsconfig: true,
+      autoloadPackageJson: true,
+      target: name.replace(pkg.name, "bun") as any,
+      outfile: `dist/${name}/bin/${gatewayName}`,
+      windows: {},
+    },
+  })
+  if (!gatewayBuild.success) {
+    for (const message of gatewayBuild.logs) console.error(message)
+    throw new Error(`Voice gateway build failed for ${name}`)
+  }
+
+  // The compiled gateway resolves its browser files beside the executable.
+  // Keep the demo UI as ordinary static assets rather than expecting source-tree
+  // files to exist inside the standalone binary's runtime environment.
+  const voiceWebDir = path.resolve(dir, "../voice/web")
+  const packagedVoiceWebDir = path.join(dir, `dist/${name}/bin/web`)
+  if (!fs.existsSync(path.join(voiceWebDir, "index.html"))) {
+    throw new Error("Voice web UI is missing: " + voiceWebDir)
+  }
+  fs.cpSync(voiceWebDir, packagedVoiceWebDir, { recursive: true })
+
+  // Keep the Rust sidecar and its model installer beside the gateway. Model
+  // weights are fetched on first setup rather than bloating every platform
+  // package by hundreds of megabytes.
+  const voiceDataDir = path.join(dir, `dist/${name}/bin/voice-data`)
+  fs.mkdirSync(path.join(voiceDataDir, "bin"), { recursive: true })
+  fs.mkdirSync(path.join(voiceDataDir, "scripts"), { recursive: true })
+  const nativeVoiceDir = path.resolve(dir, "../learning/native/voice")
+  const nativeVoiceBuildBinary = path.resolve(
+    dir,
+    "../../artifacts/runtime-supplies/voice/linux-x64/build-output/divee-voice",
+  )
+  const nativeVoiceBuildMetadata = path.resolve(
+    dir,
+    "../../artifacts/runtime-supplies/voice/linux-x64/build-output/divee-voice.build.json",
+  )
+  const nativeVoiceBinary =
+    process.platform === "linux" && process.arch === "x64" && fs.existsSync(nativeVoiceBuildBinary)
+      ? nativeVoiceBuildBinary
+      : path.join(
+          nativeVoiceDir,
+          "target/release",
+          process.platform === "win32" ? "divee-voice.exe" : "divee-voice",
+        )
+  const fetchVoiceModels = path.join(nativeVoiceDir, "scripts/fetch-models.sh")
+  const updateVoiceManifest = path.join(nativeVoiceDir, "scripts/update-supply-manifest.py")
+  const voiceManifestTemplate = path.join(nativeVoiceDir, "scripts/supply-manifest.template.json")
+  if (item.os === process.platform && item.arch === process.arch && !item.abi && fs.existsSync(nativeVoiceBinary)) {
+    fs.copyFileSync(nativeVoiceBinary, path.join(voiceDataDir, "bin", gatewayName.endsWith(".exe") ? "divee-voice.exe" : "divee-voice"))
+    if (nativeVoiceBinary === nativeVoiceBuildBinary && fs.existsSync(nativeVoiceBuildMetadata)) {
+      fs.copyFileSync(
+        nativeVoiceBuildMetadata,
+        path.join(voiceDataDir, "bin/divee-voice.build.json"),
+      )
+    }
+  }
+  if (fs.existsSync(fetchVoiceModels)) {
+    fs.copyFileSync(fetchVoiceModels, path.join(voiceDataDir, "scripts/fetch-models.sh"))
+    fs.chmodSync(path.join(voiceDataDir, "scripts/fetch-models.sh"), 0o755)
+  }
+  if (fs.existsSync(updateVoiceManifest)) {
+    fs.copyFileSync(updateVoiceManifest, path.join(voiceDataDir, "scripts/update-supply-manifest.py"))
+  }
+  if (fs.existsSync(voiceManifestTemplate)) {
+    fs.copyFileSync(voiceManifestTemplate, path.join(voiceDataDir, "scripts/supply-manifest.template.json"))
+  }
+  await Bun.file(path.join(voiceDataDir, "README.md")).write([
+    "# DiveeOI Voice Runtime Data",
+    "",
+    "The gateway is bundled as diveeoi-voice-gateway. Native speech weights are separate runtime data and are not embedded in the executable.",
+    "",
+    "On Linux x64, run scripts/fetch-models.sh to install the Vosk models, libvosk, ONNX Runtime 1.32.0 CPU libraries, Supertonic ONNX models, and voice styles. The matching Rust sidecar is installed at bin/divee-voice.",
+    "",
+    "The installer includes update-supply-manifest.py and supply-manifest.template.json so a clean voice-data directory can create its manifest after fetching assets. Setup requires bash, curl, tar, unzip, sha256sum, and Python 3; Python is used only for supply metadata and is not part of speech inference.",
+    "",
+    "Set DIVEEOI_VOICE_DATA_DIR to this directory if it is relocated. Set DIVEEOI_VOICE_SUPPLY_BASE_URL to a collection root to fetch immutable downloads through your R3/CDN origin.",
+    "",
+    "For cross-platform releases, publish the matching Rust sidecar in bin/ and retain the same models/ and lib/ structure.",
+    "",
+  ].join("\n"))
+
   // Smoke test: verify binary runs and outputs --version
   if (item.os === process.platform && item.arch === process.arch && !item.abi) {
     const binaryPath = path.join(dir, `dist/${name}/bin/diveeoi`)

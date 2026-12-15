@@ -1310,6 +1310,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
   }
 
   const [voiceDraft, setVoiceDraft] = createSignal<string | null>(null)
+  const [voiceSettingsOpen, setVoiceSettingsOpen] = createSignal(false)
   const clearVoiceDraft = () => {
     const draft = voiceDraft()
     if (!draft) return
@@ -1323,8 +1324,18 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
     sessionID: () => props.controls.session.id,
     sttEngine: () => settings.voice.sttEngine(),
     sttLang: () => settings.voice.sttLang(),
+    autoCorrect: () => settings.voice.autoCorrect(),
+    autoSpeak: () => settings.voice.autoSpeak(),
+    ttsSpeed: () => settings.voice.ttsSpeed(),
+    ttsVoice: () => settings.voice.ttsVoice(),
     draftMode: () => true,
     gpu: () => settings.voice.gpu(),
+    onInterrupt: async () => {
+      const sessionID = props.controls.session.id
+      if (!sessionID) return
+      const result = await sdk().client.session.abort({ sessionID })
+      if (result.error) throw result.error
+    },
     onFinal: (text) => {
       // Draft only: the transcript NEVER submits itself. It lands in the
       // prompt input for the user to review, edit and send manually.
@@ -1898,6 +1909,121 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
                       aria-label={language.t("prompt.action.voiceMode")}
                     />
                   </Tooltip>
+                  <KobaltePopover
+                    open={voiceSettingsOpen()}
+                    onOpenChange={setVoiceSettingsOpen}
+                    placement="top-start"
+                    gutter={8}
+                    modal={false}
+                  >
+                    <KobaltePopover.Trigger as="button">
+                      <span
+                        data-action="prompt-voice-settings"
+                        class="flex size-7 items-center justify-center rounded-md text-v2-icon-icon-muted transition-colors hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-icon-icon-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-v2-border-border-focus"
+                        aria-label="Voice settings"
+                        title="Voice settings"
+                      >
+                        <Icon name="sliders" size="small" />
+                      </span>
+                    </KobaltePopover.Trigger>
+                    <KobaltePopover.Portal>
+                      <KobaltePopover.Content
+                        class="w-[296px] overflow-hidden rounded-xl border border-v2-border-border-muted bg-v2-background-bg-layer-01 p-3 shadow-[var(--v2-elevation-floating)] focus:outline-none"
+                        onOpenAutoFocus={(event) => event.preventDefault()}
+                      >
+                        <div class="mb-3 flex items-center justify-between gap-3">
+                          <div class="min-w-0">
+                            <div class="text-[13px] font-semibold text-v2-text-text-base">Voice mode</div>
+                            <div class="mt-0.5 text-[11px] text-v2-text-text-faint">Speech input and spoken replies</div>
+                          </div>
+                          <span class="flex items-center gap-1.5 rounded-full bg-v2-background-bg-contrast px-2 py-1 text-[10px] text-v2-text-text-muted">
+                            <span class="size-1.5 rounded-full" classList={{
+                              "bg-v2-icon-icon-success": voice.store.status === "listening" || voice.store.status === "speaking",
+                              "bg-v2-icon-icon-accent": voice.store.status === "idle" || voice.store.status === "thinking" || voice.store.status === "connecting",
+                              "bg-v2-icon-icon-muted": voice.store.status === "off" || voice.store.status === "error",
+                            }} />
+                            {voice.store.status}
+                          </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                          <label class="flex min-w-0 flex-col gap-1 text-[11px] text-v2-text-text-muted">
+                            Recognition engine
+                            <select
+                              value={settings.voice.sttEngine()}
+                              onChange={(event) => settings.voice.setSttEngine(event.currentTarget.value as "local" | "cloud")}
+                              class="h-8 min-w-0 rounded-md border border-v2-border-border-muted bg-v2-background-bg-base px-2 text-[12px] text-v2-text-text-base outline-none focus:border-v2-border-border-focus"
+                            >
+                              <option value="local">On-device</option>
+                              <option value="cloud">Cloud transcription</option>
+                            </select>
+                          </label>
+                          <label class="flex min-w-0 flex-col gap-1 text-[11px] text-v2-text-text-muted">
+                            Language
+                            <select
+                              value={settings.voice.sttLang()}
+                              onChange={(event) => settings.voice.setSttLang(event.currentTarget.value as "auto" | "en" | "ar")}
+                              class="h-8 min-w-0 rounded-md border border-v2-border-border-muted bg-v2-background-bg-base px-2 text-[12px] text-v2-text-text-base outline-none focus:border-v2-border-border-focus"
+                            >
+                              <option value="auto">Auto detect</option>
+                              <option value="en">English</option>
+                              <option value="ar">Arabic</option>
+                            </select>
+                          </label>
+                          <label class="col-span-2 flex min-w-0 flex-col gap-1 text-[11px] text-v2-text-text-muted">
+                            Voice style
+                            <select
+                              value={settings.voice.ttsVoice()}
+                              onChange={(event) => settings.voice.setTtsVoice(event.currentTarget.value)}
+                              class="h-8 rounded-md border border-v2-border-border-muted bg-v2-background-bg-base px-2 text-[12px] text-v2-text-text-base outline-none focus:border-v2-border-border-focus"
+                            >
+                              <For each={["M1", "M2", "M3", "M4", "M5", "F1", "F2", "F3", "F4", "F5"]}>
+                                {(voiceName) => <option value={voiceName}>{voiceName}</option>}
+                              </For>
+                            </select>
+                          </label>
+                          <label class="col-span-2 flex flex-col gap-1 text-[11px] text-v2-text-text-muted">
+                            <span class="flex items-center justify-between">
+                              <span>Speaking speed</span>
+                              <span class="tabular-nums text-v2-text-text-base">{settings.voice.ttsSpeed().toFixed(2)}×</span>
+                            </span>
+                            <input
+                              type="range"
+                              min="0.7"
+                              max="1.5"
+                              step="0.05"
+                              value={settings.voice.ttsSpeed()}
+                              onInput={(event) => settings.voice.setTtsSpeed(Number(event.currentTarget.value))}
+                              class="h-4 w-full accent-[var(--v2-text-text-base)]"
+                            />
+                          </label>
+                        </div>
+                        <div class="my-3 h-px bg-v2-border-border-muted" />
+                        <div class="grid grid-cols-2 gap-x-3 gap-y-2">
+                          <label class="flex items-center gap-2 text-[11px] text-v2-text-text-base">
+                            <input type="checkbox" checked={settings.voice.autoSpeak()} onChange={(event) => settings.voice.setAutoSpeak(event.currentTarget.checked)} />
+                            Speak replies
+                          </label>
+                          <label class="flex items-center gap-2 text-[11px] text-v2-text-text-base">
+                            <input type="checkbox" checked={settings.voice.autoCorrect()} onChange={(event) => settings.voice.setAutoCorrect(event.currentTarget.checked)} />
+                            Correct transcripts
+                          </label>
+                          <label class="flex items-center gap-2 text-[11px] text-v2-text-text-base">
+                            <input type="checkbox" checked={settings.voice.liveDraft()} onChange={(event) => settings.voice.setLiveDraft(event.currentTarget.checked)} />
+                            Live transcript
+                          </label>
+                          <label class="flex items-center gap-2 text-[11px] text-v2-text-text-base">
+                            <input type="checkbox" checked={settings.voice.gpu()} onChange={(event) => settings.voice.setGpu(event.currentTarget.checked)} />
+                            Prefer GPU
+                          </label>
+                        </div>
+                        <Show when={voice.store.notice}>
+                          <div class="mt-3 rounded-md border border-v2-border-border-muted bg-v2-background-bg-base px-2.5 py-2 text-[11px] leading-4 text-v2-text-text-muted">
+                            {voice.store.notice}
+                          </div>
+                        </Show>
+                      </KobaltePopover.Content>
+                    </KobaltePopover.Portal>
+                  </KobaltePopover>
                   <Show when={showAgentControl()}>
                     <ComposerAgentControl state={agentControlState()} />
                   </Show>

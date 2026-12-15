@@ -1,6 +1,12 @@
 import { Effect, Schema } from "effect"
 import * as Tool from "../tool"
 import DESCRIPTION from "./http-request.txt"
+import {
+  clampHttpRequestTimeout,
+  readResponseBodyLimited,
+  responseHeadersForTool,
+  validateHttpRequestInput,
+} from "./http-request-policy"
 
 export const Parameters = Schema.Struct({
   url: Schema.String.annotate({ description: "The URL to request (must be http or https)" }),
@@ -95,6 +101,21 @@ export const HttpRequestTool = Tool.define(
               metadata: meta,
             }
           }
+          const inputProblem = validateHttpRequestInput(params)
+          if (inputProblem) {
+            return {
+              output: inputProblem,
+              title: "http_request (input rejected)",
+              metadata: {
+                url: params.url,
+                method,
+                allowlisted: isAllowlisted(parsedUrl.hostname),
+                available: false,
+                reason: "input-limit",
+                error: inputProblem,
+              } satisfies HttpRequestMetadata,
+            }
+          }
           const allowlisted = isAllowlisted(parsedUrl.hostname)
           if (!allowlisted) {
             yield* ctx.ask({
@@ -104,65 +125,93 @@ export const HttpRequestTool = Tool.define(
               metadata: { url: params.url, method, host: parsedUrl.host },
             })
           }
-          const timeoutMs = params.timeoutMs ?? 15000
+          const timeoutMs = clampHttpRequestTimeout(params.timeoutMs)
           const controller = new AbortController()
           const timer = setTimeout(() => controller.abort(), timeoutMs)
-          // Try the fetch; on failure, build a failure-meta return.
-          const fetched = yield* Effect.tryPromise(() =>
-            fetch(params.url, {
-              method,
-              headers: params.headers ?? {},
-              body: params.body,
-              signal: controller.signal,
-            }),
-          ).pipe(
-            Effect.map((response) => ({ ok: true as const, response })),
-            Effect.catch((err) => Effect.succeed({ ok: false as const, err: err as Error })),
-          )
-          clearTimeout(timer)
-          if (!fetched.ok) {
+          try {
+            // Never follow redirects automatically: each new host would need a
+            // fresh permission check, and credentials must not cross origins.
+            const fetched = yield* Effect.tryPromise(() =>
+              fetch(params.url, {
+                method,
+                headers: params.headers ?? {},
+                body: params.body,
+                redirect: "manual",
+                signal: controller.signal,
+              }),
+            ).pipe(
+              Effect.map((response) => ({ ok: true as const, response })),
+              Effect.catch((err) => Effect.succeed({ ok: false as const, err: err as Error })),
+            )
+            if (!fetched.ok) {
+              const meta: HttpRequestMetadata = {
+                url: params.url,
+                method,
+                allowlisted,
+                available: true,
+                reason: fetched.err.name,
+                error: fetched.err.message,
+              }
+              return {
+                output: "Request failed: " + fetched.err.message,
+                title: "http_request (failed: " + fetched.err.name + ")",
+                metadata: meta,
+              }
+            }
+            const response = fetched.response
+            if (response.status >= 300 && response.status < 400) {
+              yield* Effect.promise(async () => {
+                await response.body?.cancel().catch(() => undefined)
+              })
+              const meta: HttpRequestMetadata = {
+                url: params.url,
+                method,
+                status: response.status,
+                allowlisted,
+                available: true,
+                reason: "redirect-blocked",
+              }
+              return {
+                output: "Redirect blocked (HTTP " + response.status + "). Request the redirect destination separately so permissions can be checked for that host.",
+                title: "http_request (redirect blocked: " + response.status + ")",
+                metadata: meta,
+              }
+            }
+            const body = yield* Effect.tryPromise(() => readResponseBodyLimited(response)).pipe(
+              Effect.catch((err) =>
+                Effect.succeed({
+                  text: "(body read failed: " + (err as Error).message + ")",
+                  truncated: true,
+                  bytes: 0,
+                }),
+              ),
+            )
             const meta: HttpRequestMetadata = {
               url: params.url,
               method,
+              status: response.status,
               allowlisted,
               available: true,
-              reason: fetched.err.name,
-              error: fetched.err.message,
+              reason: "",
             }
             return {
-              output: `Request failed: ${fetched.err.message}`,
-              title: `http_request (failed: ${fetched.err.name})`,
+              output: JSON.stringify(
+                {
+                  status: response.status,
+                  statusText: response.statusText,
+                  headers: responseHeadersForTool(response),
+                  body: body.text,
+                  truncated: body.truncated,
+                  bodyBytes: body.bytes,
+                },
+                null,
+                2,
+              ),
+              title: method + " " + parsedUrl.host + " -> " + response.status,
               metadata: meta,
             }
-          }
-          const response = fetched.response
-          const text = yield* Effect.tryPromise(() => response.text()).pipe(
-            Effect.catch((err) => Effect.succeed(`(body read failed: ${(err as Error).message})`)),
-          )
-          const MAX = 64 * 1024
-          const truncated = text.length > MAX
-          const meta: HttpRequestMetadata = {
-            url: params.url,
-            method,
-            status: response.status,
-            allowlisted,
-            available: true,
-            reason: "",
-          }
-          return {
-            output: JSON.stringify(
-              {
-                status: response.status,
-                statusText: response.statusText,
-                headers: Object.fromEntries(response.headers.entries()),
-                body: truncated ? text.slice(0, MAX) + "\n... (truncated)" : text,
-                truncated,
-              },
-              null,
-              2,
-            ),
-            title: `${method} ${parsedUrl.host} → ${response.status}`,
-            metadata: meta,
+          } finally {
+            clearTimeout(timer)
           }
         }),
     }

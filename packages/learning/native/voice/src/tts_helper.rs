@@ -7,12 +7,10 @@
 // ============================================================================
 
 use anyhow::{bail, Context, Result};
-use hound::{SampleFormat, WavSpec, WavWriter};
 use ndarray::{Array, Array3};
 use rand_distr::{Distribution, Normal};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use serde_json;
 use std::fs::File;
 use std::io::BufReader;
 use std::path::Path;
@@ -291,7 +289,7 @@ pub fn sample_noisy_latent(
         .collect();
 
     let chunk_size = (base_chunk_size * chunk_compress) as usize;
-    let latent_len = (wav_len_max + chunk_size - 1) / chunk_size;
+    let latent_len = wav_len_max.div_ceil(chunk_size);
     let latent_dim_val = (latent_dim * chunk_compress) as usize;
 
     let mut noisy_latent = Array3::<f32>::zeros((bsz, latent_dim_val, latent_len));
@@ -309,7 +307,7 @@ pub fn sample_noisy_latent(
 
     let latent_lengths: Vec<usize> = wav_lengths
         .iter()
-        .map(|&len| (len + chunk_size - 1) / chunk_size)
+        .map(|&len| len.div_ceil(chunk_size))
         .collect();
 
     let latent_mask = length_to_mask(&latent_lengths, Some(latent_len));
@@ -324,34 +322,6 @@ pub fn sample_noisy_latent(
     }
 
     (noisy_latent, latent_mask)
-}
-
-// ============================================================================
-// WAV File I/O
-// ============================================================================
-
-pub fn write_wav_file<P: AsRef<Path>>(
-    filename: P,
-    audio_data: &[f32],
-    sample_rate: i32,
-) -> Result<()> {
-    let spec = WavSpec {
-        channels: 1,
-        sample_rate: sample_rate as u32,
-        bits_per_sample: 16,
-        sample_format: SampleFormat::Int,
-    };
-
-    let mut writer = WavWriter::create(filename, spec)?;
-
-    for &sample in audio_data {
-        let clamped = sample.max(-1.0).min(1.0);
-        let val = (clamped * 32767.0) as i16;
-        writer.write_sample(val)?;
-    }
-
-    writer.finalize()?;
-    Ok(())
 }
 
 // ============================================================================
@@ -532,37 +502,6 @@ fn split_sentences(text: &str) -> Vec<String> {
     } else {
         sentences
     }
-}
-
-// ============================================================================
-// Utility Functions
-// ============================================================================
-
-pub fn timer<F, T>(name: &str, f: F) -> Result<T>
-where
-    F: FnOnce() -> Result<T>,
-{
-    let start = std::time::Instant::now();
-    println!("{}...", name);
-    let result = f()?;
-    let elapsed = start.elapsed().as_secs_f64();
-    println!("  -> {} completed in {:.2} sec", name, elapsed);
-    Ok(result)
-}
-
-pub fn sanitize_filename(text: &str, max_len: usize) -> String {
-    // Take first max_len characters (Unicode code points, not bytes)
-    text.chars()
-        .take(max_len)
-        .map(|c| {
-            // is_alphanumeric() works with all Unicode letters and digits
-            if c.is_alphanumeric() {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect()
 }
 
 // ============================================================================
@@ -774,7 +713,7 @@ impl TextToSpeech {
 
         for (i, chunk) in chunks.iter().enumerate() {
             let (wav, duration) = self._infer(
-                &[chunk.clone()],
+                std::slice::from_ref(chunk),
                 &[lang.to_string()],
                 style,
                 total_step,
@@ -799,17 +738,6 @@ impl TextToSpeech {
         }
 
         Ok((wav_cat, dur_cat))
-    }
-
-    pub fn batch(
-        &mut self,
-        text_list: &[String],
-        lang_list: &[String],
-        style: &Style,
-        total_step: usize,
-        speed: f32,
-    ) -> Result<(Vec<f32>, Vec<f32>)> {
-        self._infer(text_list, lang_list, style, total_step, speed)
     }
 }
 
@@ -965,4 +893,45 @@ pub fn load_text_to_speech(
         vector_est_ort,
         vocoder_ort,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{chunk_text, get_text_mask, is_valid_lang, length_to_mask};
+
+    #[test]
+    fn language_validation_accepts_supported_languages_only() {
+        assert!(is_valid_lang("en"));
+        assert!(is_valid_lang("ar"));
+        assert!(!is_valid_lang("xx"));
+        assert!(!is_valid_lang("EN"));
+    }
+
+    #[test]
+    fn chunking_preserves_short_text_and_empty_input() {
+        assert_eq!(chunk_text("  Hello world.  ", None), ["Hello world."]);
+        assert_eq!(chunk_text(" \n ", None), [""]);
+    }
+
+    #[test]
+    fn chunking_respects_sentence_boundaries_and_abbreviations() {
+        let chunks = chunk_text("Dr. Smith arrived. Then he left.", Some(22));
+        assert_eq!(chunks, ["Dr. Smith arrived.", "Then he left."]);
+    }
+
+    #[test]
+    fn masks_use_requested_width_and_zero_padding() {
+        let mask = length_to_mask(&[2, 4], Some(5));
+        assert_eq!(mask.shape(), &[2, 1, 5]);
+        assert_eq!(mask[[0, 0, 0]], 1.0);
+        assert_eq!(mask[[0, 0, 1]], 1.0);
+        assert_eq!(mask[[0, 0, 2]], 0.0);
+        assert_eq!(mask[[1, 0, 3]], 1.0);
+        assert_eq!(mask[[1, 0, 4]], 0.0);
+    }
+
+    #[test]
+    fn empty_text_mask_has_zero_width() {
+        assert_eq!(get_text_mask(&[]).shape(), &[0, 1, 0]);
+    }
 }

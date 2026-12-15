@@ -77,6 +77,12 @@ export namespace ProviderTest {
           defaultModel: Effect.fn("TestProvider.defaultModel")(() =>
             Effect.succeed({ providerID: row.id, modelID: mdl.id }),
           ),
+          requestCapabilities: Effect.fn("TestProvider.requestCapabilities")(() =>
+            Effect.succeed({
+              systemViaInstructions: false,
+              preferStreamingObjectGeneration: false,
+            }),
+          ),
           ...override,
         }),
       ),

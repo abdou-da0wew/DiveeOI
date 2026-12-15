@@ -6,7 +6,7 @@ import path from "node:path"
 import { renderNativeVideo } from "../src/render/native-video"
 import type { VideoComposition } from "../src/model/types"
 
-setDefaultTimeout(30_000)
+setDefaultTimeout(120_000)
 
 const nativeBinary = path.resolve(import.meta.dir, "../native/coenx-video-native/target/release/coenx-video-native")
 const bundledImageMagick = path.resolve(import.meta.dir, "../vendor/imagemagick/linux-x64/bin/magick")

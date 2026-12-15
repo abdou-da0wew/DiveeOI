@@ -228,9 +228,7 @@ function createWorkspaceTerminalSession(
     const pty = store.all[index]
     if (!pty) return
     const next = await client.pty
-      .create({
-        title: pty.title,
-      })
+      .create({ title: pty.title })
       .catch((error: unknown) => {
         console.error("Failed to clone terminal", error)
         return undefined

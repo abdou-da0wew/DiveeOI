@@ -2,6 +2,8 @@
 
 `@diveeoi/coenx-video` is the shared code-authored video engine intended for both the general-purpose agent and Targeted Learning. Its model supports two distinct output contracts: ordinary MP4 and an interactive browser project.
 
+> **Composition v2 status (2026-12-15):** COX-3.2's hierarchical groups/prefabs model is complete as a schema/resolver deliverable. COX-3.3 constraint, physics, and private-verification types/validators are currently WIP; see `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`. These declarations do not imply a solver, physics adapter, persistent verification service, Canvas/MP4 runtime support, or a stable public package export surface. COX-3.4 CML/builder parity and COX-3.5 legacy migration remain open.
+
 ## Package layout
 
 - `packages/coenx-video/src/model/`: serializable composition types and validation.
@@ -40,9 +42,9 @@ Scenes with `physics` settings run a **live 2D world** in the player (`src/physi
 
 `setNode` overrides and physics poses are applied in both Canvas and SVG stage renderers through `src/runtime/overrides.ts`; a `color` override restyles text `color` and, on solid-fill shape nodes (rect/ellipse/button), the `fill`, so state colors and heat maps work without keyframes. The player hit-tests against the overridden geometry, so interactive targets track moved nodes. The session viewer mounts the player paused and exposes restart/play-pause in the panel header; the canvas renderer draws stage space scaled to the backing store, so compositions render correctly at any display size. `.coenx4` containers can also be unpacked entirely in the browser (`src/container/browser.ts`, PK-ZIP + `DecompressionStream`, CRC-verified) — no node APIs on the playback path.
 
-**DiveeOI integration.** The session side panel plays `.coenx4` files directly: `VideoPreviewPanel` routes them to `CoenxInteractivePanel`, which unpacks the container via the file endpoint and mounts the bundled runtime player. Completions of `coenx_video_export`, `coenx_video_pack` and `coenx_video_lesson` auto-open a preview tab.
+**DiveeOI integration.** The session side panel plays `.coenx4` files directly: `VideoPreviewPanel` routes them to `CoenxInteractivePanel`, which unpacks the container via the file endpoint and mounts the bundled runtime player. Completions of ``coenx_video_export``, ``coenx_video_pack`` and ``coenx_video_lesson`` auto-open a preview tab.
 
-**Targeted Learning integration.** `coenx-video/learning` (`createInteractiveLesson`) builds grounded lessons from TL-shaped specs: an intro scene, one retry-on-wrong quiz scene per question with live score, `tl:answer:correct` / `tl:answer:wrong` / `tl:lesson:complete` emits and a graded results scene with replay; citations ride in `provenance`. The `coenx_video_lesson` tool is on the targeted-session allowlist and documented in the grounding system prompts. The e2e in `packages/coenx-video/test/world-demo.test.ts` drives clicks, hovers, drags, live physics and collision events in headless Chromium.
+**Targeted Learning integration.** `coenx-video/learning` (`createInteractiveLesson`) builds grounded lessons from TL-shaped specs: an intro scene, one retry-on-wrong quiz scene per question with live score, `tl:answer:correct` / `tl:answer:wrong` / `tl:lesson:complete` emits and a graded results scene with replay; citations ride in `provenance`. The ``coenx_video_lesson`` tool is on the targeted-session allowlist and documented in the grounding system prompts. The e2e in `packages/coenx-video/test/world-demo.test.ts` drives clicks, hovers, drags, live physics and collision events in headless Chromium.
 
 ## Rust and resource policy
 
@@ -52,18 +54,71 @@ Render profiles cap the width/height/fps/frame/node counts, memory held by raste
 
 ## Agent skill discovery
 
-The project-level skill set is stored in `.agents/skills/`. The server's existing skill discovery scans `skills/**/SKILL.md` under `.agents`, so the following are visible as ordinary project skills:
+The project-level skill mirror is stored in `.agents/skills/` and the bundled skill source is `packages/db/src/plugin/skill/bundled/coenx-video/index.ts`. Both currently contain 20 skills:
 
-- `coenx-video` — mandatory video-production entry point and output routing.
-- `coenx-video-styles` — style library and compatibility mapping for 17 named looks.
+- `coenx-video` — production entry point and output routing.
+- `coenx-video-accessibility` — accessible controls, focus and input behavior.
 - `coenx-video-explainer-default`, `coenx-video-explainer-engaging`, `coenx-video-explainer-high-energy` — product/story formats.
-- `coenx-video-motion-broll` — transcript-aligned standalone motion inserts.
+- `coenx-video-fonts` and `coenx-video-typography` — bundled fonts, scripts and type hierarchy.
+- `coenx-video-interactive` and `coenx-video-language` — Canvas/SVG playback and restricted authoring language.
+- `coenx-video-learning` — grounded Targeted Learning lessons.
+- `coenx-video-motion-broll`, `coenx-video-motion-design`, `coenx-video-svg-motion` — motion inserts, design systems and vector animation.
 - `coenx-video-object-separation` — optional local foreground-extraction preparation.
+- `coenx-video-physics` — live 2D/3D simulation constraints.
+- `coenx-video-rendering` and `coenx-video-validation` — renderer selection, validation and delivery gates.
 - `coenx-video-sound-design` — licensed SFX, music, voice and interactive cues.
+- `coenx-video-storyboard` — scene/shot planning.
+- `coenx-video-styles` — style library and compatibility mapping for 17 named looks.
 
-The general agent can discover these skills through the existing Skill service. The canonical DiveeOI tool catalogue registers `coenx_video_capabilities` and `coenx_video_validate` through `packages/db/src/tool/builtins.ts`: the first returns the code-backed per-renderer feature matrix, and the second compiles/validates CML or JSON compositions and returns structured diagnostics. These tools use the canonical `Tool.make` / `Tools.Service.register` architecture; they do not create a parallel tool system. Their package dependencies use the server-safe `@diveeoi/coenx-video/capabilities` and `@diveeoi/coenx-video/validation` subpaths rather than importing browser-only runtime types.
+The 16-family font library is stored in `packages/coenx-video/assets/fonts/` and is embedded into interactive exports. The bundled skill index also embeds the reviewed authoring-language example, style prompt library, style capability map and font resources. Keep the workspace mirror and bundled index synchronized.
 
-The `coenx-video-rendering` skill is available project-locally and as a bundled skill. It requires agents to discover capabilities, validate, and disclose backend limitations. Preview, inspect, export, server API routes, UI authoring surface and Targeted Learning handoff remain separate integration work and must be added through the same canonical tools and permissions path.
+## Tool registries and API inventory
+
+There are currently **two active Coenx tool registration surfaces**. They serve different execution paths and must not be described as one interchangeable registry:
+
+| Execution surface | Registration path | Registered tools |
+|---|---|---|
+| Session-runner built-ins | packages/db/src/location-layer.ts composes BuiltInTools.locationLayer from packages/db/src/tool/builtins.ts | `coenx_video_capabilities`, `coenx_video_validate`, `coenx_video_inspect`, `coenx_video_reference`, `coenx_video_preview`, `coenx_video_export`, `coenx_video_pack`, `coenx_video_validate_container`, `coenx_video_lesson` |
+| Server agent registry | packages/server/src/tool/registry.ts manually initializes the corresponding Tool.Def values from packages/server/src/tool/coenx-video.ts and packages/server/src/tool/coenx-sandbox.ts; tests compare that active list with the exported COENX_TOOLS inventory | `coenx_video_capabilities`, `coenx_video_validate`, `coenx_video_export`, `coenx_video_pack`, `coenx_video_lesson`, `coenx_video_make_audio`, `coenx_video_check_frame`, `coenx_video_check_video`, `coenx_video_check_audio`, `coenx_video_verify`, `coenx_sandbox_exec` |
+
+The surfaces share five names (capabilities, validate, export, pack, lesson) but use separate implementations and schemas. inspect, reference, preview and validate_container are session-runner-only. make_audio, check_frame, check_video, check_audio and verify are server-agent-only. Tool descriptions and skills must only direct an agent to tools available in its execution surface.
+
+The server runtime registry remains an explicit manual Tool.init list. COENX_TOOLS is the canonical expected server-agent inventory used by the metadata generator; a drift test compares its IDs with the active Tool.init list. Adding/removing a server Coenx tool must update the Tool.define source, COENX_TOOLS inventory and runtime registration in one change. The direct runtime import of the aggregate array was tested and reverted because its module graph stalled during initialization. The DB built-in layer and server registry are both active but remain separate execution surfaces; do not delete or merge either surface based only on their overlapping names. `coenx_sandbox_exec` is server-agent-only and is not a replacement for ordinary shell, read, write, edit, or FileApi tools.
+
+The server API metadata is generated from the active server tool definitions and their parameter schemas:
+- docs/coenx-api-schema-manifest.json contains the JSON Schema contract and a stable SHA-256 signature for every server Coenx tool.
+- docs/coenx-api-lsp-manifest.json contains completion, hover, and signature-help metadata derived from those same IDs, descriptions, and schemas. It is the metadata input contract for Coenx language tooling; it does not claim that the LSP server is already implemented.
+- docs/coenx-video-api-reference.generated.md is the generated readable API reference.
+- docs/coenx-api-usage-examples.generated.md contains non-executable request templates derived from the exact required properties and schema hashes.
+
+Regenerate all four from the server package with bun script/coenx-api-manifest.ts; use bun script/coenx-api-manifest.ts --check in CI and before closing a schema/docs change. The generator checks COENX_TOOLS IDs against Tool.define source declarations and fails closed when a tool ID, description, or parameter schema cannot be resolved. The inventory drift test separately proves that the manual runtime Tool.init list matches COENX_TOOLS.
+
+## Generated server API reference
+
+The server-agent tool contract is published in the generated docs/coenx-video-api-reference.generated.md. Its machine-readable contracts are docs/coenx-api-schema-manifest.json and docs/coenx-api-lsp-manifest.json. Non-executable parameter templates are generated in docs/coenx-api-usage-examples.generated.md; each template carries the matching schema SHA-256 and includes only required fields. These files are generated from the canonical server tool definitions; do not edit generated metadata by hand.
+
+## Capability source of truth
+
+`packages/coenx-video/src/capabilities.ts` is the code-backed feature matrix (`schemaVersion: 1`, composition version 1). It currently declares four available CPU renderers: `static-svg`, `native-cairo`, `interactive-canvas` and `interactive-svg`. Feature support is expressed as `supported`, `partial` or `unsupported` per renderer.
+
+Important current limits:
+
+- 3D is available through deterministic CPU software projection, including perspective camera, lighting, flat/smooth shading, morph targets and physics. It is not GPU 3D.
+- GPU 3D is `planned` and the `gpu-3d` feature is `unsupported` on every current renderer.
+- `filter-effects` is partial on interactive Canvas when the browser lacks the required filter support.
+- Interactive SVG does not support video nodes.
+- CML authoring does not expose `mesh3d`; structured JSON/TypeScript composition authoring does.
+
+The current type model does not provide the full `supported` / `experimental` / `deferred` / `unavailable` lifecycle requested by the canvas-first plan. Renderer records currently use `available`; feature records use `supported` / `partial` / `unsupported`; GPU 3D is separately marked `planned`. Do not infer that a planned or unsupported feature is available from a renderer's `available` status.
+
+## Tool and documentation reconciliation rules
+
+1. Treat `COENX_VIDEO_CAPABILITIES` as the feature-support source of truth; do not restate capabilities in prompts without linking to the relevant matrix entries.
+2. Treat each live registration surface as a separate API contract. Qualify tool names by surface when schemas differ.
+3. Keep server-agent tool IDs sourced from COENX_TOOLS; derive each description and parameter schema from its Tool.define declaration. Keep the DB session-runner inventory separate.
+4. Keep the 20 project skill mirrors synchronized with `COENX_VIDEO_SKILLS`; update both in the same change when adding/removing a skill.
+5. Update this inventory, tool descriptions, skill guidance, examples and any LSP metadata in the same change as a registry/schema/capability change.
+6. Run packages/server/test/tool/coenx-video-inventory.test.ts and packages/server/test/tool/coenx-api-manifest.test.ts. They check the COENX_TOOLS inventory against the active registry, the separate DB registry, workspace/bundled skill mirrors, stale surface-specific instructions, generated schema signatures, LSP metadata and readable API-reference output.
 
 ## External research and licenses
 
@@ -108,7 +163,27 @@ The current source/evidence assessment is in [`research/FEATURE_STATUS_2026-12-0
 - The fresh 44-body physics test measured a **0.0629 ms/step median** across five runs after warm-up. This is simulation-only; it does not measure player frame time, full export throughput, FFmpeg encoding, or complete user-visible latency.
 - The older `0.0537 → 0.0392 ms/step` low-end result is historical and should not be compared directly with the fresh test without matched hardware and conditions.
 - In the packaged-binary fallback, the resolved render directory can differ from the directory served by the session file endpoint. Verify the final path from the browser/session, not only the renderer's success result.
-- `coenx_video_lesson` currently follows generic CML packing rather than an independently grounded lesson-builder flow. Presence of `bookId`/`passageId` fields alone does not verify them against the retrieval result.
-- Descriptions for `coenx_video_preview` and `coenx_video_reference` must not be treated as evidence of registration; they were not present in the inspected canonical registry.
+- ``coenx_video_lesson`` currently follows generic CML packing rather than an independently grounded lesson-builder flow. Presence of `bookId`/`passageId` fields alone does not verify them against the retrieval result.
+- Descriptions for ``coenx_video_preview`` and ``coenx_video_reference`` must not be treated as evidence of registration; they were not present in the inspected canonical registry.
 
 Full metrics still needed: render/export throughput, frame p50/p95, asset decode cost, peak memory, renderer parity, audio quality, input latency, and device coverage.
+
+## Session sandbox execution
+
+The server-agent registry exposes a dedicated ``coenx_sandbox_exec`` tool. It is deliberately separate from the ordinary `shell`, read/edit/write tools and FileApi: ordinary filesystem operations remain path-based and unchanged, while Coenx sandbox outputs are retrieved through the session artifact catalog by opaque ID.
+
+The execution contract is:
+
+| Virtual mount | Access                           | Purpose                                                       |
+| ------------- | -------------------------------- | ------------------------------------------------------------- |
+| `/workspace`  | Read-only                        | Active local project tree                                     |
+| `/inputs`     | Read-only                        | Session attachments explicitly stored in the artifact catalog |
+| `/docs`       | Read-only                        | Internal Coenx documentation                                  |
+| `/artifacts`  | Read/write, 64 MiB tmpfs         | Generated output before catalog registration                  |
+| `/tmp`        | Read/write, private 32 MiB tmpfs | Per-command scratch space                                     |
+
+The sandbox creates user, mount, PID, IPC, UTS and network namespaces, drops capabilities, hides the host home and device tree, and exposes no host network. Workspace, attachment and documentation mounts are read-only. Artifact output is exported over a dedicated pipe, path-validated, and then committed as immutable session artifacts. Symlinks and special files are rejected. The tool never returns a host path.
+
+Runtime limits are a 30 second default wall timeout (120 seconds maximum), 1 GiB virtual address space, 120 CPU seconds, 256 open file descriptors, a 64 MiB file-size limit, 64 MiB output per call and 128 files per call. The artifact catalog separately enforces 256 MiB per file and 1 GiB per session. A separate PID-count ceiling is not currently enforced; process-count limiting remains a sandbox-hardening item. Bubblewrap and prlimit are required. Missing binaries, failed namespace creation, or failed mount setup reject execution; no host-shell or plain-cwd fallback is allowed.
+
+The runtime implementation is in `packages/server/src/tool/coenx-sandbox-runtime.ts`; the server agent tool and artifact catalog bridge are in `packages/server/src/tool/coenx-sandbox.ts`. Regression coverage is in `packages/server/test/tool/coenx-sandbox-runtime.test.ts` and `coenx-sandbox-output.test.ts`.

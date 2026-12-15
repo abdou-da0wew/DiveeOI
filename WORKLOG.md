@@ -679,3 +679,242 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Recorded Coenx packaged-output/lesson-tool gaps, TL book-scope and grounding failure-mode issues, Voice gateway isolation/authentication and packaged-startup issues, and Adaptive consumer-resizing gaps.
 - Current fresh tests: `packages/voice` 18 passed / 40 assertions; adaptive tests 8 passed / 44 assertions. The Coenx physics microbenchmark median was 0.0629 ms/step under the conditions in the feature audit. Other previously completed tests are marked historical and were not rerun during this documentation-only refresh.
 - No application source code was changed. No commit or push was performed. Existing untracked `packages/app/s18-ui-probe.ts` was preserved.
+
+
+## 2026-12-07 — plan reconciliation, Effect 4 migration, security fixes and verification
+
+- Reconciled the 2026-12-05 clean Codex transcript, the 2026-11-22 master TODO, new InstanceRef/Memory/Error-boundary plans, Optimization 1.0, Retrieval V2, Voice and Coenx roadmaps against current source. Added docs/research/FEATURE_STATUS_2026-12-07.md and refreshed findings.md/TODO.md and affected plan status blocks.
+- Completed Effect 4 beta.103 compatibility changes across the 17-workspace monorepo. Root Turbo typecheck: 16/16 tasks passed. Turbo 2.9.14 emits a non-fatal bun.lock workspace-parser warning but discovers and runs all packages.
+- Package tests verified: DB 1,143 passed; Learning 334 passed/1 skipped; Memory 14 passed; Coenx 169 passed; UI 83 passed; Voice 37 passed. Native Coenx MP4 subset 8/8 passed.
+- Bun frozen/offline install passed without lockfile changes. Bun audit returned 0 advisories.
+- Targeted Learning book_search now follows the shared query-encoder/engine/settings policy; grounding quote verification receives extracted final-answer spans and fails closed on DB/verifier failures.
+- Adaptive changes: in-place I/O lane resizing, dynamic tool concurrency and PTY ticket limits, per-device diskstats caching, sysfs partition/device-mapper resolution.
+- Coenx changes: serialized native render queue; strict worktree output confinement; lesson pack provenance checks and manifest metadata. Full structured lesson flow remains open.
+- Voice changes: UI settings reach gateway code, runtime paths resolve to a packaged voice-data layout, and the build creates a companion gateway executable. Standalone Linux gateway health/auth smoke passed. Cross-target sidecars and browser mic-to-LLM-to-playback E2E are not verified.
+- Security changes: task webhooks reject private/reserved DNS answers, pin the approved IP into the socket connection, block redirects, bound time and response body; http_request keeps its abort timer through response-body streaming with strict input/output bounds. A real local socket test confirmed the pinned webhook transport.
+- Browser test attempt: local Vite/server processes entered uninterruptible disk-wait before opening ports; both were stopped. Colab CLI reports 0.00 compute units and no active sessions, so external model-quality experiments are blocked.
+- No commit, push, merge or branch switch was performed. Existing untracked packages/app/s18-ui-probe.ts and packages/app/screenshots/ were preserved.
+
+
+## 2026-12-07 — SDK generator fix and root build gate
+
+- Updated the SDK OpenAPI build workaround to be idempotent: if openapi-ts emits the already-correct SSE iterator return type, accept it; if it emits the legacy generic, patch it; otherwise fail explicitly.
+- Updated the v2 compatibility export from removed FileSystemEntry to the current generated FileSystemEntryEncoded while preserving the public LocationFileSystemEntry alias.
+- packages/sdk standalone build passed: OpenAPI generation, 3 generated-client files, formatting, and TypeScript build; temporary openapi.json was removed by the successful build script.
+- Root Turbo current-target build was attempted twice. First attempt exposed the SDK patch mismatch; after the fix, the second attempt entered D-state in packages/server/script/generate-openapi.ts with severe system-wide filesystem wait (I/O PSI 83% some / 72% full, CPU iowait ~76%). Turbo was stopped to avoid increasing disk pressure. Plugin and http-recorder tasks were successful/cached; app/server bundle stages were not reached.
+
+
+- Follow-up root build retries after the SDK fix both stalled immediately in the OpenAPI generator's filesystem read (Linux D-state; I/O PSI remained >55%). Both were stopped without touching further build stages. The SDK standalone build remains green; app/server production bundling remains unverified. Root typecheck evidence predates final SDK codegen, while the SDK's own tsc passed after codegen.
+
+
+### 2026-12-12 12:42 EET — Coenx verifier, browser proof, and categorized commits
+
+- Fixed the native renderer TypeScript diagnostic in `packages/coenx-video/src/render/native.ts` by explicitly typing the normalized video-node payload as a renderer record. Coenx package typecheck now passes.
+- Re-ran official `tsgo` typechecks for Coenx, server, and app: all pass.
+- Re-ran packed-container browser reader tests (2/2), interactive Canvas/SVG browser runtime tests (2/2), app-side viewer smoke (1/1), and server verifier/path tests (16/16, 34 assertions).
+- Added an app-side viewer smoke test that packs a real `.coenx4`, routes its base64 payload through the app file-read adapter, uses the real browser decoder, and verifies runtime mounting. The SDK response is mocked; live server file-endpoint and compiled-server E2E remain open.
+- Bound verification to an immutable byte-for-byte snapshot. The verifier now records SHA-256 for both the archive and embedded `composition.json`, preserves sanitized diagnostics, and rejects invalid/missing/corrupt content.
+- Added eight required verification gates. Only artifact hash, source hash, and container structure are currently available; engine versions, capabilities, test evidence, runtime playback, and artifact-specific app preview remain pending. The server reports `VERIFYING`, and the app labels its immediate preview `DRAFT`; neither promotes a preview to `VERIFIED`.
+- Updated the Phase 0 tracker: COX-0.2 and COX-0.3 are DONE. Phase 0 remains IN_PROGRESS because COX-0.4 canonical registry reconciliation, COX-0.5 workspace/artifact sandbox, and COX-0.6 live app/file-endpoint integration are open.
+- Categorized commits: `7802dff` verifier/hash binding; `7e00050` native typing; `51cae2e` app viewer smoke; `ce2e4c9` restored the preserved inventory evidence after using a fresh commit index. The original worktree changes remain unstaged/uncommitted and protected.
+- Evidence: `docs/plans/evidence/coenx-phase0-verifier-browser-proof-2026-12-12.md`.
+
+
+### 2026-12-12 12:50 EET — canonical Coenx registry and skills audit
+
+- Inspected both active Coenx registration surfaces: DB session-runner `BuiltInTools.locationLayer` (9 tools) and server agent registry (10 tools). Five names overlap but implementations/schemas are separate. DB-only tools: inspect/reference/preview/validate_container. Server-only tools: make_audio/check_frame/check_video/check_audio/verify.
+- Confirmed `COENX_TOOLS` is exported but not consumed by the active server registry, which manually initializes the same tool set. Recorded this duplicate-list drift risk rather than silently merging registries.
+- Counted 20 workspace skill files and 20 bundled `COENX_VIDEO_SKILLS` entries. Corrected the skill README and `docs/coenx-video.md`, which previously claimed 19 and listed only seven groups.
+- Reconciled `docs/coenx-video.md` with the actual DB/server registries and the source capability matrix. Documented four CPU renderers, thirteen feature records, current CPU software 3D, planned/unsupported GPU 3D, partial Canvas filters, and interactive-SVG video-node limitations.
+- Corrected server-agent capability/validate/export descriptions that referenced DB-only `coenx_video_preview` / `coenx_video_reference`. Server guidance now uses its registered `coenx_video_check_frame` and style skill/docs.
+- COX-0.4.1–0.4.4 DONE. COX-0.4.5 remains open until automated drift checks enforce the recorded reconciliation rules. Evidence: `docs/plans/evidence/coenx-phase0-canonical-tool-inventory-2026-12-12.md`.
+
+
+### 2026-12-12 12:55 EET — automated inventory drift guard
+
+- Added `packages/server/test/tool/coenx-video-inventory.test.ts` to check server definitions against manual registration and `COENX_TOOLS`, DB tool names against the documented inventory, workspace skill names/count against the bundled index, and stale server-only preview/reference guidance.
+- Server `tsgo --noEmit` passed. Combined verifier/path/inventory regression suite: 20 passed, 0 failed, 49 assertions.
+- Updated the canonical docs/evidence to reflect the automated guard. COX-0.4.5 remains open for schema-signature generation and future LSP metadata synchronization; tool-name/docs/skill drift now has automated coverage.
+- Commit: `3c8413a test(coenx): guard tool and skill inventory drift`.
+
+
+### 2026-12-12 13:12 EET — artifact storage and file path audit
+
+- Completed COX-0.5.4 audit. `FileApi` and its handlers are active; binary reads use the rooted FileSystem service with realpath containment and MIME/base64 output. The app bridge consumes relative `outputPath` metadata and reads through the file endpoint.
+- Server QA/verification inputs now resolve through `resolveCoenxInputPath`, rejecting traversal, outside absolute paths, symlink escapes, missing files, and BunFS paths. Server typecheck passes; combined inventory/verifier/path suite: 24 passed, 0 failed, 56 assertions.
+- DB export/pack use `LocationMutation.resolve` plus permission checks and return workspace-relative resources. Server output tools use the project's `renders/` directory; output-path helper enforces canonical containment in the current protected worktree.
+- No session artifact catalog exists yet. Outputs remain path-based; stable IDs, persisted hash/MIME/size/provenance/retention, virtual mounts, quotas, cleanup and compiled-server isolation tests remain open. The FileApi file-list schema still exposes an absolute host path; remove/virtualize this in the catalog phase.
+- COX-0.5.4 DONE; COX-0.5.8 partial. COX-0.6.3 and COX-0.6.5 DONE. Evidence: `docs/plans/evidence/coenx-phase0-artifact-storage-audit-2026-12-12.md`.
+- Commit: `1882618 fix(coenx): scope media inputs to project root`.
+
+
+### 2026-12-12 13:30 EET — Bubblewrap prototype and artifact catalog contract
+
+- Added a Bubblewrap 0.11.1 Linux isolation prototype test. It launches unshared namespaces with all capabilities dropped, a read-only `/workspace`, writable `/artifacts`, private `/tmp`, fresh `/proc` and `/dev`, and no host home/device/network visibility. Regression passed: 1 test, 4 assertions; server typecheck, Oxlint and Prettier passed.
+- Important host finding: standalone `unshare -Ur` returned `Operation not permitted`, but the actual Bubblewrap `--unshare-all` invocation succeeded. Probe the exact Bubblewrap invocation, not a generic `unshare` command.
+- Documented runtime fail-closed policy: if Bubblewrap is absent or any required namespace/mount assertion fails, reject process execution with `sandbox_unavailable`; never fall back to host spawn or weaker isolation. This policy is documented, not yet wired into the command runner.
+- Defined the session artifact catalog contract: opaque IDs, session ownership, virtual paths, generated storage keys, SHA-256/MIME/size, source/tool provenance, retention states, immutable finalize protocol, quotas, cleanup/recovery, API shape and migration compatibility. Implementation remains next.
+- COX-0.5.5 and COX-0.5.6 DONE; COX-0.5.10 remains open pending actual app command-runner integration. Evidence in `docs/plans/evidence/coenx-phase0-bubblewrap-prototype-2026-12-12.md` and `docs/plans/evidence/coenx-session-artifact-catalog-contract-2026-12-12.md`.
+- Test commit: `936b2ad test(coenx): prototype bubblewrap isolation`.
+
+### 2026-12-12 13:36 EET — combined Coenx Phase 0 regression
+
+- Re-ran the combined verifier, path containment, inventory drift and Bubblewrap prototype suites after the new sandbox test landed: **25 passed, 0 failed, 60 assertions** across four files.
+- The sandbox test confirms isolated network namespace, hidden host home/devices, read-only workspace and writable artifacts. It is a primitive proof only; actual Bash/PTY command execution is not yet routed through the supervisor.
+- Current next implementation batch: session artifact catalog migration/service and a per-session Bubblewrap supervisor. Do not claim COX-0.5.7/.9/.10/.11/.12 complete until actual app command and FileApi flows use the catalog and isolation.
+
+
+### 2026-12-12 13:45 EET — initial artifact catalog schema implementation
+
+- Implemented the first persistent `session_artifact` table with additive migration and fresh-install schema bootstrap. Includes session cascade, source-artifact self-reference, unique storage keys, SHA-256/size/path checks, active virtual-path partial uniqueness, retention/listing and same-session hash indexes.
+- Added fresh-database schema test covering all 16 columns, partial unique/index metadata and both foreign keys (1 test, 7 assertions).
+- Validation: migration generator `--check` passes; DB typecheck passes; DB migration suite 16/16; new schema test 1/1; Oxlint 0 warnings/errors; Prettier clean.
+- Commit: `5fc19d5 feat(db): add session artifact catalog schema`.
+- Schema only for now. Artifact storage service, atomic staging/finalize, quota reservations, catalog API, app viewer migration and cleanup/recovery remain open.
+
+
+### 2026-12-12 13:55 EET — artifact storage service
+
+- Implemented `SessionArtifactStore.create/list/read`. Artifact IDs are opaque; storage directories are keyed by a SHA-256 of session ID; virtual paths accept only canonical `/inputs/...` or `/artifacts/...` paths. Files use exclusive staging, mode 0600, fsync and atomic rename before catalog insertion. Failed inserts remove the committed file.
+- Reads require matching session + active artifact ID, resolve storage keys under the private root, require a regular file, and verify both byte count and SHA-256. Integrity mismatch marks the catalog row `corrupt` and fails closed.
+- Added tests for create/list/read, cross-session denial, tamper quarantine and traversal rejection. Catalog schema + store tests: 3 passed, 0 failed, 22 assertions. DB typecheck, migration `--check`, Oxlint 0 warnings/errors and Prettier pass.
+- Commit: `56ae802 feat(db): add session artifact storage service`.
+- Remaining: quota reservations, attachment import, cleanup/recovery, ID-based FileApi and app viewer integration, and Bubblewrap supervisor integration.
+
+### Repository preservation note — 2026-12-12 14:20 EET
+
+- The requested commits are present in `HEAD`. The pre-existing main `.git/index.lock` is zero bytes with mtime 2026-12-08 17:34 EET; no active Git process was found. It was not removed or modified.
+- Because the main index is locked, the newly committed file paths could not be synchronized into that index. `git status` therefore reports staged deletions for some files that are present in `HEAD` and the worktree. Do not interpret those as intentional project deletions; reconcile the stale lock/index before the next normal Git operation. Existing staged/worktree changes were not reset, cleaned, stashed, or overwritten.
+
+## 2026-12-12 — Coenx artifact lifecycle continuation
+
+- Preserved the architectural boundary requested by Abdou: ordinary FileApi and filesystem tools remain path-based and independent. The Coenx viewer is intentionally not rewritten through ordinary FileApi; a separate artifact-ID API must be added for generated Coenx artifacts.
+- Extended packages/db/src/session/artifact-store.ts with session-scoped deletion (active -> pending_delete -> deleted), retention expiry cleanup, and recovery of interrupted deletes.
+- Recovery also removes only recognized artifact staging files and unreferenced art_<uuid> files inside canonical 64-hex session directories. It ignores symlinks and unrelated filenames.
+- Added regression coverage for cross-session deletion denial, explicit deletion, retention expiry, interrupted-delete recovery, and staging cleanup.
+- Validation: bun test test/session-artifact-store.test.ts from packages/db: 3 passed, 0 failed, 23 assertions.
+- Still open: atomic per-session quota reservations; separate artifact-ID HTTP endpoints and viewer migration; Bubblewrap supervisor + Bash/PTY fail-closed routing; bootstrap mount/permission injection; Bun dev/compiled parity; packed-artifact hash and agent-event bridge E2E.
+- No commit was created. The repository still has the known stale .git/index.lock and alternate-index/HEAD divergence; no lock, index, or pre-existing staged/worktree content was modified.
+- Follow-up validation after formatting: artifact store test suite remains 3/3 passing (23 assertions); `bun run typecheck` in `packages/db` passes; Prettier passes for the two changed TypeScript files.
+
+
+### 2026-12-12 — atomic quota, artifact API, viewer IDs, and packed-output bridge
+
+- COX-0.5.8a DONE: added `session_artifact_reservation` migration/table and atomic `INSERT ... SELECT` quota gate. Active, pending-delete, and corrupt artifact bytes plus unexpired reservations count against the 1 GiB session quota; expired reservations are pruned and `create()` releases its lease in a finalizer. Concurrency test proves two simultaneous 600-byte reservations cannot exceed a 1,000-byte quota.
+- COX-0.5.8b DONE: session-scoped artifact deletion uses `active -> pending_delete -> deleted`; retention cleanup and recovery finalize interrupted deletions and remove only recognized orphan staging/final files. Regression suite covers wrong-session deletion, expiry, pending-delete recovery, and staging cleanup.
+- COX-0.5.5 DONE: added a separate `/session/:sessionID/artifact` API group for list/read/delete by opaque ID, with server-side hash verification and base64 content response. Generated SDK methods use explicit `sessionID` + `artifactID`. Ordinary `FileApi` and filesystem operations were not changed. Handler contract test verifies response fields, no host path disclosure, cross-session read denial, deletion, and empty post-delete listing.
+- COX-0.6.3 DONE: `coenx_video_pack`/`coenx_video_lesson` now register packed bytes in the artifact catalog and return `artifactID`. App Coenx viewer reads through `client.artifact.read({ sessionID, artifactID })`; it does not call `client.file.read` for `.coenx4`. Missing artifact IDs produce an explicit failure, never a path fallback.
+- COX-0.6.6 DONE: added a real pack -> catalog registration -> SHA-256/byte-equality/replacement test, plus browser-mode viewer and agent-event bridge tests. Completed pack metadata opens `video:artifact:<id>`; missing artifact IDs are rejected rather than opening a workspace path.
+- Verification: DB artifact/schema tests 6/6 passed (37 assertions); server artifact API handler + packed artifact registration tests 2/2 passed (18 assertions); app viewer + event bridge tests 3/3 passed (15 assertions); DB/server/app TypeScript checks passed; DB migration `--check` passed; generated SDK contains `/session/{sessionID}/artifact` and `/session/{sessionID}/artifact/{artifactID}` methods.
+- Manual verification boundary: the server's full live startup smoke is still blocked by an existing `InstanceState.context requires an InstanceRef` startup defect, so no live HTTP server claim is made. Handler contract, generated route shape, storage behavior, viewer behavior, and agent-event behavior were tested independently. Bun dev/compiled parity and sandbox supervisor/Bash/PTY integration remain open.
+- Normal FileApi and regular read/edit/filesystem operations remain path-based and separate from the artifact-ID API.
+
+
+### 2026-12-13 — Coenx language grammar and AST contract
+
+- Produced docs/plans/coenx-language-grammar-ast-v1.md (COX-LANG-001, contract v1.0.0) for the approved restricted TypeScript-inspired Coenx language.
+- Specified source/version identity, lexical profile, EBNF grammar, static type rules, typed AST envelope/node families, capability-gated built-ins, deterministic execution budgets, compiler pipeline, diagnostics and compatibility.
+- Manually reconciled the specification against S09 and the current script.ts, compiler.ts and model/types.ts implementation.
+- Explicitly documented that parseCoenxScript is currently a bounded literal-object parser, not the planned TypeScript-like parser/type checker. No parser implementation is claimed by the spec.
+- COX-1.4 is complete as a specification deliverable only. COX-6.2/6.3 remain implementation work.
+- No tests/builds were run for this documentation-only task. No Git staging or commits performed.
+
+### 2026-12-13 — COX-1.5 through COX-1.8 contract specifications
+
+- Added COX-SCHEMA-001 v1.0.0 in docs/plans/coenx-schema-abi-evolution-v1.md: independent version axes, compatibility classification, deterministic migration contract, runtime ABI, physics snapshots, package migration and conformance fixtures.
+- Added COX-RENDER-001 v1.0.0 in docs/plans/coenx-renderer-input-physics-contract-v1.md: coordinate spaces, units, fixed-step time, input event ordering, bounded rigid-body scope, renderer capability states and fallback semantics.
+- Added COX-SANDBOX-001 v1.0.0 in docs/plans/coenx-sandbox-threat-model-platform-contract-v1.md: threat actors/assets, trust boundaries, virtual mounts, process lifecycle, quotas, platform matrix, failure policy and security tests. It explicitly records that process-count ceiling enforcement is not yet implemented.
+- Added COX-AGENT-001 v1.0.0 in docs/plans/coenx-agent-development-private-boundary-v1.md: internal agent-development layers, canonical information graph, role/permission boundaries, skills/tool layering, public/private data allowlist and handoff workflow.
+- Updated the Coenx plan index and marked COX-1.5 through COX-1.8 complete as specification deliverables only. These do not close corresponding runtime implementation phases.
+- COX-0.4.5 and COX-0.5.12 remain separate Phase 0 gates pending final generated-metadata and packaged-runtime evidence.
+
+### 2026-12-13 — COX-0.4.5 generated contracts and Phase 0 runtime parity update
+
+- COX-0.4.5 DONE: added packages/server/script/coenx-api-manifest.ts, generating the 11 server-agent JSON Schemas + SHA-256 signatures, LSP completion/hover/signature metadata, API reference, and required-parameter request templates.
+- The generator checks Tool.define declarations against COENX_TOOLS; static tests compare that expected inventory with the active manual server Tool.init list, the DB session-runner registry, docs inventory and mirrored skills.
+- A direct runtime switch to COENX_TOOLS was reverted after its module-load graph stalled. The manual Tool.init list remains and is now guarded against drift; do not claim the server runtime consumes the aggregate array.
+- Generated metadata check passed; focused tests passed 8/8 with 156 assertions; server bun run typecheck passed.
+- Fixed process startup scope errors: Context7 and SSH use global config; MCP workspace config is deferred until lazy InstanceState initialization. The new Context7 startup-scope regression test passes.
+- Built the packaged Linux server successfully. Both Bun development server and packaged binary pass authenticated /global/health startup smoke without the missing-InstanceRef exception.
+- Sandbox runtime/output/prototype and artifact API regression suite passed on the Bun package: 9 tests, 65 assertions.
+- COX-0.5.12 remains OPEN only for the actual sandbox command + artifact-ID list/read round trip through the compiled server process. Health-only startup is not sufficient.
+- Updated root context.md, created docs/handoffs/coenx-canvas-first-agent-handoff-2026-12-13.md, and added evidence docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md.
+- COX-1.5 through COX-1.8 are checked as specification deliverables; no runtime implementation is implied. Phase 8 items are explicitly marked deferred in the tracker.
+- No staging/commit/index repair/cleanup performed. Existing staged deletions and zero-byte .git/index.lock were preserved.
+
+### 2026-12-13 — Git recovery, commits, and packaged sandbox E2E closure
+
+- Created and hash-verified a complete pre-repair recovery snapshot at `/tmp/diveeoi-recovery-20261213/`, including raw `.git` metadata, exact index, tracked patch, untracked archive, porcelain state, and restore instructions. Reconstructed the snapshot in an isolated worktree and verified exact porcelain-v2 status equality.
+- Archived the 2.4 GB runtime-supplies directory to `/var/tmp/diveeoi-recovery-20261213/artifacts.tar.zst`; checksum and decompressed tar integrity verified. The source `artifacts/` remains untracked and untouched.
+- Preserved the stale zero-byte index lock, normalized the index-delete/untracked-path collisions, replay-tested `stash@{0}` with `--index`, and retained the malformed initial stash under `refs/archive/pre-git-repair-invalid-stash`.
+- Committed the existing implementation in four Abdou-authored commits: `37abd9d` Coenx, `d4328c3` voice, `a0a637f` runtime, `c730089` superseded patch cleanup. Post-commit Git metadata and checksums are archived under `/var/tmp/diveeoi-recovery-20261213/post-commit/`.
+- Verified full typecheck (16 successful tasks), frozen-lockfile dry run, generated Coenx API manifest check, and the focused server regression suite (17 passed, 221 assertions).
+- Closed COX-0.5.12 by invoking `coenx_sandbox_exec` through the compiled packaged server using a local OpenAI-compatible test provider. The sandbox command exited 0; a 29-byte artifact was imported and read back by opaque ID with matching SHA-256; cross-session list/read isolation passed (empty list, HTTP 400 on foreign read). Full details are recorded in `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
+- Phase 0 now has 40/40 checked tasks; Phase 1 has 8/8 specification tasks checked. Phase 2 is active. The 64-process/run sandbox ceiling remains an explicit security/release blocker.
+
+### 2026-12-13 — Phase 2.1 deterministic physics fixtures
+
+- Created versioned engine-independent fixture schema, deterministic seeded generator, structural validator, content-hashed manifest and checked-in JSON corpus under `packages/coenx-video/test/fixtures/physics/v1/`.
+- Eight fixtures cover 16/64/256/512 body counts, 128 dense mixed-shape collisions, a 16-distance-joint chain, an 8-revolute-joint chain, and a 12-body seeded impulse/snapshot-replay scenario with five checkpoints.
+- Added a current `LivePhysicsWorld` replay adapter. It refuses joint fixtures rather than silently ignoring unsupported joints; replay tests compare checkpoint hashes across identical runs.
+- Verification: fixture generator `--check` passed; 7 fixture/replay tests passed (38 assertions); Coenx video package typecheck passed; Prettier check passed.
+- Pinned isolated benchmark dependencies under `packages/coenx-video/benchmarks/physics/`: `@dimforge/rapier2d-deterministic-compat@0.21.0`, `@dimforge/rapier3d-deterministic-compat@0.21.0`, and `box2d3-wasm@5.2.0`. No engine has been selected; engine benchmarking and wrapper revision verification remain open.
+- Evidence: `docs/plans/evidence/coenx-phase2-physics-fixtures-2026-12-13.md`.
+
+### 2026-12-14 — Phase 2.2/2.3 isolated physics benchmark comparison
+
+- Added isolated candidate adapters for the current custom solver, Rapier 2D deterministic WASM, Box2D 3.1 WASM and Rapier 3D deterministic WASM. All candidates consume the common fixture v1 corpus; unsupported joint constraints are never silently removed.
+- Box2D version pin was verified from source: wrapper `box2d3-wasm@4.2.0` (commit `e41bdb9`) pins Box2D submodule `0f2b024`, whose CMake metadata is version 3.1.0. The wrapper is MIT; Rapier deterministic compatibility packages are Apache-2.0. Later Box2D wrapper 5.x tags inspected during the audit pin Box2D 3.2.0 and were excluded from the 3.1 comparison.
+- Added process-isolated, order-rotated benchmark runner. Four rounds rotate candidate order; each candidate has its own sequential Bun process per round, with one warmup and three measured full-fixture repetitions (12 measured runs per candidate/fixture). Report includes module import, WASM init, package/runtime asset bytes, setup/run time, per-step percentiles, memory pressure, snapshot capture and restore data.
+- Accepted matrix: `packages/coenx-video/benchmarks/physics/results/physics-matrix-rotated-2026-12-14T00-07-50.542Z.json`. On the i5-10210U host, Box2D 3.1 led the 2D fixture matrix, especially at 256/512 bodies and both joint scenes. Rapier 2D was the stronger alternative for native snapshots. Rapier 3D added cost on the 2D workload. The custom pairwise solver degraded sharply at scale.
+- Rapier 2D/3D native snapshots were restored into fresh worlds and matched the exact saved checkpoint hashes across all fixtures/rounds. Box2D 3.1 core exposes native snapshots, but the selected `box2d3-wasm@4.2.0` wrapper does not bind them; only JSON body-state checkpoints are measured for that adapter. This is a production selection blocker until the wrapper gap is resolved or accepted explicitly.
+- Added tests for native snapshot round trips and Box2D 3.1 joint paths. Verification: package typecheck passed; 10 focused physics tests passed (50 assertions); fixture generator `--check` passed; benchmark lockfile frozen dry-run passed. Prettier check passed for benchmark sources.
+- COX-2.2 and COX-2.3 are complete. COX-2.4 browser/packaged-browser/MP4 parity, COX-2.5 dependency/license/determinism/upgrade review and COX-2.6 canonical engine selection remain open. No production engine was selected.
+- Evidence: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`.
+- Repeated the rotated matrix after correcting the aggregate JSON so candidates without a native snapshot implementation report restore verification as not applicable (`null`), not as a passing restore. The final acceptance path is now `packages/coenx-video/benchmarks/physics/results/physics-matrix-rotated-2026-12-14T00-07-50.542Z.json`; the previous 2026-12-13 rotated report remains under `results/diagnostic/`.
+
+### 2026-12-14 — COX-2.4 browser/Bun/packaged/MP4 physics parity
+
+- Added a deterministic 320×180, 30 fps 2D fixture with a moving circle, gravity and a static floor. Compared the live browser player, Bun `LivePhysicsWorld`, TypeScript fallback, standard bake simulation/Rust sidecar, actual unpacked `.coenx4` standalone player, and decoded MP4 frame 30.
+- The first collision probe found a real mismatch: live player collision separation used 0.01 px slop, while fallback and Rust bake used 0.001 px. Unified `LivePhysicsWorld` on the shared 0.001 px contract. Numeric poses and velocities then match across simulation paths to 9 decimal places.
+- Browser and packaged-browser probes drive the actual player through 30 deterministic animation frames; pixel centroids of the unique ball color match within 1.25 stage px. MP4 is rendered with `renderStandardVideo`, decoded with FFmpeg, and checked using the same centroid criterion.
+- Verification: focused parity suite 3 pass / 21 assertions; full Coenx video package suite passed; package typecheck passed; Prettier passed; Oxlint completed with one unrelated pre-existing unused `MOLECULES` warning in `scripts/bench-live-physics.ts` and zero errors.
+- Evidence: `docs/plans/evidence/coenx-phase2-renderer-parity-2026-12-14.md`. COX-2.4 is closed. COX-2.5 dependency/license/determinism/upgrade review and COX-2.6 final engine selection remain open.
+
+### 2026-12-14 — COX-2.5 dependency review and COX-2.6 canonical engine selection
+
+- Replaced the Box2D 3.2/v6.0.0 experiment as the current candidate after upstream's changelog explicitly marked v6.0.0 as carrying a performance/size regression. Queried the npm registry directly: current `latest` was `box2d3-wasm@7.0.1` (published 2026-12-11), wrapper `gitHead` `991de24f160a77d92a43be9270ba20c0b2ab2ef1`, Box2D submodule `e79427d7b2e91ee3f76face15b7b219d67eef9b6`, core version 3.3.0.
+- Updated the isolated benchmark candidate to Box2D 3.3.0 using the package `/compat` entry, added its pinned package alias and runtime asset accounting, and extended native snapshot/joint tests. The default threaded package loader did not finish in Bun; the compatibility entry initializes and passes snapshot tests.
+- Re-ran the five-candidate matrix with five isolated order rotations, one warmup and three measured repetitions/process (15 samples per candidate/fixture). Box2D 3.3.0 won all eight supported fixture categories against external 2D candidates, including 256/512 bodies, dense collisions, both joint fixtures and snapshot/replay. Runtime JS/WASM assets: 826,798 bytes vs Rapier 2D's 6,191,471 bytes.
+- Box2D 3.3 native snapshot round-trips and state hashes passed every supported fixture in all five process rounds. Official Box2D documentation marks snapshot images experimental; they must be in-memory/version-bound only. Durable replay remains deterministic input-log based. Cross-OS/architecture replay hashes remain a Phase 7 verification gate.
+- Dependency review: exact package/source pins and license files inspected; Box2D wrapper/core MIT, Rapier official deterministic compatibility packages Apache-2.0; all candidate packages declare zero runtime dependencies. A separate npm audit on the exact candidate graph returned 0 vulnerabilities at every severity.
+- Selected Box2D 3.3.0 / `box2d3-wasm@7.0.1` as the canonical 2D engine for Phase 5 adapter integration. Rapier 2D remains a tested fallback, not a second production runtime engine. Benchmark-only candidate deps remain isolated from the app runtime.
+- Updated reports: `docs/plans/evidence/coenx-phase2-physics-benchmark-2026-12-14.md`, `docs/plans/evidence/coenx-phase2-dependency-review-2026-12-14.md` and `docs/plans/evidence/coenx-phase2-engine-selection-2026-12-14.md`. COX-2.5 and COX-2.6 are complete; Phase 2 has 6/6 tasks closed.
+
+### 2026-12-14 — COX-3.1 composition v2 schema and migration contract
+
+- Inventoried the exact v1 composition surface: top-level identity/stage/scenes/audio/initial state/timeline/assets/fonts/provenance; flat ordered scene nodes; paths/clips/masks/paints; effects/animations; interaction actions; 2D/3D physics and current validation rules.
+- Mapped all JSON ingress and schema assumptions: CLI JSON, browser `composition.json` fetch, `.coenx4` browser read, pack/unpack/container validation, server tool, typed authoring, CML compiler and interactive project compiler. Renderers and validators currently assume literal v1.
+- Wrote `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`: freezes `VideoCompositionV1`, defines a distinct `VideoCompositionV2`, a pure sequential v1→v2 normalizer at ingress, canonical validation order, explicit forward-read/current-write behavior, error handling, container/CML version separation, complete field-preservation requirements, rollout sequencing and COX-3.5 acceptance matrix.
+- Explicitly deferred exact v2 field mapping for hierarchical groups/prefabs and constraint/physics/verification metadata to COX-3.2 and COX-3.3; no runtime code or serialized format was changed in this design task.
+- Updated tracker, context, handoff and plans index. Phase 3 now has 1 checked / 4 open; total COX counts are 55 checked, 42 open and 4 deferred.
+
+### 2026-12-15 — COX-3.2 hierarchical scene graph and reusable prefabs
+
+- Completed the v2 recursive scene graph model: group transforms/compositing, sibling-scoped identity, typed prefab definitions/instances, typed parameter bindings, resource scoping and stable path addresses.
+- Hardened scene/prefab resource validation by reusing existing path, clip-path, mask and paint validators across nested groups and prefab wrappers. Malformed resource collections are rejected without allowing invalid mask shapes to trigger a raw runtime exception.
+- Added bounded effect-chain validation for group and prefab-instance wrappers.
+- Made resolved trees detached from authoring input: visual nodes, group transforms/effects and prefab resource scopes are copied; bindings are applied only to cloned prefab templates.
+- Exported the versioned model and resolver through the Coenx package entry point.
+- Verification: focused tests 8/8 (40 assertions); full package suite 191/191 (696 assertions, 29 files); package typecheck PASS; package lint PASS with one existing unrelated MOLECULES warning and zero errors; Prettier and git diff --check PASS.
+- Evidence: docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md.
+- Boundary: this closes the COX-3.2 model/resolver deliverable only. Renderer/Canvas/MP4/hit-test/physics integration remains in Phases 4/5; COX-3.3/3.4/3.5 remain open.
+
+### 2026-12-15 — COX-3.3 constraint/physics/verification schema (WIP)
+
+- Resumed the Phase 3 continuation from the last COX-3.2 commit (`5c3c309`) on `task/voice-browser-e2e`; preserved the uncommitted implementation before documentation edits in `/tmp/diveeoi-resume-backup-20261215-001016/checkpoint-cox33/`. All 23 SHA-256 manifest entries verified.
+- Added schema modules for scene-addressed constraints, 2D/3D bodies/colliders/joints, SI unit scales, and private verification records. Added validators for collider/constraint/physics/verification domains and a public-composition guard that rejects private verification data. Added focused physics, edge-case, and verification tests.
+- Current WIP focused tests: 18 passed / 31 assertions. Package typecheck passed. Package lint passed with 0 errors and the existing unrelated unused `MOLECULES` warning in `scripts/bench-live-physics.ts`. Prettier and `git diff --check` passed.
+- Full package tests are NOT VERIFIED for this working tree. The attempted full run was terminated by SIGTERM and its log contains only the Bun startup line. The earlier 191 tests / 696 assertions result applies only to the committed COX-3.2 checkpoint.
+- Boundary: no constraint solver, canonical Box2D adapter, physics runtime/transform mapping, SI stage conversion, public API export review, persistent private verification store, artifact attachment, or atomic publication gate is implemented. COX-3.3 remains WIP and unchecked; COX-3.4/3.5 remain open.
+- Current evidence/handoff: `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md` and `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`.

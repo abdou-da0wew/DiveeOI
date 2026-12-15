@@ -1,0 +1,24 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@diveeoi/coenx-physics-benchmarks",
+      "dependencies": {
+        "@dimforge/rapier2d-deterministic-compat": "0.21.0",
+        "@dimforge/rapier3d-deterministic-compat": "0.21.0",
+        "box2d3-wasm": "4.2.0",
+        "box2d3-wasm-v7": "npm:box2d3-wasm@7.0.1",
+      },
+    },
+  },
+  "packages": {
+    "@dimforge/rapier2d-deterministic-compat": ["@dimforge/rapier2d-deterministic-compat@0.21.0", "", {}, "sha512-qVwHqqpRX73ktQRqiAa/0JdBfWdzsGHg8r8d+snaZB0WRXaTs3m7GU6jN+Qf3gEjMEUqk3Rc9q87yGXHkktTbA=="],
+
+    "@dimforge/rapier3d-deterministic-compat": ["@dimforge/rapier3d-deterministic-compat@0.21.0", "", {}, "sha512-n7JuU62Obljlgq+OeH2DHhTmRSjRzwuJPl54tS9pFIzVQyvXsO5CH+a5KkIRBtnFWDbg1Zicv9BulG0jfBAopA=="],
+
+    "box2d3-wasm": ["box2d3-wasm@4.2.0", "", {}, "sha512-1sZ6Y8NgYvZHeAQ2XIxNakmgCTqqP6HEm6g5ofikf+NHB8S+qsbmFRg/P/oSjqLtySrjCxZhUuHmzvrockbyKw=="],
+
+    "box2d3-wasm-v7": ["box2d3-wasm@7.0.1", "", {}, "sha512-sbZohh2vpHg4JlJv6UxVN6PDvY0KtCql7s8vfPzlTHEujyz2CG36APSywZD/WLGIgeIbaq/x4Xy4QY1w1PzHNw=="],
+  }
+}

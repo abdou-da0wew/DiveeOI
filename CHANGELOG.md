@@ -4,6 +4,9 @@ Notable changes to DiveeOI are recorded here. Unreleased work remains under **Un
 
 ## Unreleased
 
+### Added
+- **Coenx composition v2 groundwork (WIP, not release-ready):** schema/validation modules now define scene-addressed constraints, 2D/3D physics body/collider/joint contracts with explicit SI unit scales, and private verification record validation with public-composition rejection. This is not a shipped runtime capability: solver/adapter integration, persistent verification storage, artifact attachment, publication gates, CML/builder parity, and v1 migration remain open. Checkpoint: `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`.
+
 ### Changed
 - Long shell/bash output is now persisted to the OS temp dir (`os.tmpdir()/diveeoi-tool-output/tool_<id>.output`) and the tool result tells the agent the output was too long, how much was cut (bytes or lines — whichever bound hit), where the full file lives, and exactly how to re-access it with targeted commands (`grep -n` for matching text with line numbers, `sed -n 'A,Bp'` for line ranges, `head`/`tail`, `wc -l`). Agents with the task tool are additionally pointed at delegating the file processing to the explore agent. Nothing is deleted: the model sees the bounded preview, the disk keeps the full output.
 

@@ -53,5 +53,7 @@ export const migrations: DatabaseMigration.Migration[] = (
     import("./migration/20261102220154_20261102000002_preference_primary_key"),
     import("./migration/20261103001500_bootstrap_anchor_content_fts"),
     import("./migration/20261115145554_diveeoi_exam_assessments"),
+    import("./migration/20261212120803_session_artifact_catalog"),
+    import("./migration/20261212123145_session_artifact_quota_reservations"),
   ])
 ).map((module) => module.default) satisfies DatabaseMigration.Migration[]

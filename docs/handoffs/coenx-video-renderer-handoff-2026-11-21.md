@@ -1,5 +1,7 @@
 # Coenx Video Renderer - Engineering Handoff
 
+> Historical renderer-specific handoff (2026-11-21 / 2026-11-24 snapshot). For the current Canvas-first continuation, read the repository-root `context.md` and `docs/handoffs/coenx-canvas-first-agent-handoff-2026-12-13.md` first. Current task status is tracked in `docs/plans/coenx-canvas-first-interactive-simulation-TODO.md`; do not treat the status below as the live execution ledger.
+
 **Handoff date:** 2026-11-21  
 **Repository:** `/home/ababado/DiveeOI-ai-learning-update`  
 **Branch at handoff:** `dev`  

@@ -145,48 +145,28 @@ fn parse_effects(node: &Value) -> Result<Vec<Effect>, String> {
                 });
             }
             "grain" => {
-                let amount = effect
-                    .get("amount")
-                    .and_then(Value::as_f64)
-                    .unwrap_or(0.35);
-                let size = effect
-                    .get("size")
-                    .and_then(Value::as_f64)
-                    .unwrap_or(2.0);
-                let seed = effect
-                    .get("seed")
-                    .and_then(Value::as_i64)
-                    .unwrap_or(7);
+                let amount = effect.get("amount").and_then(Value::as_f64).unwrap_or(0.35);
+                let size = effect.get("size").and_then(Value::as_f64).unwrap_or(2.0);
+                let seed = effect.get("seed").and_then(Value::as_i64).unwrap_or(7);
                 if !amount.is_finite() || !(0.0..=MAX_GRAIN_AMOUNT).contains(&amount) {
                     return Err(format!(
                         "grain amount must be between 0 and {MAX_GRAIN_AMOUNT}"
                     ));
                 }
                 if !size.is_finite() || !(1.0..=MAX_GRAIN_SIZE).contains(&size) {
-                    return Err(format!(
-                        "grain size must be between 1 and {MAX_GRAIN_SIZE}"
-                    ));
+                    return Err(format!("grain size must be between 1 and {MAX_GRAIN_SIZE}"));
                 }
                 if !(0..=MAX_SEED).contains(&seed) {
-                    return Err(format!(
-                        "grain seed must be between 0 and {MAX_SEED}"
-                    ));
+                    return Err(format!("grain seed must be between 0 and {MAX_SEED}"));
                 }
-                effects.push(Effect::Grain {
-                    amount,
-                    size,
-                    seed,
-                });
+                effects.push(Effect::Grain { amount, size, seed });
             }
             "vignette" => {
                 let strength = effect
                     .get("strength")
                     .and_then(Value::as_f64)
                     .unwrap_or(0.5);
-                let radius = effect
-                    .get("radius")
-                    .and_then(Value::as_f64)
-                    .unwrap_or(0.7);
+                let radius = effect.get("radius").and_then(Value::as_f64).unwrap_or(0.7);
                 if !strength.is_finite() || !(0.0..=1.0).contains(&strength) {
                     return Err("vignette strength must be between 0 and 1".into());
                 }
@@ -586,11 +566,7 @@ pub(super) fn apply_effect_chain(
                     },
                 );
             }
-            Effect::Grain {
-                amount,
-                size,
-                seed,
-            } => {
+            Effect::Grain { amount, size, seed } => {
                 apply_grain(
                     &mut pixels,
                     surface_width,
@@ -607,8 +583,10 @@ pub(super) fn apply_effect_chain(
                     surface_width,
                     surface_height,
                     stride,
-                    geometry.x - f64::from(aabb_x),
-                    geometry.y - f64::from(aabb_y),
+                    (
+                        geometry.x - f64::from(aabb_x),
+                        geometry.y - f64::from(aabb_y),
+                    ),
                     *strength,
                     *radius,
                 );
@@ -732,8 +710,7 @@ fn apply_vignette(
     width: usize,
     height: usize,
     stride: usize,
-    center_x: f64,
-    center_y: f64,
+    center: (f64, f64),
     strength: f64,
     radius: f64,
 ) {
@@ -744,8 +721,8 @@ fn apply_vignette(
     let outer = ((width as f64).hypot(height as f64) / 2.0).max(inner + 1.0);
     for y in 0..height {
         for x in 0..width {
-            let dx = x as f64 + 0.5 - center_x;
-            let dy = y as f64 + 0.5 - center_y;
+            let dx = x as f64 + 0.5 - center.0;
+            let dy = y as f64 + 0.5 - center.1;
             let distance = dx.hypot(dy);
             if distance <= inner {
                 continue;
