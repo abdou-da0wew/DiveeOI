@@ -1,4 +1,11 @@
 import type { Scene, VideoComposition, VisualNode, NodeEffect } from "./types"
+import type { SceneConstraintV2 } from "./constraints-v2"
+import type { PhysicsWorld2DV2 } from "./physics-v2"
+import type { PhysicsWorld3DV2 } from "./physics3d-v2"
+
+export type { SceneConstraintV2 } from "./constraints-v2"
+export type { Collider2DV2, CollisionFilterV2, Joint2DV2, PhysicsWorld2DV2, RigidBody2DV2 } from "./physics-v2"
+export type { Collider3DV2, ColliderMaterial3DV2, Joint3DV2, PhysicsWorld3DV2, RigidBody3DV2 } from "./physics3d-v2"
 
 /** A local parent-space transform. Group scale is non-uniform and composition is affine. */
 export interface GroupTransformV2 {
@@ -90,8 +97,11 @@ export interface PrefabInstanceNodeV2 {
 
 /** Existing v1 visual primitives retain their established node semantics in v2. */
 export type SceneGraphNodeV2 = VisualNode | GroupNodeV2 | PrefabInstanceNodeV2
-export interface SceneV2 extends Omit<Scene, "nodes"> {
+export interface SceneV2 extends Omit<Scene, "nodes" | "physics" | "physics3d"> {
   nodes: SceneGraphNodeV2[]
+  constraints?: SceneConstraintV2[]
+  physics?: PhysicsWorld2DV2
+  physics3d?: PhysicsWorld3DV2
 }
 
 /** Versioned composition shape once schema v2 is finalized. */

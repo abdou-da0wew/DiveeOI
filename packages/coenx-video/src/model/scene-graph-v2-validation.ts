@@ -9,6 +9,8 @@ import {
 } from "./scene-graph-v2-prefab-utils"
 import { validatePrefabResources, validateSceneGraphResourceScope } from "./scene-graph-v2-resource-validation"
 import { validateEffectChain } from "./validate-effects"
+import { validateSceneGraphDomainV2 } from "./validate-scene-v2-domain"
+import { validatePublicCompositionFieldsV2 } from "./validate-public-composition-v2"
 import type {
   GroupNodeV2,
   PrefabDefinitionV2,
@@ -252,6 +254,7 @@ export function validateSceneGraphV2Parts(scene: SceneV2, prefabs: PrefabDefinit
   validateNodeList(scene.nodes, `scene ${scene?.id ?? "unknown"}`, issues, 0, budget)
   validateSceneGraphResourceScope(scene, `scene ${scene.id}`, scene.nodes, issues)
   validateInstances(scene.nodes, `scene ${scene.id}`, byId, issues)
+  validateSceneGraphDomainV2(scene, [...byId.values()], issues)
   const refs = new Set<string>()
   collectPrefabReferences(scene.nodes ?? [], refs)
   for (const ref of refs) if (!byId.has(ref)) issues.push(`scene ${scene.id} references missing prefab ${ref}`)
@@ -263,6 +266,7 @@ export function validateSceneGraphV2(composition: VideoCompositionV2) {
   if (!composition || typeof composition !== "object") throw new SceneGraphV2Error(["composition must be an object"])
   if (!Array.isArray(composition.scenes)) throw new SceneGraphV2Error(["composition scenes must be an array"])
   const issues: string[] = []
+  validatePublicCompositionFieldsV2(composition, issues)
   const budget = { count: 0 }
   const sceneIds = new Set<string>()
   for (const scene of composition.scenes) {
@@ -280,6 +284,7 @@ export function validateSceneGraphV2(composition: VideoCompositionV2) {
     validateNodeList(scene.nodes, `scene ${scene.id}`, issues, 0, budget)
     validateSceneGraphResourceScope(scene, `scene ${scene.id}`, scene.nodes, issues)
     validateInstances(scene.nodes ?? [], `scene ${scene.id}`, prefabs, issues)
+    validateSceneGraphDomainV2(scene, [...prefabs.values()], issues)
     const refs = new Set<string>()
     collectPrefabReferences(scene.nodes ?? [], refs)
     for (const ref of refs) if (!prefabs.has(ref)) issues.push(`scene ${scene.id} references missing prefab ${ref}`)
