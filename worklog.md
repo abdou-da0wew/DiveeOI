@@ -82,3 +82,7 @@ This is the chronological log for the repository-wide audit requested on 2026-12
 - Never copy environment credentials into the report. Live runtime tests use disposable XDG/HOME directories and loopback only.
 - A test failure is not automatically a product defect. Results are classified by source evidence and whether the cause is code, test assumptions, missing hardware, or deployment configuration.
 - The phrase “every single issue” is treated as a request for maximum practical coverage. A source audit cannot prove the absence of issues in every line or every deployment; remaining unverified areas are listed in records.md rather than silently marked clean.
+
+## 2026-12-15 cross-reference — Coenx continuation
+
+The active Coenx Canvas-first work is maintained separately from this repository audit log. Its current checkout/verification status is in `context.md`, the execution ledger `docs/plans/coenx-canvas-first-interactive-simulation-TODO.md`, and the COX-3.3 WIP handoff `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`. This cross-reference does not merge Coenx implementation findings into the historical Targeted Learning/source audit recorded above.

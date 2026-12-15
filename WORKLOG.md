@@ -909,3 +909,12 @@ coenx-wide, app pre-existing component-test failures unchanged (stash-verified i
 - Verification: focused tests 8/8 (40 assertions); full package suite 191/191 (696 assertions, 29 files); package typecheck PASS; package lint PASS with one existing unrelated MOLECULES warning and zero errors; Prettier and git diff --check PASS.
 - Evidence: docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md.
 - Boundary: this closes the COX-3.2 model/resolver deliverable only. Renderer/Canvas/MP4/hit-test/physics integration remains in Phases 4/5; COX-3.3/3.4/3.5 remain open.
+
+### 2026-12-15 — COX-3.3 constraint/physics/verification schema (WIP)
+
+- Resumed the Phase 3 continuation from the last COX-3.2 commit (`5c3c309`) on `task/voice-browser-e2e`; preserved the uncommitted implementation before documentation edits in `/tmp/diveeoi-resume-backup-20261215-001016/checkpoint-cox33/`. All 23 SHA-256 manifest entries verified.
+- Added schema modules for scene-addressed constraints, 2D/3D bodies/colliders/joints, SI unit scales, and private verification records. Added validators for collider/constraint/physics/verification domains and a public-composition guard that rejects private verification data. Added focused physics, edge-case, and verification tests.
+- Current WIP focused tests: 18 passed / 31 assertions. Package typecheck passed. Package lint passed with 0 errors and the existing unrelated unused `MOLECULES` warning in `scripts/bench-live-physics.ts`. Prettier and `git diff --check` passed.
+- Full package tests are NOT VERIFIED for this working tree. The attempted full run was terminated by SIGTERM and its log contains only the Bun startup line. The earlier 191 tests / 696 assertions result applies only to the committed COX-3.2 checkpoint.
+- Boundary: no constraint solver, canonical Box2D adapter, physics runtime/transform mapping, SI stage conversion, public API export review, persistent private verification store, artifact attachment, or atomic publication gate is implemented. COX-3.3 remains WIP and unchecked; COX-3.4/3.5 remain open.
+- Current evidence/handoff: `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md` and `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`.

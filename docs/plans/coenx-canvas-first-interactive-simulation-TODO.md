@@ -2,9 +2,9 @@
 
 **Plan:** coenx-canvas-first-interactive-simulation-plan.md  
 **Authorization:** Explicitly granted by the user on 2026-12-12 after approval of S01–S20.  
-**Current phase:** Phase 2 — physics selection spike.  
-**Overall status:** ACTIVE.  
-**Last updated:** 2026-12-14 (Africa/Cairo).
+**Current phase:** Phase 3 — core schema and scene graph v2.
+**Overall status:** ACTIVE.
+**Last updated:** 2026-12-15 (Africa/Cairo).
 
 This is the execution tracker for the approved plan. It is hierarchical: a parent is not complete while any child is open. Every completed implementation task needs test or inspection evidence, and every artifact-producing task records the exact output path/hash where practical.
 
@@ -151,7 +151,7 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 
 - [x] COX-3.1 Design versioned schema migration from composition v1. Contract freezes the v1 field inventory and defines versioned wire types, a pure sequential migration chain, canonical validation order, explicit container/CML version boundaries, all JSON ingress points, forward-read/current-write rollout and the COX-3.5 acceptance matrix. V2 tree/group/constraint field mappings remain deliberately gated by COX-3.2/3.3. Design: `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`.
 - [x] COX-3.2 Add hierarchical groups and reusable prefabs/components. Added v2 group/prefab types, bounded structural validation, per-scope path/clip/mask/paint validation, typed parameter bindings and deterministic detached prefab expansion. Focused coverage: 8 tests / 40 assertions; full package: 191 tests / 696 assertions; typecheck/lint pass. Evidence: docs/plans/coenx-hierarchical-groups-and-prefabs-v2.md and docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md. Renderer/MP4/physics integration remains in Phases 4/5.
-- [ ] COX-3.3 Add constraints, physics bodies/colliders/joints, and verification metadata.
+- [ ] COX-3.3 Add constraints, physics bodies/colliders/joints, and verification metadata. **IN PROGRESS, NOT ACCEPTED.** Current schema/validation groundwork covers constraint types, scene-local addresses, 2D/3D physics declarations, SI unit scales, and private verification record/public-payload checks. The three focused WIP suites pass 18 tests / 31 assertions; package typecheck, lint, Prettier and `git diff --check` pass. Full package tests are NOT VERIFIED for this working tree. No solver/runtime adapter, persistent verification store, artifact attachment or publication gate exists yet. See `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`.
 - [ ] COX-3.4 Align CML and typed builder output to the same schema.
 - [ ] COX-3.5 Test legacy v1 fixtures and explicit migration behavior.
 
@@ -381,6 +381,6 @@ This is the execution tracker for the approved plan. It is hierarchical: a paren
 - COX-0.5.12 remains OPEN. Packaged Linux build and authenticated health startup pass; Bun sandbox/artifact regression suite passes 9 tests/65 assertions. The actual sandbox + artifact-ID list/read round trip still needs to run through the compiled server process.
 - COX-0.4 parent status is DONE. COX-0.5 remains IN_PROGRESS.
 - COX-1.5 through COX-1.8 are checked as specifications only; implementation remains in later phases. Phase 8 tasks COX-8.1–COX-8.4 are marked deferred.
-- Current tracker totals: 47 checked, 50 open, 4 deferred (101 total).
+- Current tracker totals: 56 checked, 41 open, 4 deferred (101 total), matching the actual checkbox count.
 - Current entry points: context.md and docs/handoffs/coenx-canvas-first-agent-handoff-2026-12-13.md. Current Phase 0 evidence: docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md.
 - Previous 2026-12-12 notes above are historical snapshots; this dated reconciliation is the live Phase 0 status.

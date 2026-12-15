@@ -208,3 +208,17 @@ The eventual implementation is not accepted until all of these pass:
 ## 12. Implementation exit gate for COX-3.1
 
 COX-3.1 is complete when this contract is reviewed into the execution plan, the version domains and normalization boundary are unambiguous, all current v1 serialized fields and ingress points are inventoried, and COX-3.2/3.3 know which schema decisions they must finalize before COX-3.5 can write the migration. No source-code migration is expected in this task.
+
+## 13. COX-3.3 schema checkpoint — 2026-12-15 (WIP, not accepted)
+
+The current COX-3.3 implementation has begun to materialize the constraint, physics, and private-verification portions of the v2 contract. This section records the draft shape so downstream work can review it; it does not close COX-3.3 or authorize treating the draft as a stable external API.
+
+- Constraints are modeled as attach, align, follow, pin, look-at, distance, spring, path-follow, and layout variants. Node references use scene-local root-to-leaf addresses so nested groups and prefab expansions do not rely on globally unique visual-node IDs.
+- 2D physics declarations cover static/dynamic/kinematic bodies; circle, box, capsule, polygon, segment, and chain colliders; collision filters/material properties; and distance, revolute, prismatic, weld, wheel, and motor joints.
+- 3D declarations cover sphere, cuboid, capsule, cylinder, cone, and convex-hull colliders plus fixed, spherical, revolute, prismatic, rope, and spring joints. This is a type/validation contract only and does not close the deferred Phase 8 3D runtime scope.
+- Quantities use SI semantics with explicit `stageUnitsPerMeter` and `worldUnitsPerMeter` conversion scales. The actual stage/world conversion, defaults, dimensional bounds, and tolerance rules still require review and runtime wiring.
+- A private verification record models artifact/composition hashes, gate/lifecycle state, trace references, engine/environment data, test-run data, and physics diagnostics. Public composition validation rejects embedded private verification fields.
+
+Current focused validation: 18 tests / 31 assertions pass. Package typecheck, lint (zero errors; one existing unused `MOLECULES` warning), Prettier, and `git diff --check` pass. The full package suite is not verified for this working tree; the attempted invocation was interrupted and its log contains only the Bun startup banner.
+
+Still missing: constraint dependency ordering/cycle detection and solver; physics adapter/runtime and scene-transform mapping; public export review; full composition-domain validation and component schema; correct SI conversion semantics; persistent private-verification storage and authorization; artifact binding and atomic publication/rollback; CML/typed-builder parity; and frozen-v1 migration/round-trip coverage. See `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`. Keep COX-3.3 unchecked until its full acceptance gate passes.

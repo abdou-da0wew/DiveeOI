@@ -16,7 +16,7 @@ say this explicitly — do not inherit the Nov 3 test counts by implication.
 
 ## 2026-12-07 follow-up — current source and verification audit
 
-The repository-wide TODO below remains a historical snapshot from 2026-11-22. The current feature status and verification for this working tree are in docs/research/FEATURE_STATUS_2026-12-07.md. The 2026-12-04 research document remains historical evidence and does not supersede this status.
+The repository-wide TODO below remains a historical snapshot from 2026-11-22. The current feature status and verification for this working tree are in docs/research/FEATURE_STATUS_2026-12-07.md. The 2026-12-04 research document remains historical evidence and does not supersede this status. The active Coenx Canvas-first execution ledger is `docs/plans/coenx-canvas-first-interactive-simulation-TODO.md`; its current COX-3.3 WIP handoff is `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`.
 
 ### Priority 0 — session and data boundaries
 

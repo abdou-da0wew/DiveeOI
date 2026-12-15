@@ -1,159 +1,187 @@
-# Coenx continuation handoff — 2026-12-15
+# Coenx Phase 3 continuation handoff — 2026-12-15
 
-**Repository:** /home/ababado/DiveeOI-ai-learning-update
-**Branch:** task/voice-browser-e2e
-**Current execution phase:** Phase 3 — core schema and scene graph v2
-**Latest completed task:** COX-3.2 — hierarchical groups and reusable prefabs (model/resolver deliverable)
-**Next task:** COX-3.3 — constraints, physics bodies/colliders/joints and verification metadata
-**Authoritative context:** context.md
-**Execution tracker:** docs/plans/coenx-canvas-first-interactive-simulation-TODO.md
+| Field                  | Current value                                                                |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| Checkpoint             | COX-3.3 schema/validation WIP                                                |
+| Repository             | `/home/ababado/DiveeOI-ai-learning-update`                                   |
+| Branch                 | `task/voice-browser-e2e`                                                     |
+| HEAD                   | `5c3c309deed81ca2906005dc0fd64c1469c3bb2c`                                   |
+| Last completed commit  | `5c3c309 feat(coenx): add hierarchical scene graph and prefabs`              |
+| Authoritative context  | `context.md`                                                                 |
+| Execution tracker      | `docs/plans/coenx-canvas-first-interactive-simulation-TODO.md`               |
+| Current WIP checkpoint | `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md` |
 
-## 1. Start here
+## 1. Read first
 
-Read in this order:
+1. `context.md` — current repo/task context and non-negotiable preservation rules.
+2. This handoff — current state and exact continuation steps.
+3. `docs/plans/coenx-canvas-first-interactive-simulation-plan.md` — approved plan.
+4. `docs/plans/coenx-canvas-first-interactive-simulation-TODO.md` — stable task IDs and acceptance gates.
+5. `docs/plans/coenx-composition-v2-schema-and-migration-contract.md` — versioning/migration contract plus COX-3.3 draft boundary.
+6. `docs/plans/coenx-hierarchical-groups-and-prefabs-v2.md` — completed COX-3.2 design.
+7. `docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md` — historical COX-3.2 acceptance evidence.
+8. `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md` — current COX-3.3 implementation/verification snapshot.
+9. `packages/coenx-video/AGENTS.md` and the workspace quality rules before editing package code.
 
-1. context.md
-2. this handoff
-3. docs/plans/coenx-canvas-first-interactive-simulation-plan.md
-4. docs/plans/coenx-canvas-first-interactive-simulation-TODO.md
-5. docs/plans/coenx-composition-v2-schema-and-migration-contract.md
-6. docs/plans/coenx-hierarchical-groups-and-prefabs-v2.md
-7. docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md
-8. packages/coenx-video/AGENTS.md and .zcode-quality.md
+The approved plan and execution tracker remain authoritative. Model types and structural tests do not prove runtime support.
 
-The plan and tracker are authoritative. Do not infer runtime support from model types or tests that only exercise the structural resolver.
+## 2. Actual objective
 
-## 2. Reconstructed conversation and actual stopping point
+Continue the approved Canvas-first interactive simulation / educational-video project phase-by-phase. The goal is an interactive authoring, simulation, rendering, replay, artifact, and verification system rather than only an MP4 exporter. S01–S20 are approved. Preserve the separation between the current canvas-first plan and the older renderer roadmap.
 
-The supplied HAR is the conversation 6b1eafca-5390-83ea-9f03-f4ce58ed9b80, titled “Reconstruct Chat Transcript”. The extraction bundle is stored outside the repository at:
+## 3. Phase status
 
-/home/ababado/Junk/oai/chatgpt_web/6b1eafca-5390-83ea-9f03-f4ce58ed9b80/reconstructed-diveeoi-context/
+- Phase 0: DONE — 40 checked.
+- Phase 1: DONE as specification deliverables — 8 checked.
+- Phase 2: DONE — 6 checked. Box2D 3.3.0 via `box2d3-wasm@7.0.1` is selected as the Phase 5 2D adapter candidate. Rapier 2D is the measured fallback. Box2D snapshot images remain experimental/version-bound; durable replay uses deterministic input logs.
+- Phase 3: IN PROGRESS — COX-3.1 and COX-3.2 done; COX-3.3 WIP but unchecked; COX-3.4 and COX-3.5 open.
+- Phase 4: OPEN — 7 tasks.
+- Phase 5: OPEN — 6 tasks.
+- Phase 6: OPEN — 12 tasks.
+- Phase 7: OPEN — 7 tasks.
+- Phase 8: 4 items deliberately DEFERRED.
+- Phase 9: OPEN — 6 tasks.
 
-It contains Markdown, TXT, HTML, RTF, JSON, JSONL, 40 Markdown chunks, separate tool-call and tool-result records, and progress notes. It merges the two captured conversation pages by message ID and timestamp. The export contains 4,243 unique message records, 3,989 visible records, 10 user prompts, 1,984 assistant tool-call messages and 1,962 tool results. Hidden reasoning payloads and HAR authentication/request headers were intentionally not exported.
+Tracker totals remain **56 checked, 41 open, 4 deferred** (101 subtasks). COX-3.3 is not checked, so the counts do not change.
 
-The user’s underlying objective is not transcript formatting. It is to continue the approved Coenx Canvas-first interactive simulation / educational-video project phase by phase while preserving the repository and producing a complete handoff for future agents.
+## 4. Completed work before this checkpoint
 
-The HAR ends on 2026-12-14 at approximately 08:19 Africa/Cairo, during a review of Phase 2 tracker/context references after the Box2D 3.3.0 benchmark selection. The final captured action queried tracker rows, context counts and stale references. The live checkout had later commits through 08:33 on 2026-12-14, so the HAR is not a complete representation of the current checkout. Always trust current Git and files over a transcript claim.
+### Phase 0
 
-## 3. Product objective
+- 40/40 closed, including the packaged-server sandbox/artifact flow.
+- Evidence: `docs/plans/evidence/coenx-phase0-packaged-server-parity-2026-12-13.md`.
 
-Deliver an interactive Canvas-first simulation and educational-video system, not merely an MP4 exporter. The approved roadmap covers:
+### Phase 1
 
-- Versioned composition schema, a restricted authoring language and typed AST.
-- Hierarchical scene graph, reusable prefabs and later constraints.
-- Canvas2D fallback and WebGL2 acceleration with matching semantics.
-- Centralized pointer/touch/stylus/keyboard/focus routing and hit testing.
-- Deterministic rigid-body physics, input logs, snapshots, replay and browser/MP4 parity.
-- Isolated command execution, session-scoped artifact storage and fail-closed verification.
-- Internal documentation, agent skills, LSP, tools and developer workflows.
-- Private verification evidence and atomic publication/rollback.
+- 8/8 specification deliverables complete. These are contracts/specifications, not proof that every runtime exists.
 
-S01–S20 were approved. The stable COX task IDs and evidence gates in the tracker remain authoritative.
+### Phase 2
 
-## 4. Current Git and preservation state
+- Eight engine-independent physics fixtures and a five-process-round, order-rotated benchmark were used to compare candidates.
+- Box2D 3.3.0 / `box2d3-wasm@7.0.1` selected as the canonical 2D integration candidate for Phase 5. Rapier 2D remains a fallback.
+- COX-2.4 demonstrated parity across Bun live/fallback, native sidecar bake, browser, unpacked `.coenx4`, and decoded MP4 for the tested fixture.
+- Numeric state matched to 9 decimals; browser/MP4 visual centroid difference remained within 1.25 px for the tested object.
+- Evidence files are indexed in `docs/plans/INDEX.md`, including fixture, benchmark, renderer parity, dependency review, and engine selection.
 
-The live checkout was inspected before mutation:
+### Phase 3
 
-- Branch: task/voice-browser-e2e.
-- Base HEAD before this COX-3.2 continuation: 10fe5e021b0f40dd504c97076fc88bdb8613530e.
-- .git/index.lock was absent.
-- No staged changes were present.
-- The prior recovery sequence from 2026-12-13 is recorded in context.md and /tmp/diveeoi-recovery-20261213/.
-- A second safety snapshot for this continuation is at /tmp/diveeoi-resume-backup-20261215-001016/.
+- COX-3.1 completed the v1/v2 schema/migration boundary contract.
+- COX-3.2 completed recursive groups, reusable prefabs, parameter bindings, resource scoping, bounded structural validation, stable node addresses, and detached deterministic prefab expansion.
+- COX-3.2 was committed as `5c3c309`.
+- COX-3.2 evidence: 8 focused tests / 40 assertions; 191 tests / 696 assertions across the full Coenx package; typecheck/lint/format checks passed (one pre-existing unused `MOLECULES` warning).
 
-The new continuation backup contains the exact Git index, current porcelain status, tracked working-tree/index patches, HEAD and branch metadata, and all 570 files found under the pre-existing non-artifact untracked entries. A full relative-path and SHA-256 verification found 570/570 files with no missing, extra or hash-mismatched files. Subsequent Phase 3.2 edits are captured in checkpoint-phase3-2/ and its source hashes.
+## 5. Current uncommitted COX-3.3 work
 
-The 2.4 GB artifacts/ runtime-supplies directory was intentionally not copied again. Its file/size inventory is stored at artifacts.inventory.tsv in the backup directory. The previous verified archive remains documented in context.md. Do not stage or delete artifacts/.
+New model modules:
 
-Keep the Box2D upstream audit trees (.audit-box2d6 and .audit-box2d7) untracked unless an explicit artifact/document is intentionally selected for version control. Do not use git add -A or wildcard staging.
+- `packages/coenx-video/src/model/constraints-v2.ts`
+- `packages/coenx-video/src/model/physics-v2.ts`
+- `packages/coenx-video/src/model/physics3d-v2.ts`
+- `packages/coenx-video/src/model/scene-graph-v2-addresses.ts`
+- `packages/coenx-video/src/model/validate-collider2d-v2.ts`
+- `packages/coenx-video/src/model/validate-constraints-v2.ts`
+- `packages/coenx-video/src/model/validate-physics-v2-utils.ts`
+- `packages/coenx-video/src/model/validate-physics2d-v2.ts`
+- `packages/coenx-video/src/model/validate-physics3d-v2.ts`
+- `packages/coenx-video/src/model/validate-private-verification-v2.ts`
+- `packages/coenx-video/src/model/validate-public-composition-v2.ts`
+- `packages/coenx-video/src/model/validate-scene-v2-domain.ts`
+- `packages/coenx-video/src/model/verification-v2.ts`
 
-## 5. Phase status
+Modified:
 
-- Phase 0: DONE (40 checked).
-- Phase 1: DONE as specification deliverables (8 checked).
-- Phase 2: DONE (COX-2.1 through COX-2.6 checked). Box2D 3.3.0 via box2d3-wasm 7.0.1 is the selected candidate for Phase 5 adapter integration. Box2D world snapshots remain experimental/version-bound; Rapier 2D remains the tested fallback.
-- Phase 3: IN PROGRESS. COX-3.1 and COX-3.2 are checked. COX-3.3, COX-3.4 and COX-3.5 remain open.
-- Phase 4: OPEN (7 tasks).
-- Phase 5: OPEN (6 tasks).
-- Phase 6: OPEN (12 tasks).
-- Phase 7: OPEN (7 tasks).
-- Phase 8: four items intentionally DEFERRED.
-- Phase 9: OPEN (6 tasks).
+- `packages/coenx-video/src/model/types-v2.ts`
+- `packages/coenx-video/src/model/scene-graph-v2-validation.ts`
 
-Current tracker totals: 56 checked, 41 open, 4 deferred.
+New tests:
 
-## 6. COX-3.2 implementation delivered
+- `packages/coenx-video/test/scene-graph-v2-physics.test.ts`
+- `packages/coenx-video/test/scene-graph-v2-validation-edge-cases.test.ts`
+- `packages/coenx-video/test/verification-v2.test.ts`
 
-Files introduced or completed:
+### Implemented schema/validation groundwork
 
-- packages/coenx-video/src/model/types-v2.ts
-- packages/coenx-video/src/model/scene-graph-v2.ts
-- packages/coenx-video/src/model/scene-graph-v2-validation.ts
-- packages/coenx-video/src/model/scene-graph-v2-resource-validation.ts
-- packages/coenx-video/src/model/scene-graph-v2-prefab-utils.ts
-- packages/coenx-video/test/scene-graph-v2.test.ts
-- packages/coenx-video/src/index.ts exports the v2 types and resolver.
+- Constraints represented: attach, align, follow, pin, look-at, distance, spring, path-follow, layout.
+- Scene-local root-to-leaf `NodeAddressV2` references are used for nested groups/prefabs instead of assuming global node IDs.
+- 2D bodies: static/dynamic/kinematic. 2D colliders: circle, box, capsule, polygon, segment, chain. Joints: distance, revolute, prismatic, weld, wheel, motor.
+- 3D collider declarations: sphere, cuboid, capsule, cylinder, cone, convex hull. Joint declarations: fixed, spherical, revolute, prismatic, rope, spring.
+- SI quantities are used with explicit `stageUnitsPerMeter` (2D) and `worldUnitsPerMeter` (3D) scales. Runtime coordinate conversion is not wired.
+- Private verification schema includes artifact/composition hashes, lifecycle/gate statuses, traces, engine build/environment data, and test/physics diagnostics.
+- Public composition validation recursively rejects private verification fields and is called from scene graph validation.
 
-Behavior:
+This is only schema and validation groundwork. It is not a solver or runtime.
 
-- Recursive ordered groups with local transforms, opacity, visibility, z-index, clipping, masking and effects.
-- Sibling-scoped node IDs and stable scene-local root-to-leaf addresses.
-- Reusable prefab definitions and instances with typed primitive parameters and defaults.
-- Binding targets can traverse groups but cannot reach into another nested prefab’s private internals.
-- Prefab graph cycle and dependency-depth checks.
-- Group tree, definition count, sibling count, declared-node and expanded-node bounds.
-- Separate scene/prefab resource scopes for path, clip, mask and paint references.
-- Shared bounded effect-chain validation for group and prefab-instance wrappers.
-- Deterministic prefab expansion, copied templates and detached resolved objects.
+## 6. Verification at this checkpoint
 
-Verification completed:
+Run commands from `packages/coenx-video` with `/home/ababado/.bun/bin/bun`:
 
-- Focused: 8 tests passed, 0 failed, 40 assertions.
-- Entire Coenx package: 191 tests passed, 0 failed, 696 assertions across 29 files.
-- Package typecheck: passed.
-- Package lint: passed, zero errors. One unrelated existing warning remains: unused MOLECULES in scripts/bench-live-physics.ts.
-- Prettier on changed TypeScript files and git diff --check: passed.
+| Check                              | Actual result                              |
+| ---------------------------------- | ------------------------------------------ |
+| Three focused WIP test files       | **18 passed, 0 failed, 31 expect() calls** |
+| `bun run typecheck`                | **PASS**                                   |
+| `bun run lint`                     | **PASS**, 0 errors, 1 existing warning     |
+| Prettier check on touched TS files | **PASS**                                   |
+| `git diff --check`                 | **PASS**                                   |
+| Full package `bun test`            | **NOT VERIFIED**                           |
 
-See docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md.
+The existing lint warning is `MOLECULES` unused in `scripts/bench-live-physics.ts`. A previous full-package test attempt ended by SIGTERM and its log contains only the Bun startup banner. The 191/696 full-package result in the COX-3.2 evidence is not evidence for this newer working tree.
 
-## 7. Explicit non-completions
+All changed source and test files are under 300 lines. The longest are `scene-graph-v2-validation.ts` (294 lines) and `scene-graph-v2-physics.test.ts` (295 lines).
 
-COX-3.2 closes the schema/model/structural-validation/resolver deliverable. It does not mean the full product feature is available to users.
+## 7. Explicit gaps; do not claim these are done
 
-Still not implemented:
+- The new model modules are not yet exported through a stable public package API. Review the export surface deliberately.
+- No constraint solver/evaluator, dependency-cycle ordering, or runtime constraint schedule.
+- No canonical Box2D 3.3 adapter or 2D/3D physics runtime integration.
+- No mapping from body/collider/joint/constraint state to live scene graph transforms/events.
+- SI scale defaults, dimensional validation, tolerance rules, and world/stage conversions need review.
+- The planned component schema is not complete.
+- Full composition-domain validation, canonical normalization, v1 migration, and CML/typed-builder parity are not complete.
+- Private verification records have no durable store, retrieval/authorization API, artifact attachment, retention policy, or publication/rollback gate.
+- Convex hull checks are preliminary shape checks, not full engine validation.
+- Phase 8 3D runtime scope remains deferred.
+- Renderer, Canvas2D/WebGL2 parity, input routing, interaction hit-testing, physics replay, and MP4/browser parity for v2 groups/physics remain later-phase work.
 
-- Full v2 semantic composition validator for audio, assets/fonts, interactions, timeline actions, physics references, 3D data and render-profile constraints.
-- COX-3.3 constraints, physics bodies/colliders/joints and private verification metadata.
-- COX-3.4 CML and typed-builder parity.
-- COX-3.5 version-1 frozen fixtures, explicit migration and round-trip/losslessness tests.
-- Canvas/SVG/native renderer support for recursive groups, composed affine transforms and isolated group compositing.
-- Hit testing, animation, interaction dispatch and accessibility against stable node addresses.
-- MP4 export and packed .coenx4 player parity for nested groups and prefabs.
-- Physics address mapping, snapshots/replay and browser/MP4 parity against the future v2 representation.
+## 8. Backup and Git preservation
 
-The group effect chain enforces parameter/chain bounds. Group offscreen pixel-budget validation must be done by the renderer after its bounds are known. Do not mark a later runtime task complete based only on the model tests.
+The current branch and HEAD were rechecked after the prior connector failure:
 
-## 8. Next task — COX-3.3
+- `git status --short --branch` showed branch `task/voice-browser-e2e`.
+- HEAD is `5c3c309deed81ca2906005dc0fd64c1469c3bb2c`.
+- There are two modified tracked model files and the 16 new COX-3.3 model/test files listed above.
+- No staged changes were reported.
+- No `.git/index.lock` exists.
+- Existing untracked `artifacts/`, `.audit-box2d6/`, and `.audit-box2d7/` are preserved untouched.
 
-Proceed phase-by-phase; do not jump to Canvas rendering before Phase 3 is settled.
+A supplemental snapshot exists at:
+`/tmp/diveeoi-resume-backup-20261215-001016/checkpoint-cox33/`
 
-1. Re-read the approved plan sections for constraints, 2D/3D physics and verification metadata, and the schema/migration contract.
-2. Inspect all current physics types in packages/coenx-video/src/model/types.ts and the existing validator, physics world, bake/export and interactive runtime reference boundaries.
-3. Define v2 fields and address semantics for constraints, bodies, colliders, joints and verification metadata before implementation. Keep physics references path-addressed; do not assume root-level globally unique node strings.
-4. Separate authoring data from private verification records. Do not put prompts, user/session identifiers, host paths or internal trace material into public .coenx4 metadata.
-5. Add structural and semantic validation with bounded counts/ranges; reject dangling references and unsupported combinations.
-6. Add tests for groups, nested prefab instances, duplicate addresses, missing bodies/colliders/joints, invalid references, physics-only nodes and verification metadata privacy.
-7. Write evidence and update the tracker only after exact tests and acceptance criteria pass.
+It includes the current code/test files, HEAD/status metadata, tracked/staged patches, and SHA-256 manifest. All 23 manifest entries verified. This snapshot intentionally does not contain the 2.4 GB `artifacts/` tree.
 
-After COX-3.3, complete COX-3.4 and COX-3.5 before starting Phase 4.
+Do not use `git add -A`, stage audit output/artifacts, reset, clean, or rewrite existing user changes. Before any further source edits, re-read Git status and create/verify a fresh checkpoint if the working tree has changed.
 
-## 9. Working rules
+## 9. Next engineering steps
 
-- Read .zcode-quality.md before any code edit. Keep every source module under 300 lines.
-- Follow packages/coenx-video/AGENTS.md.
-- Use Bun; do not introduce npm/pnpm workflows.
-- Use Prettier for formatting; keep Oxlint/typecheck clean.
-- Preserve existing user and parallel-agent work. No reset, clean, force checkout, blanket staging or bulk formatter.
-- Check free memory and uptime before long/heavy test runs.
-- Do not claim browser behavior from unit tests. Use the exact packed package and browser/app endpoint for runtime tasks.
-- Commit coherent task-sized changesets after verification. Ensure Git author is Abdou, not an AI identity.
+1. Review schema semantics, constraints dependency ordering/cycles, and SI scale defaults/conversions.
+2. Complete missing component/domain validation and adversarial malformed-input tests.
+3. Decide public exports.
+4. Build the private verification persistence/authorization and publication-gate flow.
+5. Complete COX-3.3 acceptance criteria before checking it.
+6. Implement CML and typed-builder parity in COX-3.4.
+7. Implement frozen v1 fixtures and explicit migration/round-trip/losslessness tests in COX-3.5.
+8. Re-run the full package suite with resource monitoring, followed by typecheck, lint, Prettier, and diff checks.
+9. Continue Phases 4–9 only in tracker order; keep Phase 8 explicitly deferred.
+
+## 10. Additional queued Targeted Learning request
+
+The HCM dashboard supplied a user-authored note requesting that remaining TODOs be completed, then Targeted Learning be audited/fixed, new books ingested and embedded, the Arabic Integrated Science book added to the library, and the gates/agent prepared for reliable use. This has not been started in this checkpoint. Inspect the actual source book, library/ingestion pipeline, retrieval/embedding state, and readiness gates before implementing or claiming success.
+
+## 11. Rules for the next agent
+
+- Preserve all user and parallel-agent work.
+- Do not claim a runtime capability based on types alone.
+- Do not close a task without its acceptance evidence.
+- Keep public artifacts free of private prompts, user/session IDs, host paths, credentials, internal traces, and verification metadata.
+- Keep normal filesystem paths separate from Coenx artifact IDs.
+- Check memory/process pressure before expensive tests and builds.
+- Use targeted file staging only after review; commits must be authored as Abdou, and no commit is required just to make this handoff useful.

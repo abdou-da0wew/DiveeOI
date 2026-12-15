@@ -1,9 +1,10 @@
 # Live context: Coenx Canvas-first interactive simulation
 
-**Last reconciled:** 2026-12-15, Africa/Cairo.
+**Last reconciled:** 2026-12-15, Africa/Cairo (COX-3.3 schema/validation WIP).
 **Purpose:** authoritative continuation context for any AI agent resuming this work.  
 **Current handoff:** `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`
-**Latest evidence:** `docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md`
+**Latest checkpoint:** `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md` (WIP, not acceptance evidence)
+**Latest completed evidence:** `docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md`
 **Source conversation:** HAR capture `6b1eafca-5390-83ea-9f03-f4ce58ed9b80`, titled “Reconstruct Chat Transcript”. Full transcript bundle: `/home/ababado/Junk/oai/chatgpt_web/6b1eafca-5390-83ea-9f03-f4ce58ed9b80/reconstructed-diveeoi-context/`.
 
 ## 1. Mission and scope
@@ -61,7 +62,7 @@ The 2026-12-13 handoff contains the detailed current snapshot, test commands, im
 
 - Repository: `/home/ababado/DiveeOI-ai-learning-update`
 - Branch: `task/voice-browser-e2e`
-- Base HEAD before the 2026-12-15 COX-3.2 continuation: `10fe5e021b0f40dd504c97076fc88bdb8613530e` (includes the Box2D 3.3 selection and composition-v2 migration contract). Check `git rev-parse HEAD` for the exact tip after the COX-3.2 changeset.
+- Current HEAD: `5c3c309deed81ca2906005dc0fd64c1469c3bb2c` (`feat(coenx): add hierarchical scene graph and prefabs`). COX-3.3 work is currently uncommitted; re-check Git before changing files.
 - Environment during this continuation: Ubuntu 26.04.1 LTS, Bun 1.4.5, server TypeScript check via `tsgo --noEmit`.
 - Host RAM: 7 GiB total; check `free -h` and `uptime` before resource-intensive work.
 - Packaged server build output: `packages/server/dist/@diveeoi/server-linux-x64/bin/diveeoi` (ELF x86-64, 190,671,024 bytes at the last check).
@@ -77,7 +78,7 @@ The user explicitly authorized backup, stash, Git repair, verification and commi
 - The first malformed stash was preserved at `refs/archive/pre-git-repair-invalid-stash`; a normalized replacement stash is valid at `stash@{0}` and was replay-tested with `--index` in an isolated repository.
 - The zero-byte stale `.git/index.lock` was preserved at `.git/index.lock.stale-backup-2026-12-13`. There is no active `.git/index.lock`.
 - Phase implementation/evidence commits, all authored by Abdou: `37abd9d` Coenx pipeline/contracts; `d4328c3` voice; `a0a637f` runtime; `c730089` patch cleanup; `674f26f` packaged parity and phase handoff; `5633b36` physics fixture corpus; `ec8ee49` fixture milestone docs; `b97e175` isolated physics benchmark harness/results; `4955136` benchmark evidence/tracker/handoff. Later context/handoff pointer refresh commits are documentation-only and do not change source implementation.
-- The 2026-12-15 continuation snapshot is preserved at `/tmp/diveeoi-resume-backup-20261215-001016/`. It includes the exact index, patches, branch/HEAD metadata and all 570 non-artifact untracked files. The subsequent COX-3.2 edits are captured in `checkpoint-phase3-2/`. The 2.4 GB `artifacts/` supplies remain un-copied; their inventory is `artifacts.inventory.tsv`.
+- The 2026-12-15 continuation snapshot is preserved at `/tmp/diveeoi-resume-backup-20261215-001016/`. It includes the exact index, patches, branch/HEAD metadata and the 570 non-artifact untracked files captured at that checkpoint. COX-3.2 edits are under `checkpoint-phase3-2/`. The current COX-3.3 model/test snapshot is under `checkpoint-cox33/`; all 23 entries in its SHA-256 manifest verified. The 2.4 GB `artifacts/` supplies remain un-copied; their inventory is `artifacts.inventory.tsv`.
 
 Current recovery instructions: see `/tmp/diveeoi-recovery-20261213/RESTORE.md`. The raw `.git` archive is authoritative because this repository is shallow and a bundle-only clone did not include all parent history.
 
@@ -99,7 +100,7 @@ The tracker has 101 subtasks:
 | Phase 9 — performance/docs rollout/release | 0 | 6 | 0 |
 | **Total** | **56** | **41** | **4** |
 
-The four Phase 8 items are deliberately deferred, not forgotten. Phases 0, 1 and 2 are complete. Phase 3 is active: COX-3.1 and COX-3.2 are done; COX-3.3–3.5 remain open. Phases 4–7 and 9 remain open.
+The four Phase 8 items are deliberately deferred, not forgotten. Phases 0, 1 and 2 are complete. Phase 3 is active: COX-3.1 and COX-3.2 are done; COX-3.3 is in progress but remains unchecked; COX-3.4 and COX-3.5 remain open. Phases 4–7 and 9 remain open. Counts stay at 56 checked, 41 open, and 4 deferred.
 
 ### Phase 0 closure — COX-0.5.12 PASS
 
@@ -117,8 +118,8 @@ The compiled Linux server was driven through a real model-issued `coenx_sandbox_
 ### Phase 3 — Core schema and scene graph v2
 
 - **COX-3.1 DONE** — Defined the composition v1/v2 wire-type and migration contract, one pure version-dispatch boundary, canonical validation order, version-domain separation (composition vs `.coenx4` manifest vs CML), complete JSON ingress inventory, compatibility rollout and COX-3.5 migration test matrix. Exact v2 group/constraint field mapping remains deferred to COX-3.2/3.3. Contract: `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`.
-- **COX-3.2** Add hierarchical groups and reusable prefabs/components.
-- **COX-3.3** Add constraints, physics bodies/colliders/joints and verification metadata.
+- **COX-3.2 DONE** — hierarchical groups and reusable prefabs/components delivered as a model/resolver feature; evidence and runtime boundaries are recorded in `docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md`.
+- **COX-3.3 IN PROGRESS (unchecked)** — schema and validation groundwork exists for constraints, 2D/3D physics, and private verification records. No solver, runtime adapter, persistence store, or publication gate is implemented. Current checkpoint: `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`.
 - **COX-3.4** Align CML and typed builder output to the same schema.
 - **COX-3.5** Test legacy v1 fixtures and explicit migration behavior.
 
@@ -187,10 +188,12 @@ The compiled Linux server was driven through a real model-issued `coenx_sandbox_
 - Phase 2 is DONE: COX-2.1–2.6 are checked; Box2D 3.3.0 via box2d3-wasm@7.0.1 is the selected Phase 5 adapter candidate. Keep its experimental/version-bound snapshot caveat.
 - COX-3.1 is DONE: versioned schema/migration boundary contract.
 - COX-3.2 is DONE as a model/resolver deliverable: recursive group/prefab types, bounded structural validation, scene/prefab resource scopes, group effect validation, typed bindings and deterministic detached expansion. Evidence: docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md.
-- COX-3.3, COX-3.4 and COX-3.5 remain OPEN: constraints/physics/verification metadata; CML/builder parity; frozen-v1 migration tests.
+- COX-3.3 is WIP and remains unchecked. Current schema includes constraint families, scene-local addresses, 2D/3D body/collider/joint declarations, SI unit scales, and private verification record validation/public-payload rejection. No physics/constraint runtime, persistent verification store, artifact attachment, or publication orchestration exists. Focused validation tests currently pass 18 tests / 31 assertions; typecheck, lint, Prettier and `git diff --check` pass. The full package test suite is NOT VERIFIED for this working tree. Details: `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`.
+- COX-3.4 remains OPEN: CML and typed-builder parity.
+- COX-3.5 remains OPEN: frozen-v1 migration and round-trip/losslessness tests.
 - Do not claim Canvas/MP4/app runtime support for nested groups/prefabs. Those gates remain Phase 4/5.
-- Latest verified Coenx package result: 191 tests passed, 0 failed, 696 assertions across 29 files; package typecheck passed; lint passed with one unrelated existing warning (MOLECULES in scripts/bench-live-physics.ts).
-- Recovery snapshot for this continuation: /tmp/diveeoi-resume-backup-20261215-001016/. Original index, tracked patch and all 570 non-artifact untracked source/doc/audit files were captured; a Phase 3.2 supplemental checkpoint is under checkpoint-phase3-2/. The 2.4 GB artifacts/ runtime supplies were not copied; an inventory is stored as artifacts.inventory.tsv, and the previously verified archive is referenced above.
+- COX-3.2's committed checkpoint previously passed 191 tests / 696 assertions across 29 files. For the current COX-3.3 WIP, the three focused suites pass 18 tests / 31 assertions; typecheck, lint (0 errors, one existing `MOLECULES` warning), Prettier, and `git diff --check` pass. The current full-package suite is NOT VERIFIED: the attempted command was terminated and its log contains only Bun's startup banner. Do not transfer the COX-3.2 full-suite result to this working tree.
+- Recovery snapshot: `/tmp/diveeoi-resume-backup-20261215-001016/`. The original index, tracked patch and 570 non-artifact untracked files were captured at the initial checkpoint; Phase 3.2 source is under `checkpoint-phase3-2/`; current COX-3.3 code/test files and Git metadata are under `checkpoint-cox33/` with all 23 SHA-256 entries verified. The 2.4 GB `artifacts/` runtime supplies were not copied.
 - git status was inspected before editing; .git/index.lock is absent. Preserve artifacts/ and .audit-box2d6/ / .audit-box2d7/ as untracked research/runtime material; never stage them by wildcard.
 
 ## 6. Work completed in the current continuation
@@ -296,8 +299,8 @@ DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install
 
 1. Phase 0 and Phase 1 are closed. Keep their evidence and avoid reopening completed acceptance criteria without a regression.
 2. Phase 2 is closed: Box2D 3.3.0 / wrapper 7.0.1 is selected as the canonical 2D engine for Phase 5 integration; Rapier 2D remains a tested fallback only.
-3. COX-3.1 is complete as a design contract. Next is COX-3.2: finalize the hierarchical group and reusable prefab/component model, using the v1-to-v2 migration contract without changing current runtime behavior yet.
-4. Coordinate COX-3.3 constraints/physics/verification metadata with the same v2 type design, then COX-3.4 CML/builder parity and COX-3.5 fixture-backed migration implementation.
+3. COX-3.1 and COX-3.2 are complete. Continue the existing COX-3.3 WIP from its checkpoint document: review SI scale semantics/defaults, constraint dependency ordering/cycles, missing component/domain validation, and malformed-input behavior; then review the public export surface and private verification persistence/authorization/publication boundary.
+4. Do not check COX-3.3 until its acceptance evidence passes. Then implement COX-3.4 CML/typed-builder parity and COX-3.5 frozen-v1 migration/round-trip/losslessness tests.
 5. Preserve all v1 fixtures as permanent compatibility inputs. Keep Box2D snapshot bytes ephemeral and version-bound.
 6. Keep the process-count ceiling (64 processes/run target) as a security/release blocker until implemented and adversarially tested. The packaged parity E2E does not prove it.
 7. Preserve `artifacts/` as untracked runtime supplies. Do not add it to commits; its verified recovery archive is under `/var/tmp/diveeoi-recovery-20261213/`.
