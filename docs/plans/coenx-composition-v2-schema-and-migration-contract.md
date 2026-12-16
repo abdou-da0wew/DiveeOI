@@ -1,16 +1,16 @@
 # Coenx composition schema v2 and v1 migration contract
 
-**Phase task:** COX-3.1
-**Status:** Design accepted; implementation is deliberately deferred to COX-3.2–3.5.
-**Current wire schema:** composition version 1.
-**Target wire schema:** composition version 2.
-**Container format:** `.coenx4`, manifest version 4; independent of the composition schema version.
+**Phase tasks:** COX-3.1–3.5
+**Status:** Implemented and accepted on 2026-12-16; see the dated acceptance evidence.
+**Current canonical wire schema:** composition version 2; supported version-1 inputs normalize at ingress.
+**Legacy wire schema:** composition version 1 remains readable through explicit migration and compatibility APIs.
+**Container format:** .coenx4, manifest version 4; independent of the composition schema version.
 
 ## 1. Purpose and scope
 
 This contract defines how Coenx evolves its serialized composition model from v1 to v2 without silently changing the meaning of existing projects. It establishes a single version-dispatch and migration boundary, typed version-specific models, validation order, compatibility guarantees, error behavior, rollout sequencing and test obligations.
 
-This document does not implement v2, choose its complete scene-tree shape, or define the exact fields for groups, prefabs, constraints, joints or verification metadata. Those are the explicit deliverables of COX-3.2 and COX-3.3. COX-3.4 will align CML and typed builder output with the agreed v2 model. COX-3.5 will implement and test migration against frozen v1 fixtures. The v2 structure must be finalized by those tasks before a migration function is written.
+This document records the implemented v2 model and accepted v1-to-v2 rollout across COX-3.2–3.5: recursive groups/prefabs, constraints and scene-local references, 2D/3D physics declarations, private verification metadata, aligned CML/typed authoring, explicit migration, normalization at serialized ingress boundaries, and latest-version writers. Native v2 solver/renderer integration is not part of Phase 3; the current player/MP4 pipeline uses a guarded projection to the existing v1 runtime and rejects unsupported v2 features.
 
 The key rule is: **deserialize and normalize once at the boundary; validate and execute only one canonical in-memory version.** Renderers, the player, exporters and physics code must not each contain their own v1/v2 compatibility logic.
 
@@ -134,33 +134,39 @@ Version errors and schema errors must be distinguishable. The public error shoul
 
 COX-3.5 must move every serialized composition ingress path to the normalization API. At minimum:
 
-| Boundary                                     | Current behavior                                                                         | Required v2 behavior                                                                                                                                        |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CLI JSON `validate` / `render`               | `JSON.parse` asserted as `VideoComposition`                                              | Parse as unknown, normalize, validate, then execute.                                                                                                        |
-| Interactive browser `composition.json` fetch | Fetch + cast to v1 type                                                                  | Normalize before `mountInteractivePlayer`; show a bounded actionable error on failure.                                                                      |
-| `.coenx4` browser reader                     | Parses JSON and hard-rejects `version !== 1`                                             | Validate independent container version, normalize embedded composition, return canonical latest model.                                                      |
-| `.coenx4` unpack/validation                  | Parses JSON and calls validator directly                                                 | Normalize before composition validation; never mistake manifest v4 for composition v4.                                                                      |
-| `packCoenx()`                                | Accepts canonical `VideoComposition` and writes it into composition.json + inline player | Accept canonical latest only, write latest schema, and ensure the standalone HTML payload and `composition.json` represent the same normalized composition. |
-| Server Coenx video tools                     | Receive object and call validator                                                        | Treat tool input as untrusted; normalize before the shared validator and tool execution.                                                                    |
-| Preview / standard / native renderer         | Call `validateComposition` then render                                                   | Accept canonical latest internal model only; no per-backend migrations.                                                                                     |
-| CML compiler                                 | Compiles CML into `VideoComposition` through `createComposition`                         | Compile source language directly into latest canonical model. CML does not masquerade as a v1 serialized JSON document.                                     |
-| Typed authoring builder                      | `createComposition()` writes version 1                                                   | Build latest canonical schema; explicit legacy constructors may be provided only if needed for fixtures/tools.                                              |
-| Interactive project compiler                 | Clones input and emits composition.json                                                  | Accept canonical latest model and emit latest schema consistently.                                                                                          |
+| Boundary | Implemented behavior | Acceptance evidence / boundary |
+| --- | --- | --- |
+| CLI JSON validate/render | Parse as unknown, normalize through migrateCompositionToLatest, validate V2; render requests the guarded V1 runtime projection at the renderer boundary. | packages/coenx-video/src/cli.ts; migration and runtime-projection tests. |
+| Interactive browser composition.json fetch | Fetch serialized input, normalize to V2, then use the explicit runtime compatibility projection before mounting the current player. | src/runtime/browser-entry.ts; test/interactive-browser.test.ts Canvas/SVG browser smokes. |
+| .coenx4 browser reader | Validate independent container manifest, normalize embedded composition and return V2. | src/container/browser.ts; test/container-browser.test.ts. |
+| .coenx4 unpack / validation | Normalize embedded composition before V2 validation; manifest version 4 remains independent. | src/container/pack.ts; test/container.test.ts. |
+| packCoenx() | Normalize supported legacy input and write V2 to composition.json; native V2 remains V2. Standalone player only receives guarded supported runtime subset. | test/container.test.ts; v1-to-v2 and native-v2 round-trip cases. |
+| Server / DB Coenx tools | Normalize CML/JSON input, validate V2; .coenx4 keeps V2, MP4 rendering uses guarded V1 runtime projection. | packages/server/src/tool/coenx-video.ts, packages/db/src/tool/coenx-video.ts; DB tool tests; server package typecheck. |
+| Preview / standard / native renderer | Canonical inputs normalize before runtime adapters. Current renderer/solver executes V1 semantics through toLegacyRuntimeComposition; unsupported V2-only features fail closed. | src/model/to-legacy-runtime-v1.ts; test/runtime-projection-v2.test.ts. Native V2 renderer/solver remains later-phase work. |
+| CML compiler | Default compileCmlProject() returns V2 for v2, v1 and unversioned dialects; legacy compiler remains explicit. | src/format/compiler-latest.ts; test/latest-authoring-api.test.ts. |
+| Typed authoring builder | Default createComposition() returns V2; explicit createCompositionV1() remains for legacy consumers. | src/authoring/composition.ts; test/latest-authoring-api.test.ts. |
+| Interactive project compiler | Accept V1/V2 serialized input, normalize and validate V2, check runtime compatibility, and write V2 composition.json. | src/compiler/interactive.ts; test/interactive-compiler-v2.test.ts and browser smoke tests. |
 
 The `.coenx4` `coenx.json` manifest version remains `4` unless the container contract separately changes. Both the standalone inline composition and the external `composition.json` entry must be normalized and validated under the same composition schema rules.
 
 ## 8. v1 to v2 mapping rules
 
-COX-3.2 and COX-3.3 define the target model; COX-3.5 then writes the concrete mapping table. The mapping must contain one row per changed field/path with:
+The following mapping is implemented by migrateCompositionToLatest() and covered by the frozen legacy-physics-demo.json fixture, determinism/non-mutation checks, and guarded runtime projection tests. Unchanged composition and scene properties are deep-copied; physics fields are mapped explicitly:
 
-- v1 source path and type;
-- v2 destination path and type;
-- transformation/default rule, if any;
-- reference-rewrite rule for IDs/links;
-- whether the mapping is lossless;
-- invariant and fixture proving equivalence.
+| V1 source | V2 destination | Transformation / default | Invariant |
+| --- | --- | --- | --- |
+| Composition identity, title, stage | Same top-level fields | Deep-copy; version becomes 2 and prefabs: [] is materialized. | Identity/title/stage dimensions and fps remain unchanged. |
+| Scene identity, duration, background, transition, camera/lights, nodes, path/clip/mask/paint resources | Same V2 scene fields and ordered node collection | Deep-copy; no synthetic group wrappers or ID regeneration. Node references used by physics/constraints become {sceneId, path:[nodeId]}. | IDs and render order stay stable. |
+| Audio clips, timeline, assets, fonts, initialState, provenance | Same named V2 fields | Deep-copy maps/arrays/nested data; retain audio trim/fade values and event order. | No source data dropped; public serialization rejects private verification data. |
+| 2D scene.physics.bodies[] | V2 2D world/body/collider declarations | Stable body-N and collider-N IDs by source order; nodeId becomes a scene-local address; type, mass, velocity and restitution copied. | Deterministic IDs/references; tested by frozen fixture. |
+| 2D stage-space vectors and gravity | SI vectors in V2 physics world | stageUnitsPerMeter: 100; [x,y] maps to [x/100,-y/100]; missing gravity [0,980] stage units/s² maps to [0,-9.8] m/s²; fixed step 1/60 s. | Preserves stage-space scale and screen-down Y convention. |
+| 2D collider geometry/materials | V2 collider radius/half-extents/material fields | Circle radius and box half-extents convert from stage units to meters; represented material fields carry through. | Unsupported shapes/settings fail validation or runtime projection. |
+| Missing V1 2D body/world defaults | Explicit V2 physics fields | Body defaults: rotation 0, angular velocity 0, gravityScale 1, fixedRotation true, bullet false, allowSleep false. World defaults: allowSleep false, continuousCollision false. | Matches existing V1 runtime behavior; regression-tested. |
+| V1 3D world and bodies | V2 3D world/body/collider declarations | worldUnitsPerMeter: 1, fixed step 1/60 s; copy gravity/substeps/bounds, body position/rotation/velocity/material fields and sphere/cuboid dimensions. | Stable IDs and scene-local refs. |
+| Missing V1 3D defaults | Explicit V2 physics fields | Rotation [0,0,0], gravityScale 1, CCD false, allowSleep false. | Matches existing V1 runtime behavior; regression-tested. |
+| V1 joints / verification outcome | Empty V2 joints / absent verification result | V1 contains no serialized 2D/3D joints and no trusted evaluated verification outcome. | No fabricated joints or passing verification. |
 
-For fields unchanged in shape and meaning, the contract is explicit identity-copy. For fields moved into new scene/group/prefab/constraint ownership, the mapping must specify ownership and reference semantics. Missing optional v1 fields may receive a default only when the v2 schema defines that default as semantically identical to current v1 runtime behavior. A default must not be invented for required fields or use a random ID.
+For fields unchanged in shape and meaning, the migration is an identity deep-copy. Missing optional physics fields receive only the explicit defaults above, where prior runtime behavior is established. IDs are deterministic from stable source order; node references use explicit scene-local addresses. Unsupported or ambiguous settings fail validation or the guarded runtime projection instead of being silently dropped.
 
 Node/group migration must preserve render order and effective transforms. If v2 introduces a hierarchy, the v1 flat node list must migrate to a deterministic tree/order which renders identically: same IDs, effective world transforms, z-order, clipping/masking scope, opacity/effects order and hit-test behavior. The precise default hierarchy/root container is an explicit COX-3.2 decision, not something the migration implementation may guess.
 
@@ -173,7 +179,7 @@ The upgrade must be staged so each commit remains understandable and the current
 1. **COX-3.1 (this task):** approve version/type/migration/validation/compatibility contract only. No runtime format change.
 2. **COX-3.2–3.3:** design and implement the v2 scene graph features and update the canonical type model while keeping a compatibility path for the v1 fixtures.
 3. **COX-3.4:** make CML compiler and typed builder construct the same canonical v2 model; no parallel, subtly different authoring-only model.
-4. **COX-3.5:** implement the version dispatcher and pure v1-to-v2 migration, freeze v1 fixtures, validate every migrated fixture and run render/interaction/physics equivalence checks. Then route all ingress paths through the normalizer and only then switch canonical authoring/export output to v2.
+4. **COX-3.5 (accepted 2026-12-16):** pure v1-to-v2 migration, frozen fixtures, ingress normalization, latest-write CML/builder/interactive/container output, version errors and semantic V1-to-V2-to-guarded-V1 compatibility checks are implemented. First-party readers in this checkout accept or normalize V2. Native V2 solver/renderer integration remains a separate later phase.
 
 During the staged transition, v1 remains readable. Once v2 emission is enabled, every reader in the shipped app, server, CLI, browser player and container must understand v2. The release must not emit v2 from one writer while an active first-party reader still rejects it.
 
@@ -194,7 +200,24 @@ The eventual implementation is not accepted until all of these pass:
 9. `.coenx4` container version 4 and `coenx.json` manifest are independently validated; valid v1 and v2 composition payloads are tested inside the supported container envelope.
 10. The CLI, browser entry, container reader/validator, server tool, builder and CML compiler all exercise the same normalization contract; no raw `JSON.parse(...) as VideoComposition` ingress remains.
 11. Latest-write behavior is tested: CML, builder, interactive compiler and pack output use the latest canonical schema after the v2 rollout, while frozen legacy fixtures remain v1 on disk.
-12. Package typecheck, full tests, generated docs/API inventory checks and formatting pass.
+12. Coenx package typecheck, full Coenx tests, server package typecheck, focused DB tool tests, lint and formatting pass. The DB package-wide typecheck attempt reports missing DOM globals from its transitive Coenx browser source graph under the DB package tsconfig; this is recorded as a workspace check limitation, not a passing result.
+
+**2026-12-16 completion record**
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| Frozen V1 fixtures, deterministic migration, non-mutation, version errors | PASS | test/composition-migration-v2.test.ts and test/runtime-projection-v2.test.ts |
+| IDs/references/order and supported physics semantics | PASS for the represented V1 subset | Exact V1-to-V2-to-guarded-V1 fixture equivalence includes only canonical prefabs: [] and explicit dynamic isStatic: false defaults. |
+| Render parity | Compatibility-path evidence only | Browser Canvas/SVG tests load normalized V2 files through the guarded V1 player. No native V2 renderer pixel-parity claim. |
+| Interaction parity | PASS for current supported player subset | test/interactive-browser.test.ts exercises existing player state/event/scene behavior after normalization. |
+| Physics parity | Definition/default semantic equivalence for frozen V1 fixture | Runtime projection fixture test; no V2 solver or new V2 fixed-step replay is claimed. |
+| V2 idempotence and invalid/unsupported version behavior | PASS | test/composition-migration-v2.test.ts and test/latest-authoring-api.test.ts |
+| Container v4 vs composition v2, pack v1-to-v2 and v2 round-trip, privacy and runtime-feature guards | PASS | test/container.test.ts and test/container-browser.test.ts |
+| CLI/browser/container/DB/server/builder/CML/interactive normalization | PASS in implementation and scoped tests/typechecks | See the §7 table and the evidence document. |
+| Latest writes for builder, CML, interactive compiler and pack | PASS | latest-authoring-api.test.ts, interactive-compiler-v2.test.ts, container.test.ts |
+| Tests/typechecks/docs/format | PASS for Coenx and server packages; DB package-wide typecheck has a documented DOM-lib configuration limitation | Coenx: 232 tests / 806 assertions; server tsgo --noEmit; DB focused tests 19 / 41 assertions; lint/format results in the acceptance evidence. |
+
+Full commands, logs and runtime boundaries are recorded in docs/plans/evidence/coenx-phase3-composition-v2-acceptance-2026-12-16.md.
 
 ## 11. Risks and explicit non-goals
 

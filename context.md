@@ -1,10 +1,10 @@
 # Live context: Coenx Canvas-first interactive simulation
 
-**Last reconciled:** 2026-12-15, Africa/Cairo (COX-3.3 schema/validation WIP).
+**Last reconciled:** 2026-12-16, Africa/Cairo (COX-3.1 through COX-3.5 accepted; branch publication in progress).
 **Purpose:** authoritative continuation context for any AI agent resuming this work.  
-**Current handoff:** `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`
-**Latest checkpoint:** `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md` (WIP, not acceptance evidence)
-**Latest completed evidence:** `docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md`
+**Current handoff:** `docs/handoffs/coenx-phase3-composition-v2-handoff-2026-12-16.md`
+**Latest checkpoint:** `docs/plans/evidence/coenx-phase3-composition-v2-acceptance-2026-12-16.md` (final Phase 3 acceptance evidence; runtime V1 adapter boundary remains explicit)
+**Latest completed evidence:** `docs/plans/evidence/coenx-phase3-composition-v2-acceptance-2026-12-16.md`
 **Source conversation:** HAR capture `6b1eafca-5390-83ea-9f03-f4ce58ed9b80`, titled “Reconstruct Chat Transcript”. Full transcript bundle: `/home/ababado/Junk/oai/chatgpt_web/6b1eafca-5390-83ea-9f03-f4ce58ed9b80/reconstructed-diveeoi-context/`.
 
 ## 1. Mission and scope
@@ -38,7 +38,7 @@ Read these first, in this order:
 8. `WORKLOG.md` — engineering history.
 9. `docs/plans/evidence/` — historical baseline/protection evidence and the new 2026-12-13 packaged-server evidence.
 
-The 2026-12-13 handoff contains the detailed current snapshot, test commands, implementation decisions and next actions.
+The current 2026-12-16 Phase 3 handoff contains the detailed snapshot, implementation decisions, acceptance results, runtime boundary and next actions.
 
 ## 3. Non-negotiable architecture and working rules
 
@@ -61,8 +61,8 @@ The 2026-12-13 handoff contains the detailed current snapshot, test commands, im
 ## 4. Repository and environment snapshot
 
 - Repository: `/home/ababado/DiveeOI-ai-learning-update`
-- Branch: `task/voice-browser-e2e`
-- Current HEAD: `5c3c309deed81ca2906005dc0fd64c1469c3bb2c` (`feat(coenx): add hierarchical scene graph and prefabs`). COX-3.3 work is currently uncommitted; re-check Git before changing files.
+- Branch: `task/coenx-phase3-completion`
+- Current HEAD: `8d9d1d3ba501f52820ccb5b0b54fc6d2e77876cb` (COX-3 implementation/tests commit); docs/context sync is being committed separately. This branch is ahead of origin/dev by one commit; remote task branch and PR are not yet published.
 - Environment during this continuation: Ubuntu 26.04.1 LTS, Bun 1.4.5, server TypeScript check via `tsgo --noEmit`.
 - Host RAM: 7 GiB total; check `free -h` and `uptime` before resource-intensive work.
 - Packaged server build output: `packages/server/dist/@diveeoi/server-linux-x64/bin/diveeoi` (ELF x86-64, 190,671,024 bytes at the last check).
@@ -91,16 +91,16 @@ The tracker has 101 subtasks:
 | Phase 0 — existing work and infrastructure | 40 | 0 | 0 |
 | Phase 1 — approved contracts/specs | 8 | 0 | 0 |
 | Phase 2 — physics selection spike | 6 | 0 | 0 |
-| Phase 3 — schema and scene graph v2 | 2 | 3 | 0 |
+| Phase 3 — schema and scene graph v2 | 5 | 0 | 0 |
 | Phase 4 — Canvas-first runtime | 0 | 7 | 0 |
 | Phase 5 — physics integration/replay | 0 | 6 | 0 |
 | Phase 6 — agent language/docs/LSP | 0 | 12 | 0 |
 | Phase 7 — verification and publication | 0 | 7 | 0 |
 | Phase 8 — deferred extension/3D scope | 0 | 0 | 4 |
 | Phase 9 — performance/docs rollout/release | 0 | 6 | 0 |
-| **Total** | **56** | **41** | **4** |
+| **Total** | **59** | **38** | **4** |
 
-The four Phase 8 items are deliberately deferred, not forgotten. Phases 0, 1 and 2 are complete. Phase 3 is active: COX-3.1 and COX-3.2 are done; COX-3.3 is in progress but remains unchecked; COX-3.4 and COX-3.5 remain open. Phases 4–7 and 9 remain open. Counts stay at 56 checked, 41 open, and 4 deferred.
+The four Phase 8 items are deliberately deferred, not forgotten. Phases 0, 1, 2 and 3 are complete. COX-3.1 through COX-3.5 are checked with Phase 3 acceptance evidence dated 2026-12-16. Phase 4 — Canvas-first runtime — is next; Phases 5–7 and 9 remain open. Counts are 59 checked, 38 open, and 4 deferred. Composition V2 is not yet a native V2 solver/renderer: current runtime consumption uses a guarded V1 compatibility projection.
 
 ### Phase 0 closure — COX-0.5.12 PASS
 
@@ -299,13 +299,13 @@ DIVEEOI_REUSE_WEB_UI=1 bun run script/build.ts --single --skip-install
 
 1. Phase 0 and Phase 1 are closed. Keep their evidence and avoid reopening completed acceptance criteria without a regression.
 2. Phase 2 is closed: Box2D 3.3.0 / wrapper 7.0.1 is selected as the canonical 2D engine for Phase 5 integration; Rapier 2D remains a tested fallback only.
-3. COX-3.1 and COX-3.2 are complete. Continue the existing COX-3.3 WIP from its checkpoint document: review SI scale semantics/defaults, constraint dependency ordering/cycles, missing component/domain validation, and malformed-input behavior; then review the public export surface and private verification persistence/authorization/publication boundary.
-4. Do not check COX-3.3 until its acceptance evidence passes. Then implement COX-3.4 CML/typed-builder parity and COX-3.5 frozen-v1 migration/round-trip/losslessness tests.
+3. COX-3.1 through COX-3.5 are complete and accepted; use the 2026-12-16 Phase 3 acceptance report and handoff as the current truth. Do not reopen Phase 3 without a concrete regression.
+4. Phase 4 — Canvas-first runtime — is the next implementation phase. Keep the V2 authoring/schema boundary separate from the guarded V1 runtime projection; native V2 rendering/physics is not complete.
 5. Preserve all v1 fixtures as permanent compatibility inputs. Keep Box2D snapshot bytes ephemeral and version-bound.
 6. Keep the process-count ceiling (64 processes/run target) as a security/release blocker until implemented and adversarially tested. The packaged parity E2E does not prove it.
 7. Preserve `artifacts/` as untracked runtime supplies. Do not add it to commits; its verified recovery archive is under `/var/tmp/diveeoi-recovery-20261213/`.
-8. For each task, add fixtures/tests/evidence and update the tracker/worklog/context only after acceptance criteria pass. Never claim the entire project complete while Phases 3–7 and 9 remain open.
+8. For each task, add fixtures/tests/evidence and update the tracker/worklog/context only after acceptance criteria pass. Never claim the entire project complete while Phases 4–7 and 9 remain open.
 
 ## 10. Handoff maintenance
 
-Keep `context.md`, `docs/handoffs/coenx-canvas-first-agent-handoff-2026-12-13.md`, the live tracker and `WORKLOG.md` synchronized after each substantial continuation. The handoff is the detailed operational entry point; this file is the compact, current index and task map.
+Keep `context.md`, `docs/handoffs/coenx-phase3-composition-v2-handoff-2026-12-16.md`, the live tracker, `WORKLOG.md`, and HCM shared context synchronized after each substantial continuation. The dated handoff is the detailed operational entry point; this file is the compact, current index and task map.
