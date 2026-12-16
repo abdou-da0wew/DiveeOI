@@ -2,7 +2,7 @@
 
 `@diveeoi/coenx-video` is the shared code-authored video engine intended for both the general-purpose agent and Targeted Learning. Its model supports two distinct output contracts: ordinary MP4 and an interactive browser project.
 
-> **Composition v2 status (2026-12-15):** COX-3.2's hierarchical groups/prefabs model is complete as a schema/resolver deliverable. COX-3.3 constraint, physics, and private-verification types/validators are currently WIP; see `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`. These declarations do not imply a solver, physics adapter, persistent verification service, Canvas/MP4 runtime support, or a stable public package export surface. COX-3.4 CML/builder parity and COX-3.5 legacy migration remain open.
+> **Composition v2 status (2026-12-16):** Phase 3 COX-3.1–3.5 is implemented and accepted. The canonical typed builder and CML compiler write composition v2 by default; supported v1 JSON/CML/container inputs normalize at ingress; the interactive compiler and .coenx4 pack write v2. The existing player/MP4 renderer still executes through a guarded v1 compatibility projection and rejects unsupported v2-only runtime features. This phase does not claim a native v2 solver or renderer. Acceptance evidence: docs/plans/evidence/coenx-phase3-composition-v2-acceptance-2026-12-16.md.
 
 ## Package layout
 

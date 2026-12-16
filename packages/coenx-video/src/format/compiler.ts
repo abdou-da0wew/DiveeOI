@@ -1,4 +1,4 @@
-import { createComposition } from "../authoring/composition"
+import { createCompositionV1 } from "../authoring/composition"
 import { isBundledFontFamily } from "../fonts/catalog"
 import type { Easing } from "../model/types"
 import type {
@@ -42,7 +42,7 @@ function number(value: string | undefined, fallback: number, label: string) {
   return parsed
 }
 
-function durationFrames(element: CmlElement, fps: number) {
+export function durationFrames(element: CmlElement, fps: number) {
   if (element.attributes.frames) return Math.round(number(element.attributes.frames, 1, "scene frames"))
   const duration = element.attributes.duration ?? "5s"
   const seconds = duration.endsWith("s")
@@ -51,7 +51,7 @@ function durationFrames(element: CmlElement, fps: number) {
   return Math.max(1, Math.round(seconds * fps))
 }
 
-function selectorValues(element: CmlElement, rules: CmlStyleRule[]): CmlStyles {
+export function selectorValues(element: CmlElement, rules: CmlStyleRule[]): CmlStyles {
   return { ...stylesForElement(element, rules), ...element.attributes }
 }
 
@@ -90,7 +90,19 @@ function animationChildren(element: CmlElement): NodeAnimation[] {
     const start = number(animation.attributes.start, 0, "animation start frame")
     const end = number(animation.attributes.end, 30, "animation end frame")
     const easing = animation.attributes.easing ?? "linear"
-    const EASINGS = ["linear", "ease-in", "ease-out", "ease-in-out", "step", "back-out", "back-in-out", "expo-out", "expo-in-out", "elastic-out", "bounce-out"]
+    const EASINGS = [
+      "linear",
+      "ease-in",
+      "ease-out",
+      "ease-in-out",
+      "step",
+      "back-out",
+      "back-in-out",
+      "expo-out",
+      "expo-in-out",
+      "elastic-out",
+      "bounce-out",
+    ]
     if (!EASINGS.includes(easing)) {
       throw new Error("Unsupported animation easing: " + easing)
     }
@@ -155,7 +167,12 @@ function points(value: string | undefined): LineNode["points"] {
   return parsed
 }
 
-function nodeFromElement(element: CmlElement, rules: CmlStyleRule[], source: string, customFontFamilies: ReadonlySet<string>): VisualNode {
+export function nodeFromElement(
+  element: CmlElement,
+  rules: CmlStyleRule[],
+  source: string,
+  customFontFamilies: ReadonlySet<string>,
+): VisualNode {
   const values = selectorValues(element, rules)
   const base = nodeBase(element, values)
   const fillValue = color(values, ["fill", "background"], "none")
@@ -185,9 +202,28 @@ function nodeFromElement(element: CmlElement, rules: CmlStyleRule[], source: str
 
   switch (element.tag) {
     case "rect":
-      return { kind: "rect", ...base, ...clipExtras, ...maskExtras, ...filterExtras, fill, stroke, strokeWidth, radius } satisfies RectNode
+      return {
+        kind: "rect",
+        ...base,
+        ...clipExtras,
+        ...maskExtras,
+        ...filterExtras,
+        fill,
+        stroke,
+        strokeWidth,
+        radius,
+      } satisfies RectNode
     case "ellipse":
-      return { kind: "ellipse", ...base, ...clipExtras, ...maskExtras, ...filterExtras, fill, stroke, strokeWidth } satisfies EllipseNode
+      return {
+        kind: "ellipse",
+        ...base,
+        ...clipExtras,
+        ...maskExtras,
+        ...filterExtras,
+        fill,
+        stroke,
+        strokeWidth,
+      } satisfies EllipseNode
     case "line":
       return {
         kind: "line",
@@ -264,7 +300,8 @@ function nodeFromElement(element: CmlElement, rules: CmlStyleRule[], source: str
       const sourceStart = numeric(values, ["source-start", "sourceStart"], 0)
       const playbackRate = numeric(values, ["playback-rate", "playbackRate"], 1)
       if (sourceStart < 0) throw new Error(`Coenx <video> source-start must be >= 0${where}`)
-      if (playbackRate <= 0 || playbackRate > 4) throw new Error(`Coenx <video> playback-rate must be in 0.1..4${where}`)
+      if (playbackRate <= 0 || playbackRate > 4)
+        throw new Error(`Coenx <video> playback-rate must be in 0.1..4${where}`)
       return {
         kind: "video",
         ...base,
@@ -320,7 +357,7 @@ function nodeFromElement(element: CmlElement, rules: CmlStyleRule[], source: str
   }
 }
 
-function audioFromElement(element: CmlElement, fps: number): AudioClip {
+export function audioFromElement(element: CmlElement, fps: number): AudioClip {
   const id = element.attributes.id
   const source = element.attributes.src
   if (!id || !source) throw new Error("Coenx <audio> requires id and src")
@@ -344,7 +381,7 @@ function audioFromElement(element: CmlElement, fps: number): AudioClip {
   }
 }
 
-function assetMap(root: CmlElement) {
+export function assetMap(root: CmlElement) {
   const assets: Record<string, string> = {}
   for (const element of childElements(root, "asset")) {
     const id = element.attributes.id
@@ -355,7 +392,7 @@ function assetMap(root: CmlElement) {
   return assets
 }
 
-function sceneInteractions(
+export function sceneInteractions(
   scene: CmlElement,
   index: number,
   interactions: Array<SceneInteraction & { sceneId?: string }>,
@@ -366,7 +403,7 @@ function sceneInteractions(
     .map(({ sceneId: _sceneId, ...item }) => item)
 }
 
-export function compileCmlProject(source: CmlProjectSource): VideoComposition {
+export function compileCmlProjectV1(source: CmlProjectSource): VideoComposition {
   const root = parseCmlMarkup(source.markup)
   const declaredFonts = childElements(root, "font").map((element, index): CustomFontSpec => {
     const family = element.attributes.family
@@ -390,13 +427,16 @@ export function compileCmlProject(source: CmlProjectSource): VideoComposition {
   const scenes = childElements(root, "scene").map((element, index): Scene => {
     const values = selectorValues(element, rules)
     const id = element.attributes.id ?? `scene-${index + 1}`
-    let resources: { pathDefinitions: PathDefinition[]; clipPaths: ClipPathDefinition[]; masks: MaskDefinition[]; paints: PaintResource[] }
+    let resources: {
+      pathDefinitions: PathDefinition[]
+      clipPaths: ClipPathDefinition[]
+      masks: MaskDefinition[]
+      paints: PaintResource[]
+    }
     let nodes: VisualNode[]
     try {
       const defs = childElements(element, "defs")[0]
-      resources = defs
-        ? compileSceneDefs(defs)
-        : { pathDefinitions: [], clipPaths: [], masks: [], paints: [] }
+      resources = defs ? compileSceneDefs(defs) : { pathDefinitions: [], clipPaths: [], masks: [], paints: [] }
       nodes = childElements(element)
         .filter((child) => child.tag !== "animate" && child.tag !== "defs")
         .map((child) => nodeFromElement(child, rules, source.markup, customFontFamilies))
@@ -438,7 +478,7 @@ export function compileCmlProject(source: CmlProjectSource): VideoComposition {
       ? { mode: "education" as const, learningObjective: root.attributes.objective, citations }
       : { mode: "general" as const }
 
-  const composition = createComposition({
+  const composition = createCompositionV1({
     id: root.attributes.id ?? "coenx-project",
     title: root.attributes.title ?? "Coenx video",
     stage: { width, height, fps, background: root.attributes.background },

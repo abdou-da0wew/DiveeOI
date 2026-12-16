@@ -6,7 +6,7 @@ import { renderNativeVideo, renderPreviewFrames, renderStandardVideo } from "@di
 import { Location } from "../location"
 import { LocationMutation } from "../location-mutation"
 import { PermissionV2 } from "../permission"
-import { compileSource, SourceInput } from "./coenx-video"
+import { compileSource, projectForCurrentRuntime, SourceInput } from "./coenx-video"
 import { Tool } from "./tool"
 import { Tools } from "./tools"
 
@@ -76,6 +76,9 @@ const previewTool = Tool.make({
     if (!composition) {
       return Effect.fail(fail(compiled.diagnostics.map((item) => `${item.code}: ${item.message}`).join("; ")))
     }
+    const projection = projectForCurrentRuntime(composition)
+    if (!projection.ok) return Effect.fail(fail(projection.message))
+    const runtimeComposition = projection.composition
     if (input.frames.length < 1 || input.frames.length > 8) {
       return Effect.fail(fail("frames must contain 1-8 frame indices"))
     }
@@ -85,27 +88,29 @@ const previewTool = Tool.make({
     }
     return Effect.tryPromise({
       try: () =>
-        renderPreviewFrames(composition, {
+        renderPreviewFrames(runtimeComposition, {
           frames: [...input.frames],
           maxDimension,
           projectRoot: locationDirectory,
         }),
-      catch: (error) => fail(error instanceof Error ? `Preview failed: ${error.message}` : "Preview failed for an unknown reason."),
-    }).pipe(Effect.map((preview) => ({
+      catch: (error) =>
+        fail(error instanceof Error ? `Preview failed: ${error.message}` : "Preview failed for an unknown reason."),
+    }).pipe(
+      Effect.map((preview) => ({
         backend: preview.backend,
         width: preview.frames[0]?.width ?? 0,
         height: preview.frames[0]?.height ?? 0,
-          totalBytes: preview.totalBytes,
-          frames: preview.frames.map((frame) => ({
-            frame: frame.frame,
-            width: frame.width,
-            height: frame.height,
-            mime: frame.mime,
-            bytesBase64: Buffer.from(frame.bytes).toString("base64"),
-          })),
+        totalBytes: preview.totalBytes,
+        frames: preview.frames.map((frame) => ({
+          frame: frame.frame,
+          width: frame.width,
+          height: frame.height,
+          mime: frame.mime,
+          bytesBase64: Buffer.from(frame.bytes).toString("base64"),
         })),
-      )
-    },
+      })),
+    )
+  },
 })
 
 const ExportInput = Schema.Struct({
@@ -160,8 +165,7 @@ const exportTool = Tool.make({
       ),
     },
   ],
-  execute: (input, context) =>
-    exportExecute(mutationService!, permissionService!, locationDirectory, input, context),
+  execute: (input, context) => exportExecute(mutationService!, permissionService!, locationDirectory, input, context),
 })
 
 let locationDirectory = "."
@@ -180,6 +184,9 @@ function exportExecute(
   if (!composition) {
     return Effect.fail(fail(compiled.diagnostics.map((item) => `${item.code}: ${item.message}`).join("; ")))
   }
+  const projection = projectForCurrentRuntime(composition)
+  if (!projection.ok) return Effect.fail(fail(projection.message))
+  const runtimeComposition = projection.composition
   return Effect.gen(function* () {
     const source = {
       type: "tool" as const,
@@ -218,7 +225,9 @@ function exportExecute(
     const controller = new AbortController()
     const notes: string[] = []
     if (renderer === "native") {
-      notes.push("native renderer requested: the export fails with a clear error when the Rust binary has not been built")
+      notes.push(
+        "native renderer requested: the export fails with a clear error when the Rust binary has not been built",
+      )
     }
     if (renderer === "auto") {
       notes.push("auto selected the static SVG/ImageMagick backend (compatibility path)")
@@ -227,19 +236,20 @@ function exportExecute(
     const result = yield* Effect.tryPromise({
       try: () =>
         renderer === "native"
-          ? renderNativeVideo(composition, {
+          ? renderNativeVideo(runtimeComposition, {
               outputPath: target.canonical,
               projectRoot: directory,
               profile: { name: profile },
               signal: controller.signal,
             })
-          : renderStandardVideo(composition, {
+          : renderStandardVideo(runtimeComposition, {
               outputPath: target.canonical,
               projectRoot: directory,
               profile: { name: profile },
               signal: controller.signal,
             }),
-      catch: (error) => fail(error instanceof Error ? `Export failed: ${error.message}` : "Export failed for an unknown reason."),
+      catch: (error) =>
+        fail(error instanceof Error ? `Export failed: ${error.message}` : "Export failed for an unknown reason."),
     }).pipe(
       Effect.onInterrupt(() =>
         Effect.sync(() => {

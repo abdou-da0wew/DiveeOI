@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test"
 import { createInteractiveLesson, citationsForVideo } from "../src/learning"
 import { InteractiveEngine } from "../src/interactive/engine"
-import { validateComposition } from "../src/model/validate"
+import { validateCompositionV2 } from "../src/model/validate-composition-v2"
+import { toLegacyRuntimeComposition } from "../src/model/to-legacy-runtime-v1"
 import type { ButtonNode, TextNode } from "../src/model/types"
 
 const citations = [{ bookId: "book-1", passageId: "chunk-42", title: "Chapter 3", page: 55 }]
@@ -45,12 +46,13 @@ describe("targeted learning interactive lesson kit", () => {
     expect(composition.scenes.map((scene) => scene.id)).toEqual(["intro", "q-q1", "q-q2", "results"])
     expect(composition.provenance?.mode).toBe("education")
     expect(composition.provenance?.learningObjective).toContain("light")
-    expect(() => validateComposition(composition)).not.toThrow()
+    expect(composition.version).toBe(2)
+    expect(() => validateCompositionV2(composition)).not.toThrow()
   })
 
   it("grades answers through the engine: correct scores, wrong hides and lets the student retry", () => {
     const composition = createInteractiveLesson(lessonInput())
-    const engine = new InteractiveEngine(composition)
+    const engine = new InteractiveEngine(toLegacyRuntimeComposition(composition))
     const scene = composition.scenes[1]
     engine.navigate(scene.id)
     const correctButton = scene.nodes.find((node) => (node as ButtonNode).text === "Carbon dioxide")!
@@ -60,7 +62,7 @@ describe("targeted learning interactive lesson kit", () => {
     expect(wrong.emitted).toEqual([{ event: "tl:answer:wrong", payload: "q1" }])
     expect(engine.hiddenNodes.has(wrongButton.id)).toBe(true)
     expect(engine.state.score).toBe(0)
-    expect((engine.nodeOverrides.get("q1-status")!.color as string)).toBe("#ff6b81")
+    expect(engine.nodeOverrides.get("q1-status")!.color as string).toBe("#ff6b81")
 
     const correct = engine.dispatch({ type: "click", targetId: correctButton.id })
     expect(correct.emitted).toEqual([{ event: "tl:answer:correct", payload: "q1" }])
@@ -81,10 +83,14 @@ describe("targeted learning interactive lesson kit", () => {
 
   it("grades the final score and supports replay with a full state reset", () => {
     const composition = createInteractiveLesson(lessonInput())
-    const engine = new InteractiveEngine(composition)
+    const engine = new InteractiveEngine(toLegacyRuntimeComposition(composition))
     for (const scene of composition.scenes.slice(1, 3)) {
       engine.navigate(scene.id)
-      const button = scene.nodes.find((node) => node.kind === "button" && ((node as ButtonNode).text === "Carbon dioxide" || (node as ButtonNode).text === "Chloroplasts"))!
+      const button = scene.nodes.find(
+        (node) =>
+          node.kind === "button" &&
+          ((node as ButtonNode).text === "Carbon dioxide" || (node as ButtonNode).text === "Chloroplasts"),
+      )!
       engine.dispatch({ type: "click", targetId: button.id })
       // The advance timer navigates to the next scene after the linger window.
       engine.tick(80)
@@ -95,7 +101,7 @@ describe("targeted learning interactive lesson kit", () => {
     const graded = engine.tick(1)
     expect(graded.emitted[0]?.event).toBe("tl:lesson:complete")
     expect(graded.nodesChanged).toBe(true)
-    expect((engine.nodeOverrides.get("results-score")!.text as string)).toBe("2 / 2")
+    expect(engine.nodeOverrides.get("results-score")!.text as string).toBe("2 / 2")
     expect(engine.nodeOverrides.get("results-verdict")!.text).toBe("Passed — mastery demonstrated")
     expect(engine.nodeOverrides.get("results-verdict")!.color).toBe("#3ecf8e")
 
@@ -112,7 +118,16 @@ describe("targeted learning interactive lesson kit", () => {
     expect(() =>
       createInteractiveLesson({
         ...lessonInput(),
-        questions: [{ id: "q1", prompt: "p", options: [{ id: "a", text: "A" }, { id: "b", text: "B" }] }],
+        questions: [
+          {
+            id: "q1",
+            prompt: "p",
+            options: [
+              { id: "a", text: "A" },
+              { id: "b", text: "B" },
+            ],
+          },
+        ],
       }),
     ).toThrow(/correct option/)
     expect(() =>
@@ -145,7 +160,7 @@ describe("targeted learning interactive lesson kit", () => {
     const intro = composition.scenes[0]
     const start = intro.nodes.find((node) => node.kind === "button")
     expect(start).toBeDefined()
-    const engine = new InteractiveEngine(composition)
+    const engine = new InteractiveEngine(toLegacyRuntimeComposition(composition))
     const result = engine.dispatch({ type: "click", targetId: start!.id })
     expect(result.sceneChanged).toBe(true)
     expect(engine.currentSceneId).toBe("q-q1")

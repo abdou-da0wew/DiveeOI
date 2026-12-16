@@ -32,7 +32,9 @@ describe("Coenx stylesheet", () => {
   it("rejects remote CSS, unsupported selectors and unbundled fonts", () => {
     expect(() => parseCmlStylesheet('@import url("https://example.com/a.css");')).toThrow()
     expect(() => parseCmlStylesheet("text:hover { color: red; }")).toThrow()
-    expect(() => parseCmlStylesheet('text { font-family: "A Remote Font"; }')).toThrow("not bundled and not declared in <font>")
+    expect(() => parseCmlStylesheet('text { font-family: "A Remote Font"; }')).toThrow(
+      "not bundled and not declared in <font>",
+    )
     expect(() => parseCmlStylesheet("text { background: url(https://example.com); }")).toThrow()
   })
 })
@@ -80,6 +82,8 @@ describe("Coenx source compilation", () => {
   it("compiles markup, styles and interactions to a validated composition", () => {
     const composition = compileCmlProject({ markup, styles, script })
     expect(composition.id).toBe("demo")
+    expect(composition.version).toBe(2)
+    expect(composition.prefabs).toEqual([])
     expect(composition.scenes).toHaveLength(2)
     expect(composition.scenes[0].nodes[0].kind).toBe("text")
     expect(composition.scenes[0].interactions).toHaveLength(1)

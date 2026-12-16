@@ -176,6 +176,75 @@ describe("CoenxVideoTool", () => {
     }),
   )
 
+  it.effect("validates schema-v2 CML groups through the latest composition boundary", () =>
+    Effect.gen(function* () {
+      const service = yield* ToolRegistry.Service
+      const markup =
+        '<coenx version="2" id="demo-v2" title="Demo v2" width="640" height="360" fps="30"><scene id="intro" frames="45"><group id="layout"><rect id="panel" x="320" y="180" width="200" height="80" fill="#2563eb"/></group></scene></coenx>'
+      const result = yield* settleTool(
+        service,
+        call("coenx_video_validate", { format: "cml", source: markup }, "call-coenx-cml-v2"),
+      )
+      expect(result.output?.structured).toMatchObject({
+        valid: true,
+        format: "cml",
+        diagnostics: [],
+        summary: {
+          stage: { width: 640, height: 360, fps: 30 },
+          scenes: 1,
+          nodes: 2,
+          totalFrames: 45,
+        },
+      })
+    }),
+  )
+
+  it.effect("normalizes schema-v1 JSON and validates schema-v2 JSON without losing its version", () =>
+    Effect.gen(function* () {
+      const service = yield* ToolRegistry.Service
+      const composition = {
+        version: 2,
+        id: "json-v2-demo",
+        title: "JSON v2 Demo",
+        stage: { width: 640, height: 360, fps: 30 },
+        scenes: [
+          {
+            id: "intro",
+            durationFrames: 30,
+            nodes: [
+              {
+                kind: "group",
+                id: "layout",
+                children: [
+                  {
+                    kind: "rect",
+                    id: "panel",
+                    x: 320,
+                    y: 180,
+                    width: 200,
+                    height: 80,
+                    fill: "#2563eb",
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+        prefabs: [],
+      }
+      const result = yield* settleTool(
+        service,
+        call("coenx_video_validate", { format: "json", source: JSON.stringify(composition) }, "call-coenx-json-v2"),
+      )
+      expect(result.output?.structured).toMatchObject({
+        valid: true,
+        format: "json",
+        diagnostics: [],
+        summary: { stage: { width: 640, height: 360, fps: 30 }, scenes: 1, nodes: 2, totalFrames: 30 },
+      })
+    }),
+  )
+
   it.effect("returns bounded machine-readable diagnostics for malformed and oversized source", () =>
     Effect.gen(function* () {
       const service = yield* ToolRegistry.Service
@@ -266,7 +335,10 @@ describe("CoenxVideoInspectTool", () => {
       const service = yield* ToolRegistry.Service
       const markup =
         '<coenx id="inspect-demo" title="Inspect demo" width="640" height="360" fps="30"><scene id="intro" frames="30"><rect id="panel" x="320" y="180" width="200" height="80" fill="#2563eb"/><text id="caption" x="320" y="300" width="400" height="40" font-size="24">Hello</text></scene></coenx>'
-      const result = yield* settleTool(service, call("coenx_video_inspect", { format: "cml", source: markup }, "call-coenx-inspect"))
+      const result = yield* settleTool(
+        service,
+        call("coenx_video_inspect", { format: "cml", source: markup }, "call-coenx-inspect"),
+      )
       expect(result.output?.structured).toMatchObject({
         composition: { id: "inspect-demo", stage: { width: 640, height: 360, fps: 30 }, totalFrames: 30, scenes: 1 },
         scenes: [{ id: "intro", durationFrames: 30, nodeCount: 2, nodeIds: ["panel", "caption"] }],
@@ -280,7 +352,10 @@ describe("CoenxVideoInspectTool", () => {
   it.effect("reports invalid source through the same diagnostic channel", () =>
     Effect.gen(function* () {
       const service = yield* ToolRegistry.Service
-      const result = yield* settleTool(service, call("coenx_video_inspect", { format: "json", source: "{}" }, "call-coenx-inspect-bad"))
+      const result = yield* settleTool(
+        service,
+        call("coenx_video_inspect", { format: "json", source: "{}" }, "call-coenx-inspect-bad"),
+      )
       expect(result.output?.structured).toMatchObject({
         composition: { id: "", scenes: 0 },
         diagnostics: [{ code: "composition.invalid" }],
@@ -340,7 +415,11 @@ describe("CoenxVideoRenderTool", () => {
         const service = yield* ToolRegistry.Service
         return yield* settleTool(
           service,
-          call("coenx_video_preview", { format: "cml", source: markup, frames: [0, 3], maxDimension: 320 }, "call-coenx-preview"),
+          call(
+            "coenx_video_preview",
+            { format: "cml", source: markup, frames: [0, 3], maxDimension: 320 },
+            "call-coenx-preview",
+          ),
         )
       }).pipe(Effect.provide(renderStack(allowPermission))),
     )
@@ -363,7 +442,11 @@ describe("CoenxVideoRenderTool", () => {
         const service = yield* ToolRegistry.Service
         return yield* settleTool(
           service,
-          call("coenx_video_preview", { format: "cml", source: markup, frames: Array.from({ length: 9 }, (_, i) => i) }, "call-coenx-preview-budget"),
+          call(
+            "coenx_video_preview",
+            { format: "cml", source: markup, frames: Array.from({ length: 9 }, (_, i) => i) },
+            "call-coenx-preview-budget",
+          ),
         )
       }).pipe(Effect.provide(renderStack(allowPermission))),
     )
@@ -390,7 +473,11 @@ describe("CoenxVideoRenderTool", () => {
       const service = yield* ToolRegistry.Service
       return yield* settleTool(
         service,
-        call("coenx_video_export", { format: "cml", source: markup, outputPath: "out/demo.mp4", profile: "low" }, "call-coenx-export"),
+        call(
+          "coenx_video_export",
+          { format: "cml", source: markup, outputPath: "out/demo.mp4", profile: "low" },
+          "call-coenx-export",
+        ),
       )
     }).pipe(Effect.provide(render.pipe(Layer.provideMerge(base))))
     const result = await Effect.runPromise(effect)
@@ -426,7 +513,11 @@ describe("CoenxVideoRenderTool", () => {
       const service = yield* ToolRegistry.Service
       return yield* settleTool(
         service,
-        call("coenx_video_export", { format: "cml", source: markup, outputPath: "out/denied.mp4" }, "call-coenx-export-deny"),
+        call(
+          "coenx_video_export",
+          { format: "cml", source: markup, outputPath: "out/denied.mp4" },
+          "call-coenx-export-deny",
+        ),
       )
     }).pipe(Effect.provide(render.pipe(Layer.provideMerge(base))))
     const result = await Effect.runPromise(effect)

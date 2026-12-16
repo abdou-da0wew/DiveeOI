@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "id": "legacy-physics-demo",
+  "title": "Legacy Physics Demo",
+  "stage": {
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "background": "#101820"
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "durationFrames": 90,
+      "background": "#101820",
+      "nodes": [
+        {
+          "kind": "rect",
+          "id": "ball",
+          "x": 20,
+          "y": 30,
+          "width": 40,
+          "height": 40,
+          "fill": "#ff5533",
+          "animations": [
+            {
+              "property": "x",
+              "keyframes": [
+                {
+                  "frame": 0,
+                  "value": 20,
+                  "easing": "linear"
+                },
+                {
+                  "frame": 30,
+                  "value": 120,
+                  "easing": "ease-out"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "mesh3d",
+          "id": "cube",
+          "x": 300,
+          "y": 100,
+          "width": 80,
+          "height": 80,
+          "vertices": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "position": [
+            1,
+            2,
+            3
+          ],
+          "rotation3d": [
+            0,
+            0,
+            0
+          ],
+          "scale3d": [
+            1,
+            1,
+            1
+          ],
+          "color": "#88aaff"
+        }
+      ],
+      "interactions": [
+        {
+          "id": "ball-click",
+          "trigger": {
+            "type": "click",
+            "targetId": "ball"
+          },
+          "actions": [
+            {
+              "type": "set",
+              "key": "clicked",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "physics": {
+        "gravity": [
+          0,
+          980
+        ],
+        "bodies": [
+          {
+            "nodeId": "ball",
+            "position": [
+              20,
+              30
+            ],
+            "mass": 2,
+            "velocity": [
+              0,
+              100
+            ],
+            "size": [
+              40,
+              40
+            ],
+            "collider": "circle",
+            "restitution": 0.4
+          }
+        ]
+      },
+      "physics3d": {
+        "gravity": [
+          0,
+          -9.81,
+          0
+        ],
+        "substeps": 2,
+        "bounds": {
+          "min": [
+            -10,
+            -10,
+            -10
+          ],
+          "max": [
+            10,
+            10,
+            10
+          ]
+        },
+        "bodies": [
+          {
+            "nodeId": "cube",
+            "position": [
+              1,
+              2,
+              3
+            ],
+            "velocity": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "angularVelocity": [
+              0,
+              1,
+              0
+            ],
+            "mass": 4,
+            "size": [
+              2,
+              2,
+              2
+            ],
+            "collider": "aabb",
+            "restitution": 0.2,
+            "friction": 0.5
+          }
+        ]
+      }
+    }
+  ],
+  "initialState": {
+    "clicked": false
+  },
+  "timeline": [],
+  "assets": {},
+  "provenance": {
+    "mode": "general"
+  }
+}

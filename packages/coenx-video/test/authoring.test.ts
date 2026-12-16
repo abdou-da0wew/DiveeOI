@@ -1,11 +1,10 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test"
-import { compileCmlProject } from "../src/format/compiler"
+import { compileCmlProjectV1 } from "../src/format/compiler"
 import { parsePathD } from "../src/format/defs"
 import { validateComposition, VideoValidationError } from "../src/model/validate"
 import { renderSceneSvg } from "../src/render/scene-svg"
 
 setDefaultTimeout(30_000)
-
 
 const defsCml = `<coenx id="defs-demo" title="Defs demo" width="320" height="180" fps="6">
   <scene id="intro" frames="6">
@@ -32,7 +31,7 @@ const defsCml = `<coenx id="defs-demo" title="Defs demo" width="320" height="180
 </coenx>`
 
 describe("CML defs compilation (WP5)", () => {
-  const composition = compileCmlProject({ markup: defsCml })
+  const composition = compileCmlProjectV1({ markup: defsCml })
   const scene = composition.scenes[0]
 
   it("compiles path resources with d syntax and view boxes", () => {
@@ -80,7 +79,7 @@ describe("CML defs compilation (WP5)", () => {
   it("reports compiler errors with source locations", () => {
     const broken = defsCml.replace('d="M 0 50 Q 25 0 50 50 Q 75 100 100 50 Z"', 'd="M 0 50 X 5 5"')
     try {
-      compileCmlProject({ markup: broken })
+      compileCmlProjectV1({ markup: broken })
       expect.unreachable()
     } catch (error) {
       const message = error instanceof Error ? error.message : ""
@@ -90,14 +89,15 @@ describe("CML defs compilation (WP5)", () => {
 
   it("rejects unsupported defs elements and malformed path data", () => {
     expect(() => parsePathD("M 0 0 X 5 5")).toThrow(/unsupported path command/)
-    expect(() => compileCmlProject({ markup: '<coenx><scene><defs><foo id="x"/></defs></scene></coenx>' })).toThrow(
+    expect(() => compileCmlProjectV1({ markup: '<coenx><scene><defs><foo id="x"/></defs></scene></coenx>' })).toThrow(
       /unsupported <defs> element/,
     )
   })
 
   it("keeps plain CML projects byte-compatible (no defs)", () => {
-    const plain = '<coenx id="plain" title="Plain" width="320" height="180" fps="6"><scene id="s" frames="6"><rect id="r" x="10" y="10" width="50" height="50" fill="#ffffff"/></scene></coenx>'
-    const compiled = compileCmlProject({ markup: plain })
+    const plain =
+      '<coenx id="plain" title="Plain" width="320" height="180" fps="6"><scene id="s" frames="6"><rect id="r" x="10" y="10" width="50" height="50" fill="#ffffff"/></scene></coenx>'
+    const compiled = compileCmlProjectV1({ markup: plain })
     expect(compiled.scenes[0].pathDefinitions).toBeUndefined()
     expect(compiled.scenes[0].nodes[0]).toMatchObject({ kind: "rect", fill: "#ffffff" })
   })
@@ -105,28 +105,43 @@ describe("CML defs compilation (WP5)", () => {
 
 describe("gradient spread and paint resources (WP3)", () => {
   it("freezes pad behavior when spread is omitted (default parity)", async () => {
-    const cml = '<coenx id="pad" title="Pad" width="160" height="90" fps="6"><scene id="s" frames="6"><rect id="r" x="80" y="45" width="120" height="60" fill="url(#g)"/><defs><gradient id="g" type="linear" from="0,0.5" to="1,0.5"><stop offset="0" color="#ff0000"/><stop offset="1" color="#0000ff"/></gradient></defs></scene></coenx>'
-    const svg = await renderSceneSvg(compileCmlProject({ markup: cml }), compileCmlProject({ markup: cml }).scenes[0], 0, { projectRoot: "/tmp" })
+    const cml =
+      '<coenx id="pad" title="Pad" width="160" height="90" fps="6"><scene id="s" frames="6"><rect id="r" x="80" y="45" width="120" height="60" fill="url(#g)"/><defs><gradient id="g" type="linear" from="0,0.5" to="1,0.5"><stop offset="0" color="#ff0000"/><stop offset="1" color="#0000ff"/></gradient></defs></scene></coenx>'
+    const svg = await renderSceneSvg(
+      compileCmlProjectV1({ markup: cml }),
+      compileCmlProjectV1({ markup: cml }).scenes[0],
+      0,
+      { projectRoot: "/tmp" },
+    )
     expect(svg).not.toContain("spreadMethod")
   })
 
   it("validates paint resource references and spread values", () => {
-    const dangling = '<coenx id="d" title="D" width="320" height="180" fps="6"><scene id="s" frames="6"><rect id="r" x="10" y="10" width="50" height="50" fill="url(#nope)"/></scene></coenx>'
-    expect(() => validateComposition(compileCmlProject({ markup: dangling }))).toThrow(VideoValidationError)
-    const badSpread = '<coenx id="d2" title="D2" width="320" height="180" fps="6"><scene id="s" frames="6"><defs><gradient id="g" type="linear" from="0,0.5" to="1,0.5" spread="mirage"><stop offset="0" color="#ff0000"/><stop offset="1" color="#0000ff"/></gradient></defs><rect id="r" x="10" y="10" width="50" height="50" fill="url(#g)"/></scene></coenx>'
-    expect(() => validateComposition(compileCmlProject({ markup: badSpread }))).toThrow(VideoValidationError)
+    const dangling =
+      '<coenx id="d" title="D" width="320" height="180" fps="6"><scene id="s" frames="6"><rect id="r" x="10" y="10" width="50" height="50" fill="url(#nope)"/></scene></coenx>'
+    expect(() => validateComposition(compileCmlProjectV1({ markup: dangling }))).toThrow(VideoValidationError)
+    const badSpread =
+      '<coenx id="d2" title="D2" width="320" height="180" fps="6"><scene id="s" frames="6"><defs><gradient id="g" type="linear" from="0,0.5" to="1,0.5" spread="mirage"><stop offset="0" color="#ff0000"/><stop offset="1" color="#0000ff"/></gradient></defs><rect id="r" x="10" y="10" width="50" height="50" fill="url(#g)"/></scene></coenx>'
+    expect(() => validateComposition(compileCmlProjectV1({ markup: badSpread }))).toThrow(VideoValidationError)
   })
 
-  it.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))("encodes repeat/transform gradients to MP4 with the native renderer", async () => {
-    const { mkdtemp } = await import("node:fs/promises")
-    const os = await import("node:os")
-    const { renderNativeVideo } = await import("../src/render/native-video")
-    const projectRoot = await mkdtemp(`${os.tmpdir()}/coenx-spread-`)
-    const composition = compileCmlProject({
-      markup:
-        '<coenx id="spread" title="Spread" width="160" height="90" fps="6"><scene id="s" frames="6"><defs><gradient id="g" type="linear" from="0,0.5" to="0.25,0.5" spread="repeat"><stop offset="0" color="#ff0000"/><stop offset="1" color="#0000ff"/></gradient></defs><rect id="r" x="80" y="45" width="150" height="80" fill="url(#g)"/></scene></coenx>',
-    })
-    const result = await renderNativeVideo(composition, { outputPath: "out/spread.mp4", projectRoot, profile: { name: "low" } })
-    expect(result.frames).toBe(6)
-  })
+  it.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))(
+    "encodes repeat/transform gradients to MP4 with the native renderer",
+    async () => {
+      const { mkdtemp } = await import("node:fs/promises")
+      const os = await import("node:os")
+      const { renderNativeVideo } = await import("../src/render/native-video")
+      const projectRoot = await mkdtemp(`${os.tmpdir()}/coenx-spread-`)
+      const composition = compileCmlProjectV1({
+        markup:
+          '<coenx id="spread" title="Spread" width="160" height="90" fps="6"><scene id="s" frames="6"><defs><gradient id="g" type="linear" from="0,0.5" to="0.25,0.5" spread="repeat"><stop offset="0" color="#ff0000"/><stop offset="1" color="#0000ff"/></gradient></defs><rect id="r" x="80" y="45" width="150" height="80" fill="url(#g)"/></scene></coenx>',
+      })
+      const result = await renderNativeVideo(composition, {
+        outputPath: "out/spread.mp4",
+        projectRoot,
+        profile: { name: "low" },
+      })
+      expect(result.frames).toBe(6)
+    },
+  )
 })

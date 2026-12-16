@@ -1,14 +1,14 @@
 # CONTEXT — DiveeOI current engineering hand-off
 
-- **Snapshot:** 2026-12-15 current-checkout overlay; sections below retain historical feature-audit notes from 2026-12-04
+- **Snapshot:** 2026-12-16 current-checkout overlay; sections below retain historical feature-audit notes from 2026-12-04
 - **Repository:** `/home/ababado/DiveeOI-ai-learning-update`
-- **Current branch:** `task/voice-browser-e2e`
-- **Current HEAD:** `5c3c309` (COX-3.2 commit; COX-3.3 changes are uncommitted)
-- **Current Coenx handoff:** `docs/handoffs/coenx-phase3-scene-graph-v2-handoff-2026-12-15.md`
+- **Current branch:** `task/coenx-phase3-completion`
+- **Current branch state:** PR #14 is open against dev from task/coenx-phase3-completion; implementation, acceptance evidence, and the final context sync are published on the branch. Use git log -1 and the PR page for the exact branch tip.
+- **Current Coenx handoff:** `docs/handoffs/coenx-phase3-composition-v2-handoff-2026-12-16.md`
 - **Current Coenx context:** `context.md`
 - **Runtime:** repository-local Bun at `~/.bun/bin/bun`; the exact version was not recorded during this documentation refresh
 
-`WORKLOG.md` remains chronological, `CHANGELOG.md` records release-facing changes, and `DECISIONS.md` records durable technical choices. This file preserves the wider DiveeOI feature context and older 2026-12-04 audit details. For the active Coenx implementation state, do not use those historical branch/HEAD references: read `context.md`, the current dated Coenx handoff above, and the live execution tracker. Previous deployment observations are historical; do not infer the current running service version from this checkout.
+`WORKLOG.md` remains chronological
 
 ## Repository and deployment state
 
@@ -19,7 +19,8 @@
 - The tracked `.githooks/commit-msg` hook is enabled in this checkout with `core.hooksPath=.githooks`; it adds DiveeAgent's GitHub noreply co-author trailer exactly once. See `.githooks/README.md`.
 - Verification: server and app typechecks passed; the focused remote suite passed 7 tests / 21 assertions; the live local-SSH smoke passed; Oxlint and Biome focused checks passed. A direct one-worker browser run passed both Remote Sessions specs earlier, but the final isolated-port package-script retry was not confirmed. The Vite production app build did not complete; the native single-target server build had passed in an earlier run before the last verification refinements. See `WORKLOG.md` for exact boundaries.
 - The app's Vite/Playwright proxy defaults to backend port `4097` and uses `VITE_DIVEEOI_SERVER_HOST` / `VITE_DIVEEOI_SERVER_PORT`.
-- The commit series is published on `origin/dev`. No production deployment, database migration, or service restart was performed; never infer deployment from local source or build output.
+- COX-3 Phase 3 implementation and documentation are published on `origin/task/coenx-phase3-completion`; PR #14 targets `dev` and is open for review. GitHub currently reports no status checks for this branch.
+- The commit series is not merged into `dev`; no production deployment, database migration, or service restart was performed. Never infer deployment from source, build output, or PR creation. No production deployment, database migration, or service restart was performed; never infer deployment from local source or build output.
 
 ## Video generation and motion-graphics skill research
 

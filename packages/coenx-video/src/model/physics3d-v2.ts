@@ -71,8 +71,11 @@ export interface RigidBody3DV2 {
   mass?: number
   linearDamping?: number
   angularDamping?: number
+  /** Multiplier for world gravity; defaults to 1. */
   gravityScale?: number
+  /** Continuous collision detection is disabled by default. */
   ccd?: boolean
+  /** Dynamic bodies may sleep by default; set false for deterministic always-awake behavior. */
   allowSleep?: boolean
   colliders: Collider3DV2[]
 }
@@ -140,6 +143,7 @@ export interface PhysicsWorld3DV2 {
   /** Designed for the 3D path; runtime rollout follows completed 2D parity. */
   fixedTimeStepSeconds: number
   substeps?: number
+  bounds?: { min: Vec3; max: Vec3 }
   bodies: RigidBody3DV2[]
   joints: Joint3DV2[]
 }

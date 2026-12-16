@@ -50,7 +50,7 @@ const compileAndValidateSafe = async (cml: string, css?: string, js?: string) =>
     const validation = await import("@diveeoi/coenx-video/validation")
     const fonts = (await import("@diveeoi/coenx-video/fonts")) as any
     const composition = format.compileCmlProject({ markup: cml, styles: css, script: js })
-    const summary = validation.validateComposition(composition)
+    const summary = validation.validateCompositionV2(composition)
     // Font audit: every text node family must exist in the bundled catalogue,
     // otherwise report the recommended fallback (missing-glyph prevention).
     const families = new Set<string>()
@@ -118,8 +118,10 @@ const produce = (
     try {
       if (mode === "mp4") {
         const render = await import("@diveeoi/coenx-video/export")
+        const validation = await import("@diveeoi/coenx-video/validation")
+        const runtimeComposition = validation.toLegacyRuntimeComposition(audit.composition)
         const outputPath = path.join(outDir, `${safeName}.mp4`)
-        const result = await render.renderStandardVideo(audit.composition as any, {
+        const result = await render.renderStandardVideo(runtimeComposition, {
           outputPath,
           projectRoot: realRoot,
           renderer: "native",

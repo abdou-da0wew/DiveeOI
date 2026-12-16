@@ -1,4 +1,5 @@
-import type { VideoComposition } from "../model/types"
+import { migrateCompositionToLatest } from "../model/migrate-composition-v2"
+import type { VideoCompositionV2 } from "../model/types-v2"
 
 /**
  * Browser-side .coenx4 reader: parses the PK-ZIP central directory and
@@ -30,9 +31,7 @@ function readUInt16(data: Uint8Array, offset: number) {
 }
 
 function readUInt32(data: Uint8Array, offset: number) {
-  return (
-    (data[offset]! | (data[offset + 1]! << 8) | (data[offset + 2]! << 16) | (data[offset + 3]! << 24)) >>> 0
-  )
+  return (data[offset]! | (data[offset + 1]! << 8) | (data[offset + 2]! << 16) | (data[offset + 3]! << 24)) >>> 0
 }
 
 function locateEndRecord(data: Uint8Array) {
@@ -100,7 +99,7 @@ export interface CoenxContainer {
     fonts?: Array<{ family: string; file?: string }>
     [key: string]: unknown
   }
-  composition: VideoComposition
+  composition: VideoCompositionV2
   assets: Map<string, Uint8Array>
 }
 
@@ -113,8 +112,7 @@ export async function readCoenxBrowser(data: Uint8Array): Promise<CoenxContainer
   const compositionEntry = entries.get(COMPOSITION_ENTRY)
   if (!compositionEntry) throw new Error("Container has no embedded composition")
   const manifestEntry = entries.get(MANIFEST_ENTRY)
-  const composition = JSON.parse(new TextDecoder().decode(compositionEntry)) as VideoComposition
-  if (composition.version !== 1) throw new Error("Unsupported interactive video version")
+  const composition = migrateCompositionToLatest(JSON.parse(new TextDecoder().decode(compositionEntry)) as unknown)
   const manifest = manifestEntry
     ? (JSON.parse(new TextDecoder().decode(manifestEntry)) as CoenxContainer["manifest"])
     : { format: "coenx", version: 4, title: composition.title, media: [] }

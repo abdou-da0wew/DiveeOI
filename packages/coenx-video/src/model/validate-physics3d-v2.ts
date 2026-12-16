@@ -149,6 +149,14 @@ export function validatePhysics3DV2(scene: SceneV2, nodes: SceneNodeAddressMapV2
     issues.push("scene " + scene.id + " 3D gravity must be a finite Vec3")
   if (!finiteNumber(world.worldUnitsPerMeter, 0.001, 1_000))
     issues.push("scene " + scene.id + " worldUnitsPerMeter must be between 0.001 and 1000")
+  const bounds = world.bounds
+  if (bounds !== undefined) {
+    if (!bounds || !validTuple(bounds.min, 3) || !validTuple(bounds.max, 3)) {
+      issues.push("scene " + scene.id + " 3D physics bounds must contain finite Vec3 min/max values")
+    } else if (bounds.min.some((value, index) => value >= bounds.max[index]!)) {
+      issues.push("scene " + scene.id + " 3D physics bounds min must be below max on every axis")
+    }
+  }
   if (world.fixedTimeStepSeconds !== 1 / 60)
     issues.push("scene " + scene.id + " 3D physics step must be exactly 1/60 second")
   if (world.substeps !== undefined && (!Number.isInteger(world.substeps) || !finiteNumber(world.substeps, 1, 8)))

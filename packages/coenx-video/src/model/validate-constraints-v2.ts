@@ -1,3 +1,4 @@
+import { orderSceneConstraintsV2 } from "./constraint-order-v2"
 import type { SceneNodeAddressMapV2 } from "./scene-graph-v2-addresses"
 import { addressPathKeyV2, isGroupNodeV2 } from "./scene-graph-v2-addresses"
 import { validateNodeAddressV2, finiteNumber, PHYSICS_ID_V2, validTuple } from "./validate-physics-v2-utils"
@@ -159,5 +160,11 @@ export function validateSceneConstraintsV2(scene: SceneV2, nodes: SceneNodeAddre
       default:
         issues.push(label + " has an unsupported kind")
     }
+  }
+
+  try {
+    orderSceneConstraintsV2(scene)
+  } catch (error) {
+    issues.push(error instanceof Error ? error.message : "constraint dependency ordering failed")
   }
 }

@@ -2,9 +2,12 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { compileInteractiveProject } from "./compiler/interactive"
-import { validateComposition, RENDER_PROFILES } from "./model/validate"
+import { RENDER_PROFILES } from "./model/validate"
+import { validateCompositionV2 } from "./model/validate-composition-v2"
+import { migrateCompositionToLatest } from "./model/migrate-composition-v2"
+import { toLegacyRuntimeComposition } from "./model/to-legacy-runtime-v1"
 import { renderStandardVideo } from "./render/standard"
-import type { VideoComposition } from "./model/types"
+import type { VideoCompositionV2 } from "./model/types-v2"
 import { compileCmlProject } from "./format"
 
 function usage(): never {
@@ -31,9 +34,9 @@ async function readOptional(file: string) {
   }
 }
 
-async function loadComposition(inputPath: string): Promise<VideoComposition> {
+async function loadComposition(inputPath: string): Promise<VideoCompositionV2> {
   if (path.extname(inputPath).toLowerCase() !== ".cml") {
-    return JSON.parse(await readFile(inputPath, "utf8")) as VideoComposition
+    return migrateCompositionToLatest(JSON.parse(await readFile(inputPath, "utf8")) as unknown)
   }
   const parsed = path.parse(inputPath)
   const base = path.join(parsed.dir, parsed.name)
@@ -42,7 +45,8 @@ async function loadComposition(inputPath: string): Promise<VideoComposition> {
     readOptional(base + ".css"),
     readOptional(base + ".js"),
   ])
-  return compileCmlProject({ markup, styles, script })
+  const source = { markup, styles, script }
+  return compileCmlProject(source)
 }
 
 async function main() {
@@ -70,7 +74,7 @@ async function main() {
   const profileName = option(args, "--profile") as keyof typeof RENDER_PROFILES | undefined
   const profile = profileName ? RENDER_PROFILES[profileName] : RENDER_PROFILES.balanced
   if (command === "validate") {
-    const summary = validateComposition(composition, profile)
+    const summary = validateCompositionV2(composition, profile)
     console.log(
       JSON.stringify(
         { valid: true, ...summary, durationSeconds: summary.totalFrames / composition.stage.fps },
@@ -82,8 +86,20 @@ async function main() {
   }
   const output = option(args, "--out")
   if (!output) usage()
+  if (command === "pack") {
+    const { packCoenx } = await import("./container/pack")
+    const result = await packCoenx({
+      composition,
+      projectRoot: path.dirname(inputPath),
+      outputPath: output,
+      renderer: (option(args, "--renderer") as "canvas" | "svg" | undefined) ?? "canvas",
+    })
+    console.log(JSON.stringify(result, null, 2))
+    return
+  }
   if (command === "render") {
-    const result = await renderStandardVideo(composition, {
+    const runtimeComposition = toLegacyRuntimeComposition(composition)
+    const result = await renderStandardVideo(runtimeComposition, {
       outputPath: output,
       projectRoot: path.dirname(inputPath),
       allowOutsideRoot: true,
@@ -100,17 +116,6 @@ async function main() {
     const result = await compileInteractiveProject(composition, {
       outputDirectory: output,
       projectRoot: path.dirname(inputPath),
-    })
-    console.log(JSON.stringify(result, null, 2))
-    return
-  }
-  if (command === "pack") {
-    const { packCoenx } = await import("./container/pack")
-    const result = await packCoenx({
-      composition,
-      projectRoot: path.dirname(inputPath),
-      outputPath: output,
-      renderer: (option(args, "--renderer") as "canvas" | "svg" | undefined) ?? "canvas",
     })
     console.log(JSON.stringify(result, null, 2))
     return

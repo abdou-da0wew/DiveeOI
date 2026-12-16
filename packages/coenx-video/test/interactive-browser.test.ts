@@ -234,6 +234,8 @@ async function smokeRenderer(root: string, renderer: "canvas" | "svg") {
   await mkdir(path.join(projectRoot, "exports"), { recursive: true })
   const outputDirectory = `exports/${renderer}`
   const result = await compileInteractiveProject(composition(), { projectRoot, outputDirectory, renderer })
+  const compositionJson = JSON.parse(await readFile(result.compositionFile, "utf8")) as { version: number }
+  expect(compositionJson.version).toBe(2)
   const htmlPath = path.join(result.outputDirectory, "index.html")
   const html = await readFile(htmlPath, "utf8")
   const probe = `<script>

@@ -1,12 +1,13 @@
 import { mountInteractivePlayer, type InteractivePlayerOptions } from "./player"
-import type { VideoComposition } from "../model/types"
+import { migrateCompositionToLatest, type SerializedVideoComposition } from "../model/migrate-composition-v2"
+import { toLegacyRuntimeComposition } from "../model/to-legacy-runtime-v1"
 
 declare global {
   interface Window {
     CoenxVideo?: {
       mount: (
         element: HTMLElement,
-        composition: VideoComposition,
+        composition: SerializedVideoComposition,
         options?: InteractivePlayerOptions,
       ) => { destroy: () => void }
     }
@@ -19,7 +20,7 @@ async function mountCompiledPlayer() {
   const compositionUrl = element.dataset.composition ?? "./composition.json"
   const response = await fetch(compositionUrl)
   if (!response.ok) throw new Error(`Failed to load interactive video composition: ${response.status}`)
-  const composition = (await response.json()) as VideoComposition
+  const composition = toLegacyRuntimeComposition(migrateCompositionToLatest((await response.json()) as unknown))
   await document.fonts?.ready
   const handle = mountInteractivePlayer(element, composition, {
     autoplay: false,
@@ -44,7 +45,10 @@ async function mountCompiledPlayer() {
 
 window.CoenxVideo = {
   mount(element, composition, options = {}) {
-    return mountInteractivePlayer(element, composition, { autoplay: false, ...options })
+    return mountInteractivePlayer(element, toLegacyRuntimeComposition(migrateCompositionToLatest(composition)), {
+      autoplay: false,
+      ...options,
+    })
   },
 }
 
