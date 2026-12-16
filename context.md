@@ -1,6 +1,6 @@
 # Live context: Coenx Canvas-first interactive simulation
 
-**Last reconciled:** 2026-12-16, Africa/Cairo (COX-3.1 through COX-3.5 accepted; branch publication in progress).
+**Last reconciled:** 2026-12-16, Africa/Cairo (COX-3.1 through COX-3.5 accepted; PR #14 open against dev).
 **Purpose:** authoritative continuation context for any AI agent resuming this work.  
 **Current handoff:** `docs/handoffs/coenx-phase3-composition-v2-handoff-2026-12-16.md`
 **Latest checkpoint:** `docs/plans/evidence/coenx-phase3-composition-v2-acceptance-2026-12-16.md` (final Phase 3 acceptance evidence; runtime V1 adapter boundary remains explicit)
@@ -62,7 +62,7 @@ The current 2026-12-16 Phase 3 handoff contains the detailed snapshot, implement
 
 - Repository: `/home/ababado/DiveeOI-ai-learning-update`
 - Branch: `task/coenx-phase3-completion`
-- Current HEAD: `8d9d1d3ba501f52820ccb5b0b54fc6d2e77876cb` (COX-3 implementation/tests commit); docs/context sync is being committed separately. This branch is ahead of origin/dev by one commit; remote task branch and PR are not yet published.
+- Current branch: task/coenx-phase3-completion; current exact HEAD is available from git log -1. PR #14 is open against dev and includes the accepted implementation, Phase 3 evidence, and this repository-context sync. GitHub currently reports no status checks.
 - Environment during this continuation: Ubuntu 26.04.1 LTS, Bun 1.4.5, server TypeScript check via `tsgo --noEmit`.
 - Host RAM: 7 GiB total; check `free -h` and `uptime` before resource-intensive work.
 - Packaged server build output: `packages/server/dist/@diveeoi/server-linux-x64/bin/diveeoi` (ELF x86-64, 190,671,024 bytes at the last check).
@@ -117,11 +117,11 @@ The compiled Linux server was driven through a real model-issued `coenx_sandbox_
 
 ### Phase 3 — Core schema and scene graph v2
 
-- **COX-3.1 DONE** — Defined the composition v1/v2 wire-type and migration contract, one pure version-dispatch boundary, canonical validation order, version-domain separation (composition vs `.coenx4` manifest vs CML), complete JSON ingress inventory, compatibility rollout and COX-3.5 migration test matrix. Exact v2 group/constraint field mapping remains deferred to COX-3.2/3.3. Contract: `docs/plans/coenx-composition-v2-schema-and-migration-contract.md`.
+- **COX-3.1 DONE** — Defined the composition V1/V2 wire-type and migration contract, validation order, version-domain boundaries, ingress inventory, compatibility rollout and migration matrix. Detailed V2 field mappings are recorded in the current contract: docs/plans/coenx-composition-v2-schema-and-migration-contract.md.
 - **COX-3.2 DONE** — hierarchical groups and reusable prefabs/components delivered as a model/resolver feature; evidence and runtime boundaries are recorded in `docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md`.
-- **COX-3.3 IN PROGRESS (unchecked)** — schema and validation groundwork exists for constraints, 2D/3D physics, and private verification records. No solver, runtime adapter, persistence store, or publication gate is implemented. Current checkpoint: `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`.
-- **COX-3.4** Align CML and typed builder output to the same schema.
-- **COX-3.5** Test legacy v1 fixtures and explicit migration behavior.
+- **COX-3.3 DONE** — Added typed constraints and scene-local addresses, 2D/3D physics declarations with SI scales, deterministic dependency ordering/cycle rejection, private verification records, and public-payload privacy validation. Acceptance evidence: docs/plans/evidence/coenx-phase3-composition-v2-acceptance-2026-12-16.md.
+- **COX-3.4 DONE** — Latest createComposition() and compileCmlProject() APIs emit Composition V2 by default; explicit V1 compatibility APIs remain. Acceptance evidence is linked from the Phase 3 report.
+- **COX-3.5 DONE** — Added deterministic non-mutating V1→V2 migration, frozen fixtures, stable IDs/references, explicit defaults, semantic compatibility projection and latest-write ingress tests. Acceptance evidence is linked from the Phase 3 report.
 
 ### Phase 4 — Canvas-first runtime
 
@@ -183,16 +183,16 @@ The compiled Linux server was driven through a real model-issued `coenx_sandbox_
 - **COX-9.5** Run engineering-owned scripted/manual exploratory testing before user acceptance.
 - **COX-9.6** Complete feature-flag rollout, rollback, compatibility and release checklist.
 
-### Current checkpoint — 2026-12-15
+### Current checkpoint — 2026-12-16
 
 - Phase 2 is DONE: COX-2.1–2.6 are checked; Box2D 3.3.0 via box2d3-wasm@7.0.1 is the selected Phase 5 adapter candidate. Keep its experimental/version-bound snapshot caveat.
-- COX-3.1 is DONE: versioned schema/migration boundary contract.
-- COX-3.2 is DONE as a model/resolver deliverable: recursive group/prefab types, bounded structural validation, scene/prefab resource scopes, group effect validation, typed bindings and deterministic detached expansion. Evidence: docs/plans/evidence/coenx-phase3-scene-graph-v2-2026-12-15.md.
-- COX-3.3 is WIP and remains unchecked. Current schema includes constraint families, scene-local addresses, 2D/3D body/collider/joint declarations, SI unit scales, and private verification record validation/public-payload rejection. No physics/constraint runtime, persistent verification store, artifact attachment, or publication orchestration exists. Focused validation tests currently pass 18 tests / 31 assertions; typecheck, lint, Prettier and `git diff --check` pass. The full package test suite is NOT VERIFIED for this working tree. Details: `docs/plans/evidence/coenx-phase3-cox33-schema-validation-wip-2026-12-15.md`.
-- COX-3.4 remains OPEN: CML and typed-builder parity.
-- COX-3.5 remains OPEN: frozen-v1 migration and round-trip/losslessness tests.
+- Phase 3 is DONE: COX-3.1 through COX-3.5 are accepted. The current acceptance report is docs/plans/evidence/coenx-phase3-composition-v2-acceptance-2026-12-16.md.
+- COX-3.2 remains a model/resolver deliverable; runtime support for nested groups/prefabs remains a Phase 4/5 gate.
+- COX-3.3 is accepted: constraints, scene-local addresses, SI 2D/3D physics schemas, dependency ordering, verification record validation and public privacy checks are covered by final Phase 3 evidence.
+- COX-3.4 is accepted: latest CML and typed-builder output use V2 by default, with explicit V1 APIs retained.
+- COX-3.5 is accepted: deterministic V1 migration, frozen fixtures and semantic compatibility projection tests pass.
 - Do not claim Canvas/MP4/app runtime support for nested groups/prefabs. Those gates remain Phase 4/5.
-- COX-3.2's committed checkpoint previously passed 191 tests / 696 assertions across 29 files. For the current COX-3.3 WIP, the three focused suites pass 18 tests / 31 assertions; typecheck, lint (0 errors, one existing `MOLECULES` warning), Prettier, and `git diff --check` pass. The current full-package suite is NOT VERIFIED: the attempted command was terminated and its log contains only Bun's startup banner. Do not transfer the COX-3.2 full-suite result to this working tree.
+- Final verification: Coenx package 232 passed / 0 failed / 806 assertions / 38 files; Coenx and Server TypeScript checks passed; DB focused Coenx tools 19 passed / 41 assertions; interactive browser/compiler tests 5 passed / 32 assertions; runtime projection fixtures 4 passed / 11 assertions. DB package-wide typecheck remains non-green due missing DOM globals in its imported Coenx browser-source graph. Oxlint reported 0 errors plus the pre-existing MOLECULES unused warning. No full monorepo suite or production build is claimed.
 - Recovery snapshot: `/tmp/diveeoi-resume-backup-20261215-001016/`. The original index, tracked patch and 570 non-artifact untracked files were captured at the initial checkpoint; Phase 3.2 source is under `checkpoint-phase3-2/`; current COX-3.3 code/test files and Git metadata are under `checkpoint-cox33/` with all 23 SHA-256 entries verified. The 2.4 GB `artifacts/` runtime supplies were not copied.
 - git status was inspected before editing; .git/index.lock is absent. Preserve artifacts/ and .audit-box2d6/ / .audit-box2d7/ as untracked research/runtime material; never stage them by wildcard.
 
