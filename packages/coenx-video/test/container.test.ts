@@ -116,12 +116,53 @@ describe(".coenx4 container", () => {
       const unpacked = await unpackCoenx(out, path.join(root, "unpacked"))
       expect(unpacked.files).toBeGreaterThanOrEqual(3)
       const compositionCopy = JSON.parse(await readFile(path.join(root, "unpacked", "composition.json"), "utf8"))
+      expect(compositionCopy.version).toBe(2)
       expect(compositionCopy.assets.dot.startsWith("data:image/png;base64,")).toBe(true)
 
       const validation = await validateCoenx(out)
       expect(validation.ok).toBe(true)
       expect(validation.issues).toEqual([])
       expect(validation.manifest!.compositionId).toBe("container-test")
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  }, 60000)
+
+  test("packs schema-v2 payloads and refuses containers the current player cannot execute", async () => {
+    const root = await workspace()
+    try {
+      const output = path.join(root, "v2.coenx4")
+      const compositionV2 = {
+        version: 2 as const,
+        id: "container-v2",
+        title: "Container v2",
+        stage: { width: 320, height: 180, fps: 10 },
+        scenes: [{ id: "main", durationFrames: 12, nodes: [] }],
+        prefabs: [],
+      }
+      await packCoenx({ composition: compositionV2, projectRoot: root, outputPath: output })
+      const entries = readZip(await readFile(output))
+      const serialized = JSON.parse(entries.get("composition.json")!.toString("utf8"))
+      expect(serialized.version).toBe(2)
+      expect((await validateCoenx(output)).ok).toBe(true)
+
+      const unpacked = await unpackCoenx(output, path.join(root, "v2-unpacked"))
+      expect(unpacked.files).toBeGreaterThanOrEqual(3)
+      const normalized = JSON.parse(await readFile(path.join(root, "v2-unpacked", "composition.json"), "utf8"))
+      expect(normalized.version).toBe(2)
+
+      const unsupported = {
+        ...compositionV2,
+        scenes: [
+          {
+            ...compositionV2.scenes[0]!,
+            nodes: [{ kind: "group" as const, id: "group", children: [] }],
+          },
+        ],
+      }
+      await expect(
+        packCoenx({ composition: unsupported, projectRoot: root, outputPath: path.join(root, "unsupported.coenx4") }),
+      ).rejects.toThrow(/Phase 4/)
     } finally {
       await rm(root, { recursive: true, force: true })
     }

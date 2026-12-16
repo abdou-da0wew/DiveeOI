@@ -1,4 +1,27 @@
-export { createComposition, createScene, rect, ellipse, text, button, addNode } from "./authoring/composition"
+export {
+  createComposition,
+  createCompositionV1,
+  createScene,
+  rect,
+  ellipse,
+  text,
+  button,
+  addNode,
+} from "./authoring/composition"
+export type { CreateCompositionInput } from "./authoring/composition"
+export {
+  createCompositionV2,
+  createSceneV2,
+  groupV2,
+  prefabInstanceV2,
+  createPrefabV2,
+  addSceneGraphNodeV2,
+} from "./authoring/composition-v2"
+export { validateCompositionV2 } from "./model/validate-composition-v2"
+export { migrateCompositionToLatest, CompositionMigrationError } from "./model/migrate-composition-v2"
+export { toLegacyRuntimeComposition, UnsupportedV2RuntimeFeatureError } from "./model/to-legacy-runtime-v1"
+export type { SerializedVideoComposition, CompositionMigrationErrorCode } from "./model/migrate-composition-v2"
+export { orderSceneConstraintsV2, ConstraintDependencyErrorV2 } from "./model/constraint-order-v2"
 export { validateComposition, totalFrames, RENDER_PROFILES, VideoValidationError } from "./model/validate"
 export { COENX_VIDEO_CAPABILITIES } from "./capabilities"
 export type { FeatureCapability, FeatureSupport, RendererCapability, RendererId } from "./capabilities"

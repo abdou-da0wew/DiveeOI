@@ -20,9 +20,9 @@ export interface FeatureCapability {
 export const COENX_VIDEO_CAPABILITIES = {
   schemaVersion: 1,
   composition: {
-    version: 1,
+    version: 2,
     sharedAcrossOutputs: true,
-    rule: "One validated serializable composition model is authoritative for every output backend.",
+    rule: "Schema v2 is canonical; schema v1 is accepted only through explicit migration. Runtime adapters must reject v2 features they cannot execute instead of silently dropping them.",
   },
   renderers: [
     {
@@ -264,7 +264,9 @@ export const COENX_VIDEO_CAPABILITIES = {
         "interactive-canvas": "supported",
         "interactive-svg": "supported",
       },
-      notes: ["Scene-level reusable gradient paints referenced with { paintRef }; nodes can also share CML <gradient> defs via fill=\"url(#id)\"."],
+      notes: [
+        'Scene-level reusable gradient paints referenced with { paintRef }; nodes can also share CML <gradient> defs via fill="url(#id)".',
+      ],
     },
     {
       id: "interactions",
@@ -330,10 +332,7 @@ export const COENX_VIDEO_CAPABILITIES = {
       {
         id: "cml",
         supportedNodes: ["rect", "ellipse", "line", "path", "text", "image", "button", "input", "select"],
-        unsupportedAuthoringFeatures: [
-          "mesh3d",
-          "gradient-transform-literals-in-nodes (use <defs><gradient> instead)",
-        ],
+        unsupportedAuthoringFeatures: ["mesh3d", "gradient-transform-literals-in-nodes (use <defs><gradient> instead)"],
       },
       {
         id: "json-typescript",

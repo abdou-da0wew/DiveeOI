@@ -1,7 +1,7 @@
 import { validateComposition } from "../model/validate"
 import type { ButtonNode, EllipseNode, RectNode, Scene, TextNode, VideoComposition, VisualNode } from "../model/types"
 
-export function createComposition(input: Omit<VideoComposition, "version"> & { version?: 1 }) {
+export function createCompositionV1(input: Omit<VideoComposition, "version"> & { version?: 1 }) {
   const composition: VideoComposition = { ...input, version: 1 }
   validateComposition(composition)
   return composition
@@ -30,5 +30,8 @@ export function button(input: Omit<ButtonNode, "kind">): ButtonNode {
 export function addNode(scene: Scene, node: VisualNode): Scene {
   return { ...scene, nodes: [...scene.nodes, node] }
 }
+
+export { createCompositionV2 as createComposition } from "./composition-v2"
+export type { CreateCompositionV2Input as CreateCompositionInput } from "./composition-v2"
 
 export * as VideoAuthoring from "./composition"

@@ -2,8 +2,16 @@ import { describe, expect, it } from "bun:test"
 import { EFFECT_BUDGETS, effectSurfacePixels } from "../src/model/validate-effects"
 import { validateComposition } from "../src/model/validate"
 import type { NodeEffect, Scene, VideoComposition } from "../src/model/types"
-import { parseFilterAttribute, canvasFilterValue, colorAdjustMatrix, effectPrimitives, effectPadding, nativeEffectsPayload, svgFilterDefinition } from "../src/render/effects"
-import { compileCmlProject } from "../src/format/compiler"
+import {
+  parseFilterAttribute,
+  canvasFilterValue,
+  colorAdjustMatrix,
+  effectPrimitives,
+  effectPadding,
+  nativeEffectsPayload,
+  svgFilterDefinition,
+} from "../src/render/effects"
+import { compileCmlProjectV1 } from "../src/format/compiler"
 import { renderSceneSvg } from "../src/render/scene-svg"
 import { COENX_VIDEO_CAPABILITIES } from "../src/capabilities"
 import { referenceSection, referenceTopics } from "../src/reference"
@@ -53,36 +61,50 @@ describe("effect model validation", () => {
   })
 
   it("rejects blur radii beyond the budget", () => {
-    expect(() => validateComposition(composition([{ type: "blur", radius: EFFECT_BUDGETS.maxBlurRadius + 1 }]))).toThrow(
-      /blur radius must be between 0 and 64/,
-    )
+    expect(() =>
+      validateComposition(composition([{ type: "blur", radius: EFFECT_BUDGETS.maxBlurRadius + 1 }])),
+    ).toThrow(/blur radius must be between 0 and 64/)
   })
 
   it("rejects drop-shadow offsets and colors beyond the budget", () => {
     expect(() =>
-      validateComposition(composition([{ type: "drop-shadow", dx: EFFECT_BUDGETS.maxShadowOffset + 1, dy: 0, radius: 2 }])),
+      validateComposition(
+        composition([{ type: "drop-shadow", dx: EFFECT_BUDGETS.maxShadowOffset + 1, dy: 0, radius: 2 }]),
+      ),
     ).toThrow(/dx must be within/)
     expect(() =>
-      validateComposition(composition([{ type: "drop-shadow", dx: 0, dy: 0, radius: EFFECT_BUDGETS.maxShadowRadius + 1 }])),
+      validateComposition(
+        composition([{ type: "drop-shadow", dx: 0, dy: 0, radius: EFFECT_BUDGETS.maxShadowRadius + 1 }]),
+      ),
     ).toThrow(/drop-shadow radius must be between 0 and 32/)
     expect(() =>
-      validateComposition(composition([{ type: "drop-shadow", dx: 0, dy: 0, radius: 2, color: "#12g" as string } as unknown as NodeEffect])),
+      validateComposition(
+        composition([
+          { type: "drop-shadow", dx: 0, dy: 0, radius: 2, color: "#12g" as string } as unknown as NodeEffect,
+        ]),
+      ),
     ).toThrow(/drop-shadow color must be/)
   })
 
   it("rejects color-adjust amounts beyond the budget", () => {
-    expect(() => validateComposition(composition([{ type: "color-adjust", brightness: EFFECT_BUDGETS.maxBrightness + 1 }]))).toThrow(
-      /brightness must be between 0 and 4/,
-    )
+    expect(() =>
+      validateComposition(composition([{ type: "color-adjust", brightness: EFFECT_BUDGETS.maxBrightness + 1 }])),
+    ).toThrow(/brightness must be between 0 and 4/)
     expect(() => validateComposition(composition([{ type: "color-adjust" }]))).toThrow(/must set at least one/)
-    expect(() => validateComposition(composition([{ type: "color-adjust", hueRotate: 400 }]))).toThrow(/hueRotate must be within/)
+    expect(() => validateComposition(composition([{ type: "color-adjust", hueRotate: 400 }]))).toThrow(
+      /hueRotate must be within/,
+    )
   })
 
   it("rejects chains beyond the depth budget and unknown effect types", () => {
-    expect(() => validateComposition(composition(Array.from({ length: EFFECT_BUDGETS.maxEffectsPerNode + 1 }, () => ({ type: "blur", radius: 1 }))))).toThrow(
-      /4-effect chain budget/,
+    expect(() =>
+      validateComposition(
+        composition(Array.from({ length: EFFECT_BUDGETS.maxEffectsPerNode + 1 }, () => ({ type: "blur", radius: 1 }))),
+      ),
+    ).toThrow(/4-effect chain budget/)
+    expect(() => validateComposition(composition([{ type: "displacement" } as unknown as NodeEffect]))).toThrow(
+      /unsupported effect type/,
     )
-    expect(() => validateComposition(composition([{ type: "displacement" } as unknown as NodeEffect]))).toThrow(/unsupported effect type/)
   })
 
   it("rejects effects on mesh3d nodes", () => {
@@ -116,10 +138,16 @@ describe("effect model validation", () => {
         width: 4000,
         height: 3000,
         fill: "#ff0000",
-        effects: [{ type: "blur", radius: EFFECT_BUDGETS.maxBlurRadius }, { type: "drop-shadow", dx: EFFECT_BUDGETS.maxShadowOffset, dy: EFFECT_BUDGETS.maxShadowOffset, radius: 2 }],
+        effects: [
+          { type: "blur", radius: EFFECT_BUDGETS.maxBlurRadius },
+          { type: "drop-shadow", dx: EFFECT_BUDGETS.maxShadowOffset, dy: EFFECT_BUDGETS.maxShadowOffset, radius: 2 },
+        ],
       },
     ]
-    const pad = effectPadding([{ type: "blur", radius: EFFECT_BUDGETS.maxBlurRadius }, { type: "drop-shadow", dx: EFFECT_BUDGETS.maxShadowOffset, dy: EFFECT_BUDGETS.maxShadowOffset, radius: 2 }])
+    const pad = effectPadding([
+      { type: "blur", radius: EFFECT_BUDGETS.maxBlurRadius },
+      { type: "drop-shadow", dx: EFFECT_BUDGETS.maxShadowOffset, dy: EFFECT_BUDGETS.maxShadowOffset, radius: 2 },
+    ])
     expect(pad).toBe(Math.ceil(EFFECT_BUDGETS.maxBlurRadius * 3) + EFFECT_BUDGETS.maxShadowOffset)
     expect(effectSurfacePixels(2400, 1400, validChain)).toBeGreaterThan(0)
     expect(effectSurfacePixels(4000, 3000, huge[0]!.effects!)).toBeGreaterThan(EFFECT_BUDGETS.maxEffectSurfacePixels)
@@ -156,10 +184,13 @@ describe("CML filter authoring", () => {
     const source = `<coenx width="160" height="90" fps="6"><scene id="intro" frames="6">
   <rect id="glow" x="20" y="15" width="120" height="60" fill="#ff0000" filter="blur(4) drop-shadow(2 4 3 #000000)"/>
 </scene></coenx>`
-    const value = compileCmlProject({ markup: source })
+    const value = compileCmlProjectV1({ markup: source })
     expect(value.scenes[0]!.nodes[0]).toMatchObject({
       id: "glow",
-      effects: [{ type: "blur", radius: 4 }, { type: "drop-shadow", dx: 2, dy: 4, radius: 3, color: "#000000" }],
+      effects: [
+        { type: "blur", radius: 4 },
+        { type: "drop-shadow", dx: 2, dy: 4, radius: 3, color: "#000000" },
+      ],
     })
     expect(() => validateComposition(value)).not.toThrow()
   })
@@ -168,14 +199,16 @@ describe("CML filter authoring", () => {
     const source = `<coenx width="160" height="90" fps="6"><scene id="intro" frames="6">
   <rect id="glow" x="20" y="15" width="120" height="60" fill="#ff0000" filter="wiggle(4)"/>
 </scene></coenx>`
-    expect(() => compileCmlProject({ markup: source })).toThrow(/filter attribute.*unsupported filter function wiggle.*line 2/)
+    expect(() => compileCmlProjectV1({ markup: source })).toThrow(
+      /filter attribute.*unsupported filter function wiggle.*line 2/,
+    )
   })
 
   it("accepts filter attributes through CSS style rules too", () => {
     const source = `<coenx width="160" height="90" fps="6"><scene id="intro" frames="6">
   <rect id="glow" x="20" y="15" width="120" height="60" fill="#ff0000"/>
 </scene></coenx>`
-    const value = compileCmlProject({ markup: source, styles: "rect { filter: brightness(1.5); }" })
+    const value = compileCmlProjectV1({ markup: source, styles: "rect { filter: brightness(1.5); }" })
     expect(value.scenes[0]!.nodes[0]).toMatchObject({ effects: [{ type: "color-adjust", brightness: 1.5 }] })
   })
 })
@@ -210,7 +243,20 @@ describe("SVG filter output", () => {
       { id: "a", kind: "rect", x: 40, y: 30, width: 120, height: 60, fill: "#ff0000", clipPathId: "frame" },
       { id: "b", kind: "rect", x: 120, y: 30, width: 120, height: 60, fill: "#00ff00", clipPathId: "frame" },
     ] as Scene["nodes"])
-    value.scenes[0]!.pathDefinitions = [{ id: "box", width: 120, height: 60, commands: [{ type: "moveTo", point: [0, 0] }, { type: "lineTo", point: [120, 0] }, { type: "lineTo", point: [120, 60] }, { type: "lineTo", point: [0, 60] }, { type: "close" }] }]
+    value.scenes[0]!.pathDefinitions = [
+      {
+        id: "box",
+        width: 120,
+        height: 60,
+        commands: [
+          { type: "moveTo", point: [0, 0] },
+          { type: "lineTo", point: [120, 0] },
+          { type: "lineTo", point: [120, 60] },
+          { type: "lineTo", point: [0, 60] },
+          { type: "close" },
+        ],
+      },
+    ]
     value.scenes[0]!.clipPaths = [{ id: "frame", pathId: "box" }]
     const svg = await renderSceneSvg(value, value.scenes[0]!, 0, { projectRoot: "/tmp" })
     expect(svg.match(/<clipPath id="clip-intro-frame"/g)?.length).toBe(1)

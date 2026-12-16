@@ -1,4 +1,6 @@
-export { compileCmlProject } from "./compiler"
+export { compileCmlProject } from "./compiler-latest"
+export { compileCmlProjectV1 } from "./compiler"
+export { compileCmlProjectV2 } from "./compiler-v2"
 export type { CmlProjectSource } from "./compiler"
 export { parseCmlMarkup, CmlSyntaxError } from "./markup"
 export type { CmlElement } from "./markup"

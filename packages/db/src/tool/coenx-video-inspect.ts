@@ -2,6 +2,7 @@ export * as CoenxVideoInspectTool from "./coenx-video-inspect"
 
 import { Effect, Layer, Schema } from "effect"
 import { referenceSection, REFERENCE_TOPICS, type ReferenceTopic } from "@diveeoi/coenx-video/reference"
+import type { SceneGraphNodeV2, VisualNode } from "@diveeoi/coenx-video"
 import { compileSource, diagnostic, SourceInput } from "./coenx-video"
 import { Tool } from "./tool"
 import { Tools } from "./tools"
@@ -54,7 +55,24 @@ const InspectOutput = Schema.Struct({
   ),
 })
 
-const nodeIds = (nodes: ReadonlyArray<{ id: string }>) => nodes.slice(0, 200).map((node) => node.id)
+function nodeEntries(nodes: SceneGraphNodeV2[], parent: string[] = []): string[] {
+  const entries: string[] = []
+  for (const node of nodes) {
+    const path = [...parent, node.id]
+    entries.push(path.join("/"))
+    if (node.kind === "group") entries.push(...nodeEntries(node.children, path))
+  }
+  return entries
+}
+
+function visualNodes(nodes: SceneGraphNodeV2[]) {
+  const output: VisualNode[] = []
+  for (const node of nodes) {
+    if (node.kind === "group") output.push(...visualNodes(node.children))
+    else if (node.kind !== "prefab-instance") output.push(node)
+  }
+  return output
+}
 
 const inspectTool = Tool.make({
   description:
@@ -87,11 +105,20 @@ const inspectTool = Tool.make({
         }
       }
       const scenes = composition.scenes
-      const nodes = scenes.flatMap((scene) => scene.nodes)
+      const nodes = scenes.flatMap((scene) => visualNodes(scene.nodes))
       const totalFrames = scenes.reduce((sum, scene) => sum + scene.durationFrames, 0)
       const diagnostics = compiled.diagnostics
-      if (scenes.some((scene) => scene.masks?.length)) diagnostics.push(diagnostic("masks.used", "Project uses alpha masks; supported by all four renderers (see capabilities)."))
-      if (nodes.some((node) => node.kind === "select")) diagnostics.push(diagnostic("select.native_limit", "Select controls are not supported by the native Cairo renderer; use the static SVG backend or interactive playback."))
+      if (scenes.some((scene) => scene.masks?.length))
+        diagnostics.push(
+          diagnostic("masks.used", "Project uses alpha masks; supported by all four renderers (see capabilities)."),
+        )
+      if (nodes.some((node) => node.kind === "select"))
+        diagnostics.push(
+          diagnostic(
+            "select.native_limit",
+            "Select controls are not supported by the native Cairo renderer; use the static SVG backend or interactive playback.",
+          ),
+        )
       return {
         composition: {
           id: composition.id,
@@ -103,8 +130,8 @@ const inspectTool = Tool.make({
         scenes: scenes.map((scene) => ({
           id: scene.id,
           durationFrames: scene.durationFrames,
-          nodeCount: scene.nodes.length,
-          nodeIds: nodeIds(scene.nodes),
+          nodeCount: nodeEntries(scene.nodes).length,
+          nodeIds: nodeEntries(scene.nodes).slice(0, 200),
           ...(scene.transition ? { transition: scene.transition.type } : {}),
         })),
         resources: {
@@ -115,19 +142,31 @@ const inspectTool = Tool.make({
           assets: Object.keys(composition.assets ?? {}),
         },
         features: {
-          reusablePaths: scenes.some((scene) => (scene.pathDefinitions?.length ?? 0) > 0 || nodes.some((node) => node.kind === "path" && node.pathRef !== undefined)),
-          clipPaths: scenes.some((scene) => (scene.clipPaths?.length ?? 0) > 0 || nodes.some((node) => node.clipPathId !== undefined)),
-          masks: scenes.some((scene) => (scene.masks?.length ?? 0) > 0 || nodes.some((node) => node.maskId !== undefined)),
+          reusablePaths: scenes.some(
+            (scene) =>
+              (scene.pathDefinitions?.length ?? 0) > 0 ||
+              nodes.some((node) => node.kind === "path" && node.pathRef !== undefined),
+          ),
+          clipPaths: scenes.some(
+            (scene) => (scene.clipPaths?.length ?? 0) > 0 || nodes.some((node) => node.clipPathId !== undefined),
+          ),
+          masks: scenes.some(
+            (scene) => (scene.masks?.length ?? 0) > 0 || nodes.some((node) => node.maskId !== undefined),
+          ),
           gradients: nodes.some((node) => {
             const paint = "fill" in node ? node.fill : undefined
             return typeof paint === "object" && paint !== null
           }),
-          interactions: scenes.some((scene) => (scene.interactions?.length ?? 0) > 0) || (composition.timeline?.length ?? 0) > 0,
+          interactions:
+            scenes.some((scene) => (scene.interactions?.length ?? 0) > 0) || (composition.timeline?.length ?? 0) > 0,
           audio: (composition.audio?.length ?? 0) > 0,
           physics2d: scenes.some((scene) => scene.physics !== undefined),
           physics3d: scenes.some((scene) => scene.physics3d !== undefined),
           software3d: nodes.some((node) => node.kind === "mesh3d"),
-          interactivePlayback: (composition.timeline?.length ?? 0) > 0 || scenes.some((scene) => (scene.interactions?.length ?? 0) > 0) || nodes.some((node) => node.kind === "button" || node.kind === "input" || node.kind === "select"),
+          interactivePlayback:
+            (composition.timeline?.length ?? 0) > 0 ||
+            scenes.some((scene) => (scene.interactions?.length ?? 0) > 0) ||
+            nodes.some((node) => node.kind === "button" || node.kind === "input" || node.kind === "select"),
         },
         diagnostics,
       }

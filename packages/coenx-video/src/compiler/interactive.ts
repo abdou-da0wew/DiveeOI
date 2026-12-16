@@ -2,9 +2,12 @@ import path from "node:path"
 import os from "node:os"
 import { mkdtemp, mkdir, realpath, rename, rm, stat, writeFile, copyFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
-import { validateComposition } from "../model/validate"
+import { validateCompositionV2 } from "../model/validate-composition-v2"
+import { migrateCompositionToLatest, type SerializedVideoComposition } from "../model/migrate-composition-v2"
+import { toLegacyRuntimeComposition } from "../model/to-legacy-runtime-v1"
 import { FONT_FACE_CSS } from "../fonts/embedded"
-import type { CustomFontSpec, VideoComposition } from "../model/types"
+import type { CustomFontSpec } from "../model/types"
+import type { VideoCompositionV2 } from "../model/types-v2"
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
@@ -60,10 +63,15 @@ export interface InteractiveCompileResult {
   totalFrames: number
 }
 
-export async function compileInteractiveProject(composition: VideoComposition, options: InteractiveCompileOptions) {
+export async function compileInteractiveProject(
+  composition: SerializedVideoComposition,
+  options: InteractiveCompileOptions,
+) {
+  const latest = migrateCompositionToLatest(composition)
+  const validated = validateCompositionV2(latest)
+  toLegacyRuntimeComposition(latest)
   const projectRoot = path.resolve(options.projectRoot ?? process.cwd())
   const outputDirectory = safeOutput(projectRoot, options.outputDirectory)
-  const validated = validateComposition(composition)
   try {
     await stat(outputDirectory)
     throw new Error(`Output directory already exists; refusing to overwrite it: ${outputDirectory}`)
@@ -91,13 +99,13 @@ export async function compileInteractiveProject(composition: VideoComposition, o
   }
 
   try {
-    const next: VideoComposition = structuredClone(composition)
+    const next: VideoCompositionV2 = structuredClone(latest)
     const aliases = new Map<string, string>()
-    for (const [id, source] of Object.entries(composition.assets ?? {})) aliases.set(id, await copyMedia(source))
+    for (const [id, source] of Object.entries(latest.assets ?? {})) aliases.set(id, await copyMedia(source))
     for (const scene of next.scenes) {
       for (const node of scene.nodes) {
         if (node.kind !== "image" && node.kind !== "video") continue
-        const source = composition.assets?.[node.asset] ?? node.asset
+        const source = latest.assets?.[node.asset] ?? node.asset
         aliases.set(node.asset, await copyMedia(source))
       }
     }
@@ -109,7 +117,7 @@ export async function compileInteractiveProject(composition: VideoComposition, o
     // declared families without any network access.
     const fontFaces: string[] = []
     const declaredFonts: CustomFontSpec[] = []
-    for (const font of composition.fonts ?? []) {
+    for (const font of latest.fonts ?? []) {
       const source = composition.assets?.[font.src] ?? font.src
       if (/^data:font\//i.test(source)) {
         // Embedded fonts stay embedded: the player already handles data URIs.

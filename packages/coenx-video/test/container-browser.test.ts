@@ -38,7 +38,13 @@ describe("browser-side .coenx4 reader", () => {
   it("unpacks containers packed by the node-side packer (deflate + store)", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "coenx-browser-"))
     try {
-      await writeFile(path.join(root, "dot.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"))
+      await writeFile(
+        path.join(root, "dot.png"),
+        Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+          "base64",
+        ),
+      )
       const output = path.join(root, "out.coenx4")
       await packCoenx({ composition: composition(), projectRoot: root, outputPath: output })
       const bytes = new Uint8Array(await readFile(output))
@@ -50,6 +56,7 @@ describe("browser-side .coenx4 reader", () => {
       expect([...entries.keys()].some((name) => name.startsWith("media/") && name.endsWith(".png"))).toBe(true)
 
       const container = await readCoenxBrowser(bytes)
+      expect(container.composition.version).toBe(2)
       expect(container.composition.id).toBe("browser-read-test")
       expect(container.composition.scenes[0]?.interactions?.[0]?.trigger.type).toBe("click")
       expect(container.manifest.format).toBe("coenx")

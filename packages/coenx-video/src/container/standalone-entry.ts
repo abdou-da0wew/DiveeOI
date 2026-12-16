@@ -1,9 +1,10 @@
 import { mountInteractivePlayer, type InteractivePlayerHandle } from "../runtime/player"
-import type { VideoComposition } from "../model/types"
+import { migrateCompositionToLatest, type SerializedVideoComposition } from "../model/migrate-composition-v2"
+import { toLegacyRuntimeComposition } from "../model/to-legacy-runtime-v1"
 
 declare global {
   interface Window {
-    __COENX_COMPOSITION__?: VideoComposition
+    __COENX_COMPOSITION__?: SerializedVideoComposition
   }
 }
 
@@ -14,7 +15,8 @@ declare global {
  */
 async function mountStandalonePlayer() {
   const element = document.querySelector<HTMLElement>("[data-coenx-player]")
-  const composition = window.__COENX_COMPOSITION__
+  const serialized = window.__COENX_COMPOSITION__
+  const composition = serialized ? toLegacyRuntimeComposition(migrateCompositionToLatest(serialized)) : undefined
   if (!element || !composition) return
   await document.fonts?.ready
   let handle: InteractivePlayerHandle
@@ -43,7 +45,10 @@ async function mountStandalonePlayer() {
   pause?.addEventListener("click", () => handle.pause())
   window.addEventListener("pagehide", () => handle.destroy(), { once: true })
   window.CoenxVideo = {
-    mount: (target, targetComposition) => mountInteractivePlayer(target, targetComposition, { autoplay: false }),
+    mount: (target, targetComposition) =>
+      mountInteractivePlayer(target, toLegacyRuntimeComposition(migrateCompositionToLatest(targetComposition)), {
+        autoplay: false,
+      }),
   }
 }
 

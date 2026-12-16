@@ -83,9 +83,9 @@ export interface RigidBody2DV2 {
   mode: PhysicsBodyModeV2
   /** Initial world position in metres. */
   position?: Vec2
-  /** Initial body angle in radians. */
+  /** Initial body angle in radians; defaults to 0. */
   rotation?: number
-  /** Linear velocity in metres/second. */
+  /** Linear velocity in metres/second; defaults to [0, 0]. */
   linearVelocity?: Vec2
   /** Angular velocity in radians/second. */
   angularVelocity?: number
@@ -93,9 +93,13 @@ export interface RigidBody2DV2 {
   mass?: number
   linearDamping?: number
   angularDamping?: number
+  /** Multiplier for world gravity; defaults to 1. */
   gravityScale?: number
+  /** Rotation is enabled by default; true locks angular motion. */
   fixedRotation?: boolean
+  /** Continuous collision is disabled by default. */
   bullet?: boolean
+  /** Dynamic bodies may sleep by default; set false for deterministic always-awake behavior. */
   allowSleep?: boolean
   colliders: Collider2DV2[]
 }
@@ -179,7 +183,9 @@ export interface PhysicsWorld2DV2 {
   velocityIterations?: number
   positionIterations?: number
   substeps?: number
+  /** Dynamic bodies may sleep by default. */
   allowSleep?: boolean
+  /** Defaults to false. */
   continuousCollision?: boolean
   bodies: RigidBody2DV2[]
   joints: Joint2DV2[]

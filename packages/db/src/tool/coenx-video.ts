@@ -4,10 +4,11 @@ import { Effect, Layer, Schema } from "effect"
 import { COENX_VIDEO_CAPABILITIES } from "@diveeoi/coenx-video/capabilities"
 import {
   compileCmlProject,
+  migrateCompositionToLatest,
   RENDER_PROFILES,
-  validateComposition,
-  VideoValidationError,
-  type VideoComposition,
+  validateCompositionV2,
+  toLegacyRuntimeComposition,
+  type VideoCompositionV2,
 } from "@diveeoi/coenx-video/validation"
 import { Tool } from "./tool"
 import { Tools } from "./tools"
@@ -30,45 +31,63 @@ const Diagnostic = Schema.Struct({
   message: Schema.String,
 })
 
-export function diagnostic(code: string, message: string): { code: string; severity: "error" | "warning"; message: string } {
+export function diagnostic(
+  code: string,
+  message: string,
+): { code: string; severity: "error" | "warning"; message: string } {
   return { code, severity: "error", message: message.slice(0, 1_000) }
 }
 
 /** Shared bounded compile/validate step for every source-consuming Coenx tool. */
-export function compileSource(input: SourceInput): { composition?: VideoComposition; diagnostics: Array<{ code: string; severity: "error" | "warning"; message: string }> } {
+export function compileSource(input: SourceInput): {
+  composition?: VideoCompositionV2
+  diagnostics: Array<{ code: string; severity: "error" | "warning"; message: string }>
+} {
   const byteLength = new TextEncoder().encode(input.source + (input.styles ?? "") + (input.script ?? "")).byteLength
   if (byteLength > MAX_SOURCE_BYTES) {
     return { diagnostics: [diagnostic("source.too_large", "Combined project source must not exceed 2 MiB.")] }
   }
   if (input.format === "json" && (input.styles !== undefined || input.script !== undefined)) {
-    return { diagnostics: [diagnostic("source.unexpected_files", "styles and script are only accepted with CML source.")] }
+    return {
+      diagnostics: [diagnostic("source.unexpected_files", "styles and script are only accepted with CML source.")],
+    }
   }
-  let composition: VideoComposition
+  let composition: VideoCompositionV2
   try {
     if (input.format === "cml") {
-      composition = compileCmlProject({
-        markup: input.source,
-        styles: input.styles,
-        script: input.script,
-      })
+      const source = { markup: input.source, styles: input.styles, script: input.script }
+      composition = compileCmlProject(source)
     } else {
-      composition = JSON.parse(input.source) as VideoComposition
+      composition = migrateCompositionToLatest(JSON.parse(input.source) as unknown)
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to parse project source."
-    return {
-      diagnostics: [diagnostic(input.format === "json" ? "source.invalid_json" : "source.compile_failed", message)],
-    }
+    const code =
+      input.format === "json"
+        ? error instanceof SyntaxError
+          ? "source.invalid_json"
+          : "composition.invalid"
+        : "source.compile_failed"
+    return { diagnostics: [diagnostic(code, message)] }
   }
   try {
-    validateComposition(composition, RENDER_PROFILES.quality)
+    validateCompositionV2(composition, RENDER_PROFILES.quality)
     return { composition, diagnostics: [] }
   } catch (error) {
-    const issues =
-      error instanceof VideoValidationError
-        ? error.issues
-        : [error instanceof Error ? error.message : "Composition validation failed."]
+    const issues = [error instanceof Error ? error.message : "Composition validation failed."]
     return { diagnostics: issues.slice(0, 50).map((message) => diagnostic("composition.invalid", message)) }
+  }
+}
+
+export function projectForCurrentRuntime(composition: VideoCompositionV2) {
+  try {
+    return { ok: true as const, composition: toLegacyRuntimeComposition(composition) }
+  } catch (error) {
+    return {
+      ok: false as const,
+      message:
+        error instanceof Error ? error.message : "This composition uses runtime features that are not available yet.",
+    }
   }
 }
 
@@ -165,7 +184,7 @@ function validateSource(input: SourceInput): ValidateResult {
     return { valid: false, format: input.format, diagnostics: compiled.diagnostics }
   }
   try {
-    const result = validateComposition(summary, RENDER_PROFILES.quality)
+    const result = validateCompositionV2(summary, RENDER_PROFILES.quality)
     return {
       valid: true,
       format: input.format,
@@ -182,10 +201,7 @@ function validateSource(input: SourceInput): ValidateResult {
       },
     }
   } catch (error) {
-    const issues =
-      error instanceof VideoValidationError
-        ? error.issues
-        : [error instanceof Error ? error.message : "Composition validation failed."]
+    const issues = [error instanceof Error ? error.message : "Composition validation failed."]
     return {
       valid: false,
       format: input.format,
