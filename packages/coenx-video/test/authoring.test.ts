@@ -145,3 +145,38 @@ describe("gradient spread and paint resources (WP3)", () => {
     },
   )
 })
+
+describe("CML interactive control semantics", () => {
+  const markup = `<coenx id="controls" title="Controls" width="320" height="180" fps="24">
+    <scene id="s" frames="24">
+      <button id="next" x="160" y="30" width="120" height="32" aria-label="Continue to next step" description="Moves to the next scene.">Continue</button>
+      <input id="answer" x="160" y="80" width="160" height="32" bind="answer" label="Answer" type="text" dir="rtl" required="true" multiline="true" description="Enter an Arabic or English response." />
+      <select id="method" x="160" y="130" width="160" height="32" bind="method" required="true" disabled="true" description="Choose one method."><option value="one">One</option></select>
+    </scene>
+  </coenx>`
+
+  it("compiles accessibility names, descriptions, direction and editor semantics", () => {
+    const composition = compileCmlProjectV1({ markup })
+    expect(composition.scenes[0]?.nodes).toMatchObject([
+      { kind: "button", ariaLabel: "Continue to next step", description: "Moves to the next scene." },
+      {
+        kind: "input",
+        direction: "rtl",
+        multiline: true,
+        required: true,
+        description: "Enter an Arabic or English response.",
+      },
+      { kind: "select", required: true, disabled: true, description: "Choose one method." },
+    ])
+    expect(() => validateComposition(composition)).not.toThrow()
+  })
+
+  it("rejects unsupported direction and malformed boolean attributes", () => {
+    expect(() => compileCmlProjectV1({ markup: markup.replace('dir="rtl"', 'dir="vertical"') })).toThrow(
+      "dir must be ltr, rtl or auto",
+    )
+    expect(() => compileCmlProjectV1({ markup: markup.replace('multiline="true"', 'multiline="sometimes"') })).toThrow(
+      "multiline must be true or false",
+    )
+  })
+})

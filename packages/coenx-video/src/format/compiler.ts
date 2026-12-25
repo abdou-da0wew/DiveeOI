@@ -8,6 +8,7 @@ import type {
   CustomFontSpec,
   EllipseNode,
   ImageNode,
+  InputNode,
   VideoNode,
   MaskDefinition,
   NodeAnimation,
@@ -66,6 +67,13 @@ function numeric(values: CmlStyles, keys: string[], fallback: number) {
 
 function color(values: CmlStyles, keys: string[], fallback: string | undefined) {
   return value(values, ...keys) ?? fallback
+}
+
+function booleanAttribute(values: CmlStyles, name: string) {
+  const raw = values[name]
+  if (raw === undefined || raw === "false") return false
+  if (raw === "true") return true
+  throw new Error(`Coenx compiler: ${name} must be true or false`)
 }
 
 function animationChildren(element: CmlElement): NodeAnimation[] {
@@ -325,19 +333,35 @@ export function nodeFromElement(
         color: color(values, ["color"], "#ffffff"),
         borderColor: color(values, ["stroke", "border-color"], "none"),
         radius,
-        disabled: values.disabled === "true",
+        disabled: booleanAttribute(values, "disabled"),
+        ariaLabel: values["aria-label"] ?? values.label,
+        description: values.description,
       } satisfies ButtonNode
     }
-    case "input":
+    case "input": {
       if (!values.bind) throw new Error("Coenx <input> requires bind")
+      const direction = value(values, "dir", "direction")
+      if (direction !== undefined && direction !== "ltr" && direction !== "rtl" && direction !== "auto") {
+        throw new Error("Coenx <input> dir must be ltr, rtl or auto")
+      }
+      const inputType = values.type === "number" ? "number" : "text"
+      if (values.type !== undefined && values.type !== "number" && values.type !== "text") {
+        throw new Error("Coenx <input> type must be text or number")
+      }
       return {
         kind: "input",
         ...base,
         bind: values.bind,
         placeholder: values.placeholder,
         label: values.label,
-        inputType: values.type === "number" ? "number" : "text",
-      }
+        inputType,
+        multiline: booleanAttribute(values, "multiline"),
+        direction: direction as InputNode["direction"],
+        required: booleanAttribute(values, "required"),
+        disabled: booleanAttribute(values, "disabled"),
+        description: values.description,
+      } satisfies InputNode
+    }
     case "select": {
       if (!values.bind) throw new Error("Coenx <select> requires bind")
       const options = childElements(element, "option").map((option) => ({
@@ -350,6 +374,9 @@ export function nodeFromElement(
         bind: values.bind,
         options,
         placeholder: values.placeholder,
+        required: booleanAttribute(values, "required"),
+        disabled: booleanAttribute(values, "disabled"),
+        description: values.description,
       } satisfies SelectNode
     }
     default:

@@ -287,6 +287,8 @@ export interface ButtonNode extends NodeBase {
   borderColor?: string
   radius?: number
   disabled?: boolean
+  ariaLabel?: string
+  description?: string
 }
 
 export interface InputNode extends NodeBase {
@@ -295,6 +297,11 @@ export interface InputNode extends NodeBase {
   placeholder?: string
   inputType?: "text" | "number"
   label?: string
+  multiline?: boolean
+  direction?: "ltr" | "rtl" | "auto"
+  required?: boolean
+  disabled?: boolean
+  description?: string
 }
 
 export interface SelectNode extends NodeBase {
@@ -302,6 +309,9 @@ export interface SelectNode extends NodeBase {
   bind: string
   options: Array<{ value: string; label: string }>
   placeholder?: string
+  required?: boolean
+  disabled?: boolean
+  description?: string
 }
 
 export interface MeshMorphTarget {
@@ -380,9 +390,16 @@ export type InteractionTrigger =
   | { type: "submit"; targetId: string }
   | { type: "change"; targetId: string }
   | { type: "hover"; targetId: string; phase?: "enter" | "leave" }
-  | { type: "drag"; targetId: string; phase?: "start" | "move" | "end" }
+  | { type: "drag"; targetId: string; phase?: "start" | "move" | "end" | "cancel"; raw?: boolean }
   | { type: "collide"; targetId: string; withId?: string }
-  | { type: "key"; key: string }
+  | { type: "key"; key: string; phase?: "down" | "up" }
+  | { type: "focus" | "blur"; targetId: string }
+  | {
+      type: "wheel"
+      targetId?: string
+      axis?: "x" | "y"
+      direction?: "up" | "down" | "left" | "right"
+    }
   | { type: "timer"; frame: number }
 
 /** Concrete (already-evaluated) visual overrides applied to a node by `setNode`. */

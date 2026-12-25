@@ -262,8 +262,41 @@ export function parseCoenxScript(source: string): CmlScript {
     const on = string(event.on, "events[" + index + "].on")
     const target = typeof event.target === "string" ? event.target.replace(/^#/, "") : ""
     let trigger: SceneInteraction["trigger"]
-    if (on === "key") trigger = { type: "key", key: string(event.key, "event.key") }
-    else if (on === "timer") {
+    if (on === "key") {
+      const phase = event.phase === undefined ? undefined : string(event.phase, "event.phase")
+      if (phase !== undefined && phase !== "down" && phase !== "up") {
+        throw new Error("CoenxScript: key phase must be down or up")
+      }
+      trigger = { type: "key", key: string(event.key, "event.key"), ...(phase ? { phase } : {}) }
+    } else if (on === "wheel") {
+      const axis = event.axis === undefined ? undefined : string(event.axis, "event.axis")
+      const direction =
+        event.direction === undefined
+          ? undefined
+          : (string(event.direction, "event.direction") as "up" | "down" | "left" | "right")
+      if (axis !== undefined && axis !== "x" && axis !== "y") {
+        throw new Error("CoenxScript: wheel axis must be x or y")
+      }
+      if (direction !== undefined && !["up", "down", "left", "right"].includes(direction)) {
+        throw new Error("CoenxScript: invalid wheel direction")
+      }
+      trigger = {
+        type: "wheel",
+        ...(target ? { targetId: target } : {}),
+        ...(axis ? { axis } : {}),
+        ...(direction ? { direction } : {}),
+      }
+    } else if (on === "drag") {
+      const raw = event.raw === undefined ? undefined : event.raw
+      if (raw !== undefined && typeof raw !== "boolean") throw new Error("CoenxScript: drag.raw must be boolean")
+      trigger = {
+        type: "drag",
+        targetId: target || string(event.target, "event.target"),
+        ...(raw === true ? { raw: true } : {}),
+      }
+    } else if (on === "focus" || on === "blur") {
+      trigger = { type: on, targetId: target || string(event.target, "event.target") }
+    } else if (on === "timer") {
       if (typeof event.frame !== "number" || !Number.isInteger(event.frame) || event.frame < 0) {
         throw new Error("CoenxScript: timer.frame must be a non-negative integer")
       }

@@ -16,8 +16,11 @@ export interface PlayerEvent {
   key?: string
   phase?: string
   withId?: string
+  pointerType?: string
   x?: number
   y?: number
+  deltaX?: number
+  deltaY?: number
 }
 
 export interface ImpulseCommand {
@@ -138,15 +141,24 @@ export class InteractiveEngine {
 
   private matches(trigger: InteractionTrigger, event: PlayerEvent) {
     if (trigger.type !== event.type) return false
-    if ("targetId" in trigger) {
-      if (trigger.targetId !== event.targetId) return false
-      if ((trigger.type === "hover" || trigger.type === "drag") && trigger.phase && trigger.phase !== event.phase) {
-        return false
-      }
-      if (trigger.type === "collide" && trigger.withId && trigger.withId !== event.withId) return false
-      return true
+    if ("targetId" in trigger && trigger.targetId && trigger.targetId !== event.targetId) return false
+    if ((trigger.type === "hover" || trigger.type === "drag") && trigger.phase && trigger.phase !== event.phase) {
+      return false
     }
-    if (trigger.type === "key") return trigger.key === event.key
+    if (trigger.type === "collide" && trigger.withId && trigger.withId !== event.withId) return false
+    if (trigger.type === "key") {
+      return trigger.key === event.key && (trigger.phase ?? "down") === (event.phase ?? "down")
+    }
+    if (trigger.type === "wheel") {
+      const deltaX = event.deltaX ?? 0
+      const deltaY = event.deltaY ?? 0
+      if (trigger.axis === "x" && Math.abs(deltaX) <= Math.abs(deltaY)) return false
+      if (trigger.axis === "y" && Math.abs(deltaY) < Math.abs(deltaX)) return false
+      if (trigger.direction === "up" && deltaY >= 0) return false
+      if (trigger.direction === "down" && deltaY <= 0) return false
+      if (trigger.direction === "left" && deltaX >= 0) return false
+      if (trigger.direction === "right" && deltaX <= 0) return false
+    }
     return true
   }
 
@@ -185,7 +197,9 @@ export class InteractiveEngine {
       case "setNode": {
         const override: NodeOverride = { ...this.nodeOverrides.get(action.targetId) }
         let changed = false
-        for (const [key, value] of Object.entries(action.props) as Array<[keyof NodeOverrideProps, Scalar | Expression | undefined]>) {
+        for (const [key, value] of Object.entries(action.props) as Array<
+          [keyof NodeOverrideProps, Scalar | Expression | undefined]
+        >) {
           if (value === undefined) continue
           const next =
             typeof value === "object" && value !== null && "op" in value

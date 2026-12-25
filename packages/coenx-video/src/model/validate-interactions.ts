@@ -13,7 +13,13 @@ function validateExpression(expression: Expression, issues: string[], depth = 0)
     return
   }
   if (expression.op === "literal" || expression.op === "state" || expression.op === "event") return
-  if (expression.op === "not" || expression.op === "abs" || expression.op === "round" || expression.op === "floor" || expression.op === "ceil") {
+  if (
+    expression.op === "not" ||
+    expression.op === "abs" ||
+    expression.op === "round" ||
+    expression.op === "floor" ||
+    expression.op === "ceil"
+  ) {
     validateExpression(expression.value, issues, depth + 1)
     return
   }
@@ -95,10 +101,38 @@ export function validateSceneInteractions(
       interaction.trigger.frame >= 0 && interaction.trigger.frame <= scene.durationFrames,
       `timer ${interaction.id} is outside its scene`,
     )
+  if (interaction.trigger.type === "wheel") {
+    add(
+      issues,
+      !interaction.trigger.axis || interaction.trigger.axis === "x" || interaction.trigger.axis === "y",
+      `wheel ${interaction.id} has an invalid axis`,
+    )
+    add(
+      issues,
+      !interaction.trigger.direction || ["up", "down", "left", "right"].includes(interaction.trigger.direction),
+      `wheel ${interaction.id} has an invalid direction`,
+    )
+  }
+  if (interaction.trigger.type === "key") {
+    add(
+      issues,
+      !interaction.trigger.phase || interaction.trigger.phase === "down" || interaction.trigger.phase === "up",
+      `key ${interaction.id} has an invalid phase`,
+    )
+  }
+  if (interaction.trigger.type === "drag" && interaction.trigger.raw !== undefined) {
+    add(issues, typeof interaction.trigger.raw === "boolean", `drag ${interaction.id} has an invalid raw-sample flag`)
+  }
   if (interaction.when) validateExpression(interaction.when, issues)
   validateActions(interaction.actions, ids, scenes, audio, issues, scene)
 }
 
-export function validateActionsExport(actions: InteractionAction[], ids: Set<string>, scenes: Set<string>, audio: Set<string>, issues: string[]) {
+export function validateActionsExport(
+  actions: InteractionAction[],
+  ids: Set<string>,
+  scenes: Set<string>,
+  audio: Set<string>,
+  issues: string[],
+) {
   validateActions(actions, ids, scenes, audio, issues)
 }
