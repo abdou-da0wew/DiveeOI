@@ -73,3 +73,72 @@ For current release readiness, read `RELEASE_HANDOFF_2026-11-06.md` and `CONTEXT
 ## Current feature research and verification
 
 Before describing Coenx Video, Targeted Learning, Voice Mode, or Adaptive Performance as complete or production-ready, consult [`docs/research/FEATURE_STATUS_2026-12-04.md`](docs/research/FEATURE_STATUS_2026-12-04.md) and the full [`reports/scientific-research/`](reports/scientific-research/00-README.md) package. Treat `profiles.ts` and setting defaults as source of truth; preserve the distinction between measured, computed, source-audit, historical, and unmeasured evidence.
+
+## Agent workflow and release rules (user-directed 2026-12-25)
+
+These rules apply to agent-driven repository work and take precedence over an agent's default commit/release habits.
+
+### Before starting a TODO
+
+1. Run `gh auth status`. If GitHub authentication is unavailable, stop before attempting pushes or PRs and report it.
+2. Run `colab --help` and inspect the relevant subcommand help before using the Google Colab CLI. Do not guess CLI options.
+3. Maintain a task tree split into phases and subphases. Start one active leaf TODO at a time and keep its acceptance criteria and evidence current.
+4. Read this file, `.zcode-quality.md`, the relevant package `AGENTS.md`, and the project handoff/feature-status documents before changing code.
+
+### Communication and checkpoints
+
+- Post a short update when a TODO starts, completes, blocks, or changes scope.
+- Keep the relevant HCM TODO tree and shared project context synchronized with the actual branch, changed paths, checks, commits, PRs, and blockers.
+- Announce ownership when taking over files another agent previously touched. Inspect the existing diff first; never discard changes merely because their author/session is no longer active.
+- Preserve unrelated dirty and untracked work. Never use broad staging such as `git add .` or `git add -A` in a mixed worktree.
+
+### Per-TODO Git workflow
+
+1. Create a dedicated branch named `todo/<number>-<short-name>` for each TODO.
+2. Work in small, reviewable steps. After each coherent working change, update the TODO, run the relevant focused checks, commit, and push the task branch. Do not accumulate unrelated subphases into one large commit.
+3. Open a PR with `gh pr create` after the task's required changes and checks are ready. Use the intended base explicitly.
+4. When a previous PR is still unmerged, create the next task branch from that previous PR branch and set the previous branch as the next PR's base. This keeps dependent work reviewable without pretending it is based on an unmerged change.
+5. Never push directly to `main`, never force-push, and never merge a PR unless the user explicitly authorizes the merge.
+6. Never commit secrets, credentials, local environment files, generated diagnostics, or unrelated user changes. Inspect both staged and unstaged diffs before every commit.
+
+### Colab builds and heavyweight checks
+
+- Full rebuilds, heavyweight native builds, and full typechecks run on the configured Google Colab instance, not on the local development machine. Push the exact source commit first, then use Colab to verify that commit.
+- If Colab reports insufficient compute units, make one normal attempt to start/run the requested job. If the Colab service actually refuses it, stop and report the refusal. Do not evade, spoof, bypass, or otherwise work around compute-unit quotas or account restrictions.
+- Stop the Colab instance after the job finishes. Report the exact commit and observed command result; never claim a build or check passed without seeing its successful result.
+- Focused low-cost tests and static checks may run locally when resource usage is reasonable. Respect host memory, disk, and process pressure.
+
+### Releases after completed phases and subphases
+
+Create releases manually with the GitHub CLI after pushing the exact branch/tag target. Use the next non-conflicting version in the repository's existing version line and semver prerelease channels:
+
+| Channel | Use | Tag suffix |
+|---|---|---|
+| Nightly | Subphase checkpoint; may still be rough | `-alpha.nightly.N` |
+| Super Beta | Subphase complete and focused checks pass | `-beta.super.N` |
+| Pre-Stable | Entire phase complete and its acceptance checks pass | `-rc.prestable.N` |
+| Stable | Only after the branch is merged to `main` and the user approves | no prerelease suffix |
+| LTS | Only when the user explicitly declares an LTS release | stable version; title ends in `LTS` |
+
+For prereleases, push the tag and use `gh release create` with `--prerelease --latest=false`. Do not mark a prerelease as latest. Stable/LTS releases target `main` only after the user-approved merge. Never overwrite an existing tag or release.
+
+Release notes must use this structure (write `None` for an empty section):
+
+```markdown
+## <tag> - <channel> - <date>
+
+### Summary
+### Added
+### Changed
+### Fixed
+### Breaking Changes
+### Known Issues
+### Checks
+### PRs
+```
+
+Record exact checks, their environment, and their outcomes. Document excluded tests and environment blockers instead of silently omitting them.
+
+### Main-branch push protection
+
+The tracked `.githooks/pre-push` hook blocks any push update whose remote ref is `refs/heads/main`. Use a feature/TODO branch and PR instead. Keep `core.hooksPath=.githooks` enabled so both `commit-msg` and `pre-push` are active. Repository branch protection should also block direct main pushes where GitHub permits it; a local hook is a guardrail, not a substitute for server-side protection.
