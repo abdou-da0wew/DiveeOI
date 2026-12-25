@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "${remote_ref:-}" ] || continue
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    printf '%s\n' 'Blocked: direct pushes to main are disabled. Push a TODO branch and open a PR.' >&2
+    exit 1
+  fi
+done
+
+exit 0

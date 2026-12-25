@@ -28,22 +28,22 @@ Start with `PROJECT_GUIDE.md` for the package/source map and `CONTEXT.md` for th
 
 ## Package Map
 
-| Package | Path | Role |
-|---|---|---|
-| `@diveeoi/server` | `packages/server` | Main server, business logic, HTTP server bootstrap, ~50+ Effect layers |
-| `@diveeoi/db` | `packages/db` | Database, AI providers, session engine, tool definitions |
-| `@diveeoi/api` | `packages/api` | Effect HttpApi definitions (21 registered groups) |
-| `@diveeoi/app` | `packages/app` | SolidJS SPA frontend |
-| `@diveeoi/ui` | `packages/ui` | Shared SolidJS UI component library |
-| `@diveeoi/llm` | `packages/llm` | Effect Schema-first LLM client |
-| `@diveeoi/sdk` | `packages/sdk` | API client SDK (v1 + v2 generated) |
-| `@diveeoi/plugin` | `packages/plugin` | Plugin SDK |
-| `@diveeoi/learning` | `packages/learning` | Targeted Learning runtime, hybrid retrieval, grounding, student memory, and offline training |
-| `@diveeoi/effect-drizzle-sqlite` | `packages/effect-drizzle-sqlite` | Drizzle ORM + Effect SQLite adapter |
-| `@diveeoi/effect-sqlite-node` | `packages/effect-sqlite-node` | Node.js SQLite bridge |
-| `@diveeoi/http-recorder` | `packages/http-recorder` | Record/replay HTTP (test only) |
-| `@diveeoi/script` | `packages/script` | Build utilities (internal) |
-| `@diveeoi/identity` | `packages/identity` | Brand assets (logos/icons) |
+| Package                          | Path                             | Role                                                                                         |
+| -------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `@diveeoi/server`                | `packages/server`                | Main server, business logic, HTTP server bootstrap, ~50+ Effect layers                       |
+| `@diveeoi/db`                    | `packages/db`                    | Database, AI providers, session engine, tool definitions                                     |
+| `@diveeoi/api`                   | `packages/api`                   | Effect HttpApi definitions (21 registered groups)                                            |
+| `@diveeoi/app`                   | `packages/app`                   | SolidJS SPA frontend                                                                         |
+| `@diveeoi/ui`                    | `packages/ui`                    | Shared SolidJS UI component library                                                          |
+| `@diveeoi/llm`                   | `packages/llm`                   | Effect Schema-first LLM client                                                               |
+| `@diveeoi/sdk`                   | `packages/sdk`                   | API client SDK (v1 + v2 generated)                                                           |
+| `@diveeoi/plugin`                | `packages/plugin`                | Plugin SDK                                                                                   |
+| `@diveeoi/learning`              | `packages/learning`              | Targeted Learning runtime, hybrid retrieval, grounding, student memory, and offline training |
+| `@diveeoi/effect-drizzle-sqlite` | `packages/effect-drizzle-sqlite` | Drizzle ORM + Effect SQLite adapter                                                          |
+| `@diveeoi/effect-sqlite-node`    | `packages/effect-sqlite-node`    | Node.js SQLite bridge                                                                        |
+| `@diveeoi/http-recorder`         | `packages/http-recorder`         | Record/replay HTTP (test only)                                                               |
+| `@diveeoi/script`                | `packages/script`                | Build utilities (internal)                                                                   |
+| `@diveeoi/identity`              | `packages/identity`              | Brand assets (logos/icons)                                                                   |
 
 ## Architecture Notes
 
@@ -58,7 +58,6 @@ Start with `PROJECT_GUIDE.md` for the package/source map and `CONTEXT.md` for th
 ## DiveeComposer incident references
 
 For work involving provider authentication, model catalogues, model selection, Composer routing, or Models settings, read `COMPOSER_INCIDENT_HANDOFF.md` for the historical incident analysis and `CONTEXT.md` / `RELEASE_HANDOFF_2026-11-06.md` for current source/runtime status. Preserve the strict free-only and context-fit guarantees. A display-only Composer catalogue entry must never be routed to an LLM request. Do not infer deployment provenance from the current source HEAD.
-
 
 ## Verification Requirements
 
@@ -112,13 +111,13 @@ These rules apply to agent-driven repository work and take precedence over an ag
 
 Create releases manually with the GitHub CLI after pushing the exact branch/tag target. Use the next non-conflicting version in the repository's existing version line and semver prerelease channels:
 
-| Channel | Use | Tag suffix |
-|---|---|---|
-| Nightly | Subphase checkpoint; may still be rough | `-alpha.nightly.N` |
-| Super Beta | Subphase complete and focused checks pass | `-beta.super.N` |
-| Pre-Stable | Entire phase complete and its acceptance checks pass | `-rc.prestable.N` |
-| Stable | Only after the branch is merged to `main` and the user approves | no prerelease suffix |
-| LTS | Only when the user explicitly declares an LTS release | stable version; title ends in `LTS` |
+| Channel    | Use                                                             | Tag suffix                          |
+| ---------- | --------------------------------------------------------------- | ----------------------------------- |
+| Nightly    | Subphase checkpoint; may still be rough                         | `-alpha.nightly.N`                  |
+| Super Beta | Subphase complete and focused checks pass                       | `-beta.super.N`                     |
+| Pre-Stable | Entire phase complete and its acceptance checks pass            | `-rc.prestable.N`                   |
+| Stable     | Only after the branch is merged to `main` and the user approves | no prerelease suffix                |
+| LTS        | Only when the user explicitly declares an LTS release           | stable version; title ends in `LTS` |
 
 For prereleases, push the tag and use `gh release create` with `--prerelease --latest=false`. Do not mark a prerelease as latest. Stable/LTS releases target `main` only after the user-approved merge. Never overwrite an existing tag or release.
 
@@ -128,12 +127,19 @@ Release notes must use this structure (write `None` for an empty section):
 ## <tag> - <channel> - <date>
 
 ### Summary
+
 ### Added
+
 ### Changed
+
 ### Fixed
+
 ### Breaking Changes
+
 ### Known Issues
+
 ### Checks
+
 ### PRs
 ```
 
